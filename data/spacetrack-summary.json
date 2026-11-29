@@ -1,178 +1,178 @@
 {
  "source": "Space-Track.org",
- "retrieved": "2026-11-28T15:42:33Z",
+ "retrieved": "2026-11-29T15:43:39Z",
  "tle": {
   "label": "On-orbit objects (GP catalogue)",
-  "count": 35625,
-  "latestEpoch": "2026-12-04T04:34:22.224864",
+  "count": 35626,
+  "latestEpoch": "2026-12-04T05:01:52.726656",
   "note": "Space-Track GP/SATCAT: all catalogued objects still on orbit."
  },
  "satcat": {
   "label": "Active payloads",
-  "count": 20597,
+  "count": 20596,
   "note": "SATCAT payloads with no decay date (CURRENT=Y)."
  },
  "conjunctions": {
   "label": "Public CDMs (conjunction messages)",
-  "count": 40,
-  "messages": 194,
+  "count": 42,
+  "messages": 204,
   "capped": false,
   "window": {
-   "from": "2026-11-28T18:48:53.181000",
-   "to": "2026-12-01T02:34:59.421000"
+   "from": "2026-11-29T16:05:31.951000",
+   "to": "2026-12-02T06:50:17.964000"
   },
   "sample": [
    {
-    "sat1": "DELTA 1 DEB",
-    "id1": "7933",
-    "sat2": "SL-8 R/B",
-    "id2": "13950",
-    "tca": "2026-11-28T18:48:53.181000",
-    "missM": 606,
-    "prob": 0.0001539057,
-    "type1": "DEBRIS",
-    "type2": "ROCKET BODY",
-    "emergency": true
-   },
-   {
-    "sat1": "THOR ABLESTAR DEB",
-    "id1": "48819",
-    "sat2": "NIMBUS 2 DEB",
-    "id2": "28204",
-    "tca": "2026-11-28T18:50:04.020000",
-    "missM": 43,
-    "prob": 0.0001926857,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 1275 DEB",
-    "id1": "12715",
+    "sat1": "FENGYUN 1C DEB",
+    "id1": "30846",
     "sat2": "COSMOS 2251 DEB",
-    "id2": "34388",
-    "tca": "2026-11-28T20:21:51.222000",
-    "missM": 733,
-    "prob": 0.0001066772,
+    "id2": "34297",
+    "tca": "2026-11-29T16:05:31.951000",
+    "missM": 7,
+    "prob": 0.0017548,
     "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "CZ-6A R/B",
-    "id1": "57835",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "35102",
-    "tca": "2026-11-28T20:52:23.522000",
-    "missM": 189,
-    "prob": 0.0001237243,
-    "type1": "ROCKET BODY",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "CZ-6A DEB",
-    "id1": "60760",
-    "sat2": "CSTB 1",
-    "id2": "31122",
-    "tca": "2026-11-28T23:31:37.451000",
-    "missM": 510,
-    "prob": 0.0006189451,
-    "type1": "DEBRIS",
-    "type2": "PAYLOAD",
-    "emergency": true
-   },
-   {
-    "sat1": "SL-3 R/B",
-    "id1": "8846",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "38163",
-    "tca": "2026-11-29T00:12:13.187000",
-    "missM": 105,
-    "prob": 0.001373004,
-    "type1": "ROCKET BODY",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "SL-8 R/B",
-    "id1": "14760",
-    "sat2": "NOAA 16 DEB",
-    "id2": "41288",
-    "tca": "2026-11-29T00:18:34.335000",
-    "missM": 261,
-    "prob": 0.0003893874,
-    "type1": "ROCKET BODY",
     "type2": "DEBRIS",
     "emergency": true
    },
    {
     "sat1": "FENGYUN 1C DEB",
-    "id1": "37918",
-    "sat2": "CZ-4B R/B",
-    "id2": "48158",
-    "tca": "2026-11-29T04:03:43.529000",
-    "missM": 209,
-    "prob": 0.0001085058,
+    "id1": "30846",
+    "sat2": "COSMOS 2251 DEB",
+    "id2": "34297",
+    "tca": "2026-11-29T16:05:32.003000",
+    "missM": 48,
+    "prob": 0.002278575,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "FENGYUN 1C DEB",
+    "id1": "31058",
+    "sat2": "JIELONG 3 R/B",
+    "id2": "58507",
+    "tca": "2026-11-29T16:15:34.846000",
+    "missM": 415,
+    "prob": 0.0004995161,
     "type1": "DEBRIS",
     "type2": "ROCKET BODY",
     "emergency": true
    },
    {
-    "sat1": "SCOUT D-1 R/B",
-    "id1": "10462",
-    "sat2": "NIMBUS 2 DEB",
-    "id2": "28203",
-    "tca": "2026-11-29T04:39:05.864000",
-    "missM": 735,
-    "prob": 0.0002018178,
+    "sat1": "FENGYUN 1C DEB",
+    "id1": "31058",
+    "sat2": "JIELONG 3 R/B",
+    "id2": "58507",
+    "tca": "2026-11-29T16:15:35.341000",
+    "missM": 169,
+    "prob": 0.0008730511,
+    "type1": "DEBRIS",
+    "type2": "ROCKET BODY",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 763",
+    "id1": "8287",
+    "sat2": "DELTA 1 DEB",
+    "id2": "10768",
+    "tca": "2026-11-29T20:05:27.562000",
+    "missM": 589,
+    "prob": 0.0004350871,
+    "type1": "PAYLOAD",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "THORAD AGENA D DEB",
+    "id1": "4996",
+    "sat2": "METEOR 1-23",
+    "id2": "8519",
+    "tca": "2026-11-29T20:24:26.155000",
+    "missM": 623,
+    "prob": 0.0001092933,
+    "type1": "DEBRIS",
+    "type2": "PAYLOAD",
+    "emergency": true
+   },
+   {
+    "sat1": "SL-16 DEB",
+    "id1": "22342",
+    "sat2": "SL-8 R/B",
+    "id2": "23774",
+    "tca": "2026-11-29T20:57:37.378000",
+    "missM": 40,
+    "prob": 0.0003136044,
+    "type1": "DEBRIS",
+    "type2": "ROCKET BODY",
+    "emergency": true
+   },
+   {
+    "sat1": "ARIANE 3 DEB (SYLDA)",
+    "id1": "15166",
+    "sat2": "ARIANE 5 R/B",
+    "id2": "36034",
+    "tca": "2026-11-29T21:02:33.660000",
+    "missM": 4638,
+    "prob": 0.0,
+    "type1": "DEBRIS",
+    "type2": "ROCKET BODY",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 375 DEB",
+    "id1": "4665",
+    "sat2": "COSMOS 2273",
+    "id2": "23004",
+    "tca": "2026-11-29T23:11:44.701000",
+    "missM": 762,
+    "prob": 0.0002115616,
+    "type1": "DEBRIS",
+    "type2": "PAYLOAD",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 1275 DEB",
+    "id1": "39939",
+    "sat2": "COSMOS 1802",
+    "id2": "17159",
+    "tca": "2026-11-29T23:22:32.988000",
+    "missM": 465,
+    "prob": 0.0001974128,
+    "type1": "DEBRIS",
+    "type2": "PAYLOAD",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 1802",
+    "id1": "17159",
+    "sat2": "COSMOS 1275 DEB",
+    "id2": "39939",
+    "tca": "2026-11-29T23:22:33.003000",
+    "missM": 337,
+    "prob": 0.0002349773,
+    "type1": "PAYLOAD",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "THOR AGENA D R/B",
+    "id1": "733",
+    "sat2": "CZ-6A DEB",
+    "id2": "61835",
+    "tca": "2026-11-30T00:25:33.137000",
+    "missM": 91,
+    "prob": 0.0008144368,
     "type1": "ROCKET BODY",
     "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "CZ-6A DEB",
-    "id1": "54989",
-    "sat2": "SL-8 R/B",
-    "id2": "14760",
-    "tca": "2026-11-29T04:46:19.587000",
-    "missM": 159,
-    "prob": 0.001347299,
-    "type1": "DEBRIS",
-    "type2": "ROCKET BODY",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 1867 COOLANT",
-    "id1": "39644",
-    "sat2": "DMSP 5D-2 F13 DEB",
-    "id2": "40395",
-    "tca": "2026-11-29T06:41:53.859000",
-    "missM": 100,
-    "prob": 0.0001015844,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 2024 (ETALON 2)",
-    "id1": "20026",
-    "sat2": "COSMOS 2205 (GLONASS)",
-    "id2": "22058",
-    "tca": "2026-11-29T11:15:56.891000",
-    "missM": 4138,
-    "prob": 0.0,
-    "type1": "PAYLOAD",
-    "type2": "PAYLOAD",
     "emergency": true
    }
   ],
   "note": "cdm_public: operator-grade conjunction data messages, upcoming encounters."
  },
  "gpBundle": {
-  "count": 19906
+  "count": 19903
  },
  "otherBundle": {
-  "count": 15766
+  "count": 15765
  }
 }
