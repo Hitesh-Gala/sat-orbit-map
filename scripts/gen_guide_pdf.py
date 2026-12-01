@@ -1,6 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Build docs/NAZAR-Field-Guide.pdf - the standalone guide linked from the
-foot of the Site Analytics page.
+"""Build docs/NAZAR-Field-Guide.pdf - a standalone guide to the whole site.
+
+The output is NOT published.  It was briefly linked from the foot of the Site
+Analytics page, first openly and then behind the owner password; neither is
+private, because GitHub Pages serves every file in the repository to anyone
+who asks for its path and a gate evaluated in the visitor's browser runs long
+after that.  So docs/NAZAR-Field-Guide.pdf is in .gitignore and the link is
+gone.  Run this when you want a fresh copy; it lands in docs/ and stays on
+your machine.  To publish it one day, drop the .gitignore line and put the
+link back.
 
 Two readers share one document.  The first wants to know how NAZAR works and
 why it is built the way it is; the second has never opened a GitHub account and

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""The prose of docs/NAZAR-Field-Guide.pdf.
+"""The prose of docs/NAZAR-Field-Guide.pdf (built locally, not published -
+see the note at the top of gen_guide_pdf.py).
 
 Kept apart from gen_guide_pdf.py so the layout machinery and the writing can be
 edited without tripping over each other.  compose() is handed the generator's

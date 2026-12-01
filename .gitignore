@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+
+# The field guide is built locally and deliberately NOT published.  The
+# site is static, so anything committed here is served by GitHub Pages to
+# anyone who knows the path - a password check in the browser cannot stop
+# that.  Keeping the PDF out of the repository is the only thing that
+# actually keeps it private.  Rebuild it any time with:
+#     python scripts/gen_guide_pdf.py
+docs/NAZAR-Field-Guide.pdf
