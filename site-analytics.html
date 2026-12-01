@@ -154,7 +154,7 @@
     .va-state.err { color: #ff6b6b; }
 
     /* The field guide, at the foot of the page. */
-    .va-guide { display: flex; gap: 22px; align-items: flex-start; margin: 46px auto 0; max-width: 980px; }
+    .va-guide { display: flex; gap: 22px; align-items: flex-start; margin: 28px 0 0; }
     .va-guide-mark { flex: 0 0 auto; width: 58px; height: 74px; border-radius: 6px; display: grid; place-items: center;
       font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; color: #eaf6ff;
       background: linear-gradient(160deg, rgba(103, 200, 255, .22), rgba(103, 200, 255, .06));
@@ -256,31 +256,36 @@
           <tfoot id="va-own"></tfoot>
         </table>
       </div>
+
+      <!-- Inside #va-dash on purpose: the owner asked that this not be public.
+           Worth being clear about what that buys, because it is less than it
+           looks - the gate hides this CARD, not the FILE.  docs/ is served by
+           GitHub Pages to anyone who asks for the path, and no check in a
+           browser can change that.  Treat it as "not advertised", not "not
+           reachable"; the only way to make the PDF genuinely private is to
+           stop hosting it here. -->
+      <section class="va-card va-guide">
+        <div class="va-guide-mark" aria-hidden="true">PDF</div>
+        <div>
+          <h2>How this website is built</h2>
+          <p>A field guide to NAZAR, section by section: what each of the 36 pages does, every
+            outside source the site touches and how often it is fetched, how the globe is drawn
+            and how it carries sixteen thousand satellites without stalling, how the Google Earth
+            fly-through is wired up, how the satellite catalogue is maintained, and what the
+            password gates and this visitor log actually do. Part&nbsp;4 is a numbered path from
+            opening a GitHub account to a live site of your own, with the code to paste at each
+            step; Part&nbsp;5 collects the common questions. Written for a reader who has never
+            seen a line of code.</p>
+          <a class="va-btn" href="docs/NAZAR-Field-Guide.pdf" download>Download the guide</a>
+          <a class="va-guide-open" href="docs/NAZAR-Field-Guide.pdf" target="_blank" rel="noopener">or open it in a new tab</a>
+          <span class="va-guide-meta">PDF &middot; 38 pages &middot; 6 parts &middot; generated from the repository by
+            <code>scripts/gen_guide_pdf.py</code></span>
+        </div>
+      </section>
     </section>
 
     <p class="va-state" id="va-state"></p>
     <button type="button" class="va-btn ghost" id="va-retry" hidden>↻ Try again</button>
-
-    <!-- Deliberately outside #va-dash.  The password hides the visitor log; it
-         has no business hiding a public document about a public repository. -->
-    <section class="va-card va-guide">
-      <div class="va-guide-mark" aria-hidden="true">PDF</div>
-      <div>
-        <h2>How this website is built</h2>
-        <p>A field guide to NAZAR, section by section: what each of the 36 pages does, every
-          outside source the site touches and how often it is fetched, how the globe is drawn
-          and how it carries sixteen thousand satellites without stalling, how the Google Earth
-          fly-through is wired up, how the satellite catalogue is maintained, and what the
-          password gates and this visitor log actually do. Part&nbsp;4 is a numbered path from
-          opening a GitHub account to a live site of your own, with the code to paste at each
-          step; Part&nbsp;5 collects the common questions. Written for a reader who has never
-          seen a line of code.</p>
-        <a class="va-btn" href="docs/NAZAR-Field-Guide.pdf" download>Download the guide</a>
-        <a class="va-guide-open" href="docs/NAZAR-Field-Guide.pdf" target="_blank" rel="noopener">or open it in a new tab</a>
-        <span class="va-guide-meta">PDF &middot; 38 pages &middot; 6 parts &middot; generated from the repository by
-          <code>scripts/gen_guide_pdf.py</code></span>
-      </div>
-    </section>
   </main>
 
   <script src="site-analytics.js?v=6"></script>
