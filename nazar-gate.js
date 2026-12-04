@@ -19,7 +19,7 @@
 // here, in site-analytics.js (passwordSha256) and in the deployed Apps Script
 // (PASSWORD_SHA256 in site-analytics-backend.gs).
 (function () {
-  var SHA256 = '6805b3729c5fc9e4f9758d7f40284484c93db2214cf16c2a7f17c7e6315162d3';
+  var SHA256 = '892d94252341e45cfb5f679f48ae6b0e0f2982bcf3e6a930f917d6ee79af690f';
   var SECTIONS = {
     spacestuff: { key: 'nazar.spacestuff', icon: '🛰', title: 'Space Stuff', sub: 'Facts, figures, trackers & tools — password protected' },
     launchsites: { key: 'nazar.launchsites', icon: '🚀', title: 'Global Launch Sites', sub: 'The launch atlas, its 2D map, gallery and rocket models — password protected' },

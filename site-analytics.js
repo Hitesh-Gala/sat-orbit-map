@@ -17,7 +17,7 @@
 
   var CFG = {
     endpoint: 'https://script.google.com/macros/s/AKfycbx_7QyB6jTTTlDeR7s1EkAUdLdhPndCrI3LuHQvXDnhACQVWnffyX06TlZo0ZJQmAKemA/exec',   // Apps Script web app — see site-analytics-backend.gs
-    passwordSha256: '6805b3729c5fc9e4f9758d7f40284484c93db2214cf16c2a7f17c7e6315162d3',   // same owner password as nazar-gate.js
+    passwordSha256: '892d94252341e45cfb5f679f48ae6b0e0f2982bcf3e6a930f917d6ee79af690f',   // same owner password as nazar-gate.js
     heartbeatMs: 5 * 60 * 1000,   // safety-net update in case a tab dies without a pagehide
   };
 

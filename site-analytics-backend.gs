@@ -41,7 +41,7 @@
  * @OnlyCurrentDoc
  */
 
-var PASSWORD_SHA256 = '6805b3729c5fc9e4f9758d7f40284484c93db2214cf16c2a7f17c7e6315162d3';
+var PASSWORD_SHA256 = '892d94252341e45cfb5f679f48ae6b0e0f2982bcf3e6a930f917d6ee79af690f';
 var SHEET_NAME = 'Visits';
 // Newest visits returned to the dashboard.  Nothing in this script ever
 // deletes a row, so the Sheet holds every visit since the day it started
