@@ -1,6 +1,6 @@
 {
  "source": "CelesTrak",
- "retrieved": "2026-12-06T15:50:26Z",
+ "retrieved": "2026-12-07T19:58:05Z",
  "satcat": {
   "label": "Active payloads",
   "count": 20650,
@@ -39,10 +39,10 @@
   "label": "SOCRATES close approaches",
   "count": 10,
   "window": {
-   "from": "2026-12-05T23:39:42Z",
-   "to": "2026-12-11T17:25:08Z"
+   "from": "2026-12-06T22:19:37Z",
+   "to": "2026-12-07T19:06:12Z"
   },
-  "generated": "2026-12-06T14:39:42Z",
+  "generated": "2026-12-07T17:29:20Z",
   "note": "Top pairs by max collision probability (SOCRATES)."
  }
 }
