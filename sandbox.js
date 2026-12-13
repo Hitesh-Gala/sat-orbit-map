@@ -380,10 +380,17 @@
                                           : Math.round(altKm).toLocaleString() + ' km';
     $('sb-centre').textContent = fmtLat(pov.lat) + ' ' + fmtLon(pov.lng);
 
+    // Close enough that the flight is over.  The last fraction of the tween
+    // is dropped onto the typed value rather than left a few ten-thousandths
+    // short, so the line and the read-out agree and the number the user
+    // asked for is the number they get.
     if (pendingGoto &&
-        Math.abs(pov.lat - pendingGoto.lat) < 0.0005 &&
-        Math.abs(wrapLon(pov.lng) - pendingGoto.lon) < 0.0005) {
-      arrived(pov);
+        Math.abs(pov.lat - pendingGoto.lat) < 0.002 &&
+        Math.abs(wrapLon(pov.lng) - pendingGoto.lon) < 0.002) {
+      var t = pendingGoto;
+      pendingGoto = null;
+      globe.pointOfView({ lat: t.lat, lng: t.lon, altitude: pov.altitude }, 0);
+      arrived({ lat: t.lat, lng: t.lon });
     }
 
     var exact = levelForAlt(altKm);
@@ -464,7 +471,7 @@
     clearTimeout(gotoFallback);
     gotoFallback = setTimeout(function () {
       if (pendingGoto) arrived(globe.pointOfView());
-    }, 2600);
+    }, 4000);
     return true;
   }
 
