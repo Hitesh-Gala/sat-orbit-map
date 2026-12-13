@@ -214,9 +214,35 @@
     controls.maxDistance = D_MAX;
 
     globe.pointOfView({ lat: 20, lng: 78, altitude: 2.4 });
+    fitGlobe();
     controls.addEventListener('change', onView);
-    window.addEventListener('resize', onView);
+    window.addEventListener('resize', function () { fitGlobe(); onView(); });
     onView();
+  }
+
+  // globe.gl defaults its canvas to window.innerWidth/innerHeight, not to the
+  // element it was given.  With a 352 px panel down the left that makes the
+  // canvas 352 px wider than its box: it keeps its left edge, overflows the
+  // right, and the globe is drawn half a panel-width right of the space it
+  // actually has.  The container's own rect is what it should have used.
+  function fitGlobe() {
+    var r = $('globe').getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return;
+    globe.width(r.width).height(r.height);
+    // Pin the centre mark and the loading chip to the canvas's measured box
+    // rather than to a CSS inset.  styles.css gives the globe a different
+    // box on narrow screens, and a crosshair that marks anything other than
+    // the point the camera is aimed at is worse than none.
+    ['sb-cross', 'sb-loading'].forEach(function (cls) {
+      var el = document.querySelector('.' + cls);
+      if (!el) return;
+      el.style.left = r.left + 'px';
+      el.style.top = r.top + 'px';
+      el.style.width = r.width + 'px';
+      el.style.height = r.height + 'px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    });
   }
 
   function esc(s) {
@@ -317,6 +343,30 @@
 
   function setImgLabel(s) { $('sb-img').textContent = s; }
 
+  // ── zoom control ───────────────────────────────────────────────────────
+  // Level 0 is the top of the range and each step halves the eye height, so
+  // the level is just log2 of the ratio.  Moving the camera by altitude
+  // alone leaves lat/lng untouched, which is what keeps the point under the
+  // crosshair there while the user keeps zooming.
+  function altForLevel(L) { return ALT_MAX_KM / Math.pow(2, clamp(L, 0, LEVELS - 1)); }
+  function levelForAlt(km) { return clamp(Math.log2(ALT_MAX_KM / Math.max(km, 0.2)), 0, LEVELS - 1); }
+
+  var sliderBusy = false;      // set while onView writes the slider, so the
+                               // echo of that write is not read back as input
+
+  function goToLevel(L, ms) {
+    var pov = globe.pointOfView();
+    globe.pointOfView({ lat: pov.lat, lng: pov.lng,
+                        altitude: altForLevel(L) / EARTH_KM }, ms || 0);
+    // A transition drives the camera over several frames and OrbitControls
+    // only fires 'change' for its own input, so refresh the read-outs here.
+    if (ms) setTimeout(onView, ms + 30); else onView();
+  }
+
+  function stepZoom(dir) {
+    goToLevel(Math.round(levelForAlt(globe.pointOfView().altitude * EARTH_KM)) + dir, 260);
+  }
+
   // ── the zoom read-out, and taming the drag at depth ────────────────────
   function onView() {
     var pov = globe.pointOfView();
@@ -328,7 +378,22 @@
     $('sb-alt').textContent = altKm < 10  ? altKm.toFixed(2) + ' km'
                             : altKm < 999 ? Math.round(altKm) + ' km'
                                           : Math.round(altKm).toLocaleString() + ' km';
-    $('sb-zbar').style.width = (level / (LEVELS - 1) * 100).toFixed(1) + '%';
+    $('sb-centre').textContent = fmtLat(pov.lat) + ' ' + fmtLon(pov.lng);
+
+    if (pendingGoto &&
+        Math.abs(pov.lat - pendingGoto.lat) < 0.0005 &&
+        Math.abs(wrapLon(pov.lng) - pendingGoto.lon) < 0.0005) {
+      arrived(pov);
+    }
+
+    var exact = levelForAlt(altKm);
+    var sl = $('sb-zslider');
+    sliderBusy = true;
+    sl.value = exact;
+    sl.style.setProperty('--fill', (exact / (LEVELS - 1) * 100).toFixed(1) + '%');
+    sliderBusy = false;
+    $('sb-zin').disabled = exact >= LEVELS - 1 - 0.02;
+    $('sb-zout').disabled = exact <= 0.02;
 
     // OrbitControls turns a drag into an angle regardless of how far away
     // the camera is, so at a kilometre up an inch of mouse travel crosses a
@@ -348,6 +413,68 @@
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
 
     updateTiles(pov, altKm);
+  }
+
+  // ── where the crosshair is pointing ────────────────────────────────────
+  // Four decimal places throughout, matching the input step: that is about
+  // 11 m at the equator, which is roughly what the deepest zoom resolves.
+  function fmtLat(v) { return Math.abs(v).toFixed(4) + '\u00b0' + (v < 0 ? 'S' : 'N'); }
+  function fmtLon(v) { return Math.abs(wrapLon(v)).toFixed(4) + '\u00b0' + (wrapLon(v) < 0 ? 'W' : 'E'); }
+
+  // The camera's longitude accumulates as the globe is spun, so after a few
+  // turns pointOfView reports 437 degrees rather than 77.
+  function wrapLon(v) { return ((((v + 180) % 360) + 360) % 360) - 180; }
+
+  var pendingGoto = null, gotoFallback = null;
+
+  // Always reports where the camera actually IS, so the line cannot claim a
+  // place the flight stopped short of.  On arrival the two are the same.
+  function arrived(pov) {
+    pendingGoto = null;
+    clearTimeout(gotoFallback);
+    $('sb-ll-msg').textContent = 'Centred on ' + fmtLat(pov.lat) + ' ' + fmtLon(pov.lng) + '.';
+  }
+
+  function gotoPlace() {
+    var la = $('sb-lat'), lo = $('sb-lon');
+    var lat = parseFloat(la.value), lon = parseFloat(lo.value);
+    var badLat = !isFinite(lat) || lat < -90 || lat > 90;
+    var badLon = !isFinite(lon) || lon < -180 || lon > 180;
+    la.classList.toggle('bad', badLat);
+    lo.classList.toggle('bad', badLon);
+    if (badLat || badLon) {
+      $('sb-ll-msg').innerHTML = '<span class="sb-warn">' +
+        (badLat && badLon ? 'Latitude must be −90 to 90 and longitude −180 to 180.'
+         : badLat ? 'Latitude must be between −90 and 90.'
+                  : 'Longitude must be between −180 and 180.') + '</span>';
+      return false;
+    }
+    // Altitude is left alone: going to a place should not also change how
+    // far away you are standing from it.
+    globe.pointOfView({ lat: lat, lng: lon, altitude: globe.pointOfView().altitude }, 900);
+    // The flight takes about a second, and longer again when the tab is in
+    // the background and its frames are throttled, so the arrival is
+    // reported by onView when the camera is actually there rather than
+    // asserted here while it is still halfway.
+    pendingGoto = { lat: lat, lon: lon };
+    $('sb-ll-msg').textContent = 'Going to ' + fmtLat(lat) + ' ' + fmtLon(lon) + '\u2026';
+    setTimeout(onView, 950);
+    // If the flight is interrupted, or the tween settles a hair short, the
+    // line would otherwise read "Going to" for ever.
+    clearTimeout(gotoFallback);
+    gotoFallback = setTimeout(function () {
+      if (pendingGoto) arrived(globe.pointOfView());
+    }, 2600);
+    return true;
+  }
+
+  function readCentre() {
+    var pov = globe.pointOfView();
+    $('sb-lat').value = pov.lat.toFixed(4);
+    $('sb-lon').value = wrapLon(pov.lng).toFixed(4);
+    $('sb-lat').classList.remove('bad');
+    $('sb-lon').classList.remove('bad');
+    $('sb-ll-msg').textContent = 'Read from the crosshair.';
   }
 
   // ╔══════════════════════════════════════════════════════════════════════╗
@@ -800,6 +927,22 @@
       if (e.key === 'Enter' && picked) place(picked);
     });
     $('sb-place').addEventListener('click', function () { if (picked) place(picked); });
+
+    // zoom control
+    $('sb-zslider').addEventListener('input', function () {
+      if (sliderBusy) return;
+      goToLevel(parseFloat(this.value), 0);
+    });
+    $('sb-zin').addEventListener('click', function () { stepZoom(1); });
+    $('sb-zout').addEventListener('click', function () { stepZoom(-1); });
+
+    // go to a location
+    $('sb-goto').addEventListener('click', gotoPlace);
+    $('sb-here').addEventListener('click', readCentre);
+    ['sb-lat', 'sb-lon'].forEach(function (id) {
+      $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') gotoPlace(); });
+      $(id).addEventListener('input', function () { this.classList.remove('bad'); });
+    });
     $('sb-clear').addEventListener('click', function () { placed = []; redraw(); });
 
     // TLE-Maker
@@ -878,6 +1021,14 @@
     scene: function () { return globe && globe.scene(); },
     globe: function () { return globe; },
     place: place,
+    goToLevel: goToLevel,
+    stepZoom: stepZoom,
+    levelForAlt: levelForAlt,
+    altForLevel: altForLevel,
+    gotoPlace: gotoPlace,
+    readCentre: readCentre,
+    wrapLon: wrapLon,
+    fitGlobe: function () { fitGlobe(); return $('globe').getBoundingClientRect(); },
     readFields: readFields,
     refreshMaker: refreshMaker
   };

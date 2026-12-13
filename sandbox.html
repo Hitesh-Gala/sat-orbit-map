@@ -17,14 +17,21 @@
     html, body { height: 100%; overflow: hidden; }
     body.page-sandbox { background: #02060d; }
 
-    #globe { position: fixed; inset: 0 0 0 var(--sb-panel-w); }
     :root { --sb-panel-w: 352px; }
+    /* The crosshair marks the point the camera is aimed at, which is the
+       centre of the CANVAS.  These are the starting values; fitGlobe() in
+       sandbox.js then pins both overlays to #globe's measured rect every
+       time it changes, because styles.css moves the globe out from under
+       this rule on narrow screens (body.has-globe:not(.page-main) #globe
+       is forced to inset:0 there, and two classes plus an id beat an id).
+       Measuring is the only thing that cannot drift out of step with it. */
+    #globe, .sb-cross, .sb-loading { position: fixed; inset: 0 0 0 var(--sb-panel-w); }
 
     /* The two header buttons the brief asks for: back on the left, home on
        the right.  The shared .top-logo already sits at right:14px, so home
        is offset to clear it rather than stacking on top of it. */
-    .sb-back, .sb-home {
-      position: fixed; top: 14px; z-index: 60;
+    .sb-back {
+      position: fixed; top: 14px; left: calc(var(--sb-panel-w) + 14px); z-index: 60;
       display: inline-flex; align-items: center; gap: 7px;
       font-family: var(--mono); font-size: 12.1px; letter-spacing: .04em;
       text-decoration: none; color: var(--accent);
@@ -32,15 +39,24 @@
       padding: 7px 13px; backdrop-filter: blur(6px);
       transition: background .15s, border-color .15s, transform .15s;
     }
-    .sb-back { left: calc(var(--sb-panel-w) + 14px); }
-    /* The top-right strip is already spoken for: the lighthouse mark sits at
-       right:14px and mobile-menu.js injects the two-line Takshashila credit
-       beside it at right:100px, together reaching ~310px in from the edge.
-       Home therefore sits directly under them rather than across them. */
-    .sb-home { right: 14px; top: 72px; }
-    .sb-back:hover, .sb-home:hover {
+    .sb-back:hover {
       background: rgba(103,200,255,.18); border-color: var(--accent); transform: scale(1.03);
     }
+
+    /* ── centre mark ────────────────────────────────────────────────── */
+    /* Sits in the globe's own box, not the window's, so it marks the point
+       the camera is actually pointing at.  Never takes the pointer - a drag
+       that begins on the crosshair still turns the globe. */
+    .sb-cross {
+      z-index: 20; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .sb-cross svg { opacity: .82; }
+    .sb-cross .hair { stroke: var(--accent); stroke-width: 1.4; }
+    /* A dark pass underneath, so the mark survives both black space and
+       bright desert imagery. */
+    .sb-cross .shadow { stroke: rgba(0,0,0,.55); stroke-width: 3.4; }
+    .sb-cross .pip { fill: none; stroke: var(--accent); stroke-width: 1.2; }
 
     /* ── left control panel ─────────────────────────────────────────── */
     .sb-panel {
@@ -133,8 +149,52 @@
     .sb-zoom .row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
     .sb-zoom .row:last-of-type { margin-bottom: 0; }
     .sb-zoom b { color: var(--accent); font-weight: 600; }
-    .sb-zoom .bar { height: 5px; border-radius: 3px; background: rgba(103,200,255,.12); margin-top: 7px; overflow: hidden; }
-    .sb-zoom .bar i { display: block; height: 100%; background: var(--accent); transition: width .18s; }
+    .sb-zoom hr { border: 0; border-top: 1px solid rgba(110,200,255,.14); margin: 8px 0 7px; }
+
+    /* The zoom control.  Dragging it changes only the eye height, so the
+       point under the crosshair stays under the crosshair - which is the
+       whole reason it is here rather than leaving the wheel to do it. */
+    .sb-zrow { display: flex; align-items: center; gap: 8px; }
+    .sb-zstep {
+      flex: 0 0 auto; width: 24px; height: 24px; padding: 0; cursor: pointer;
+      font: inherit; font-size: 15px; line-height: 1;
+      color: var(--accent); background: rgba(103,200,255,.1);
+      border: 1px solid var(--line); border-radius: 6px;
+    }
+    .sb-zstep:hover:not(:disabled) { border-color: var(--accent); background: rgba(103,200,255,.24); }
+    .sb-zstep:disabled { opacity: .3; cursor: not-allowed; }
+
+    #sb-zslider {
+      flex: 1; min-width: 0; height: 24px; margin: 0; cursor: ew-resize;
+      -webkit-appearance: none; appearance: none; background: transparent;
+    }
+    #sb-zslider::-webkit-slider-runnable-track {
+      height: 5px; border-radius: 3px;
+      background: linear-gradient(to right, var(--accent) var(--fill, 0%), rgba(103,200,255,.14) var(--fill, 0%));
+    }
+    #sb-zslider::-moz-range-track { height: 5px; border-radius: 3px; background: rgba(103,200,255,.14); }
+    #sb-zslider::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--accent); }
+    #sb-zslider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: #eaf6ff; border: 2px solid var(--accent); margin-top: -4px;
+      box-shadow: 0 0 6px rgba(103,200,255,.6);
+    }
+    #sb-zslider::-moz-range-thumb {
+      width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--accent);
+      background: #eaf6ff; box-shadow: 0 0 6px rgba(103,200,255,.6);
+    }
+    #sb-zslider:focus { outline: none; }
+    #sb-zslider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(103,200,255,.35); }
+
+    /* ── lat/long go-to, in the left panel ──────────────────────────── */
+    .sb-ll { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sb-ll label { display: block; font-size: 9.6px; color: var(--dim); margin-bottom: 3px; letter-spacing: .04em; }
+    .sb-ll input { padding: 7px 9px; font-size: 12px; }
+    .sb-ll input.bad { border-color: #ff6b6b; }
+    .sb-ll-foot { display: flex; gap: 8px; margin-top: 9px; }
+    .sb-ll-foot .sb-btn { width: auto; }
+    .sb-ll-foot .sb-btn.go { flex: 1; }
+    .sb-ll-foot .sb-btn.here { flex: 0 0 auto; font-size: 11px; padding: 9px 10px; }
     .sb-attrib {
       position: fixed; right: 16px; bottom: 16px; z-index: 30;
       font-family: var(--mono); font-size: 9.4px; color: var(--dim);
@@ -212,8 +272,10 @@
 
     /* ── loading veil ───────────────────────────────────────────────── */
     .sb-loading {
-      position: fixed; left: calc(var(--sb-panel-w) + 50%); top: 50%;
-      transform: translate(-50%, -50%); z-index: 25;
+      z-index: 25; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .sb-loading span {
       font-family: var(--mono); font-size: 12.5px; color: var(--accent);
       background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
       padding: 12px 20px; backdrop-filter: blur(6px);
@@ -222,18 +284,15 @@
 
     /* ── narrow screens: the panel becomes a sheet over the globe ───── */
     @media (max-width: 900px) {
-      :root { --sb-panel-w: 100%; }
-      #globe { inset: 0; }
-      .sb-panel { width: min(340px, 86vw); box-shadow: 0 0 40px rgba(0,0,0,.6); }
+      :root { --sb-panel-w: min(300px, 46vw); }
+      .sb-panel { box-shadow: 0 0 40px rgba(0,0,0,.6); }
       /* mobile-menu.js puts its hamburger over the top-left corner, which is
          exactly where the panel's own title sits. */
       .sb-brand { padding-top: 46px; }
-      /* Stacked down the right edge, in the order they are painted: home,
-         then the injected two-line credit, then back underneath both. */
-      .sb-home { right: 14px; top: 14px; }
+      /* Below the lighthouse mark and the injected two-line credit, which
+         together occupy the top-right corner down to about 67px. */
       .sb-back { left: auto; right: 14px; top: 76px; }
       .sb-maker { left: 50%; transform: translateX(-50%); width: min(430px, 94vw); }
-      .sb-loading { left: 50%; }
       .sb-zoom { bottom: 50px; right: 10px; min-width: 0; }
     }
   </style>
@@ -243,8 +302,7 @@
     <img src="data/nazar-logo.svg?v=5" alt="NAZAR">
   </a>
 
-  <a class="sb-back" href="space-stuff.html" title="Back to Space Stuff">← Back to Space Stuff</a>
-  <a class="sb-home" href="index.html" title="NAZAR home page"><span>◯</span> NAZAR Home</a>
+  <a class="sb-back" href="space-stuff.html" title="Back to Space Stuff">← Space Stuff</a>
 
   <!-- ══ LEFT CONTROL PANEL ══════════════════════════════════════════ -->
   <aside class="sb-panel">
@@ -269,7 +327,32 @@
         </div>
       </section>
 
-      <!-- ── 2. TLE-Maker ── -->
+      <!-- ── 2. go to a place ── -->
+      <section class="sb-sec">
+        <h2>Go to a location</h2>
+        <p class="sb-hint">Four decimal places — about 11 m on the ground.
+           North and east are positive.</p>
+        <div class="sb-ll">
+          <div>
+            <label for="sb-lat">Latitude <span class="unit">−90 to 90</span></label>
+            <input id="sb-lat" class="sb-input" type="number" step="0.0001"
+                   min="-90" max="90" value="28.6139" inputmode="decimal">
+          </div>
+          <div>
+            <label for="sb-lon">Longitude <span class="unit">−180 to 180</span></label>
+            <input id="sb-lon" class="sb-input" type="number" step="0.0001"
+                   min="-180" max="180" value="77.2090" inputmode="decimal">
+          </div>
+        </div>
+        <div class="sb-ll-foot">
+          <button id="sb-goto" class="sb-btn go" type="button">Go to</button>
+          <button id="sb-here" class="sb-btn ghost here" type="button"
+                  title="Copy the point under the crosshair into the fields">Read centre</button>
+        </div>
+        <p id="sb-ll-msg" class="sb-note"></p>
+      </section>
+
+      <!-- ── 3. TLE-Maker ── -->
       <section class="sb-sec">
         <h2>TLE-Maker</h2>
         <p class="sb-hint">Build a hypothetical object element by element, then
@@ -277,7 +360,7 @@
         <button id="sb-open-maker" class="sb-btn ghost" type="button">Open TLE-Maker ▸</button>
       </section>
 
-      <!-- ── 3. what is on the globe ── -->
+      <!-- ── 4. what is on the globe ── -->
       <section class="sb-sec">
         <h2>On the globe</h2>
         <ul id="sb-placed" class="sb-placed"></ul>
@@ -287,7 +370,7 @@
         </div>
       </section>
 
-      <!-- ── 4. about the zoom ── -->
+      <!-- ── 5. about the zoom ── -->
       <section class="sb-sec">
         <h2>Zoom</h2>
         <p class="sb-hint">This globe carries <b>17 zoom levels</b>, each one
@@ -301,13 +384,35 @@
 
   <!-- ══ GLOBE ═══════════════════════════════════════════════════════ -->
   <div id="globe"></div>
-  <div class="sb-loading" id="sb-loading">Loading catalogue…</div>
+
+  <div class="sb-cross" aria-hidden="true">
+    <svg viewBox="0 0 54 54" width="54" height="54" fill="none">
+      <g class="shadow" stroke-linecap="round">
+        <path d="M27 5v14M27 35v14M5 27h14M35 27h14"/>
+      </g>
+      <g class="hair" stroke-linecap="round">
+        <path d="M27 5v14M27 35v14M5 27h14M35 27h14"/>
+      </g>
+      <circle class="pip" cx="27" cy="27" r="3.4"/>
+    </svg>
+  </div>
+
+  <div class="sb-loading" id="sb-loading"><span>Loading catalogue…</span></div>
 
   <div class="sb-zoom" id="sb-zoom">
     <div class="row"><span>Zoom level</span><b id="sb-zl">—</b></div>
     <div class="row"><span>Eye altitude</span><b id="sb-alt">—</b></div>
     <div class="row"><span>Imagery</span><b id="sb-img">—</b></div>
-    <div class="bar"><i id="sb-zbar" style="width:0"></i></div>
+    <div class="row"><span>Centre</span><b id="sb-centre">—</b></div>
+    <hr>
+    <div class="sb-zrow">
+      <button class="sb-zstep" id="sb-zout" type="button" title="Zoom out one level"
+              aria-label="Zoom out one level">−</button>
+      <input id="sb-zslider" type="range" min="0" max="16" step="0.02" value="2"
+             aria-label="Zoom level">
+      <button class="sb-zstep" id="sb-zin" type="button" title="Zoom in one level"
+              aria-label="Zoom in one level">+</button>
+    </div>
   </div>
   <div class="sb-attrib" id="sb-attrib">Imagery © Esri, Maxar, Earthstar Geographics</div>
 
@@ -430,7 +535,7 @@
   <script src="https://unpkg.com/globe.gl@2.32.0/dist/globe.gl.min.js"></script>
   <script src="https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js"></script>
   <script src="tle-loader.js?v=12"></script>
-  <script src="sandbox.js?v=1"></script>
+  <script src="sandbox.js?v=3"></script>
   <script src="nazar-bgm.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
