@@ -8,3 +8,10 @@ __pycache__/
 # actually keeps it private.  Rebuild it any time with:
 #     python scripts/gen_guide_pdf.py
 docs/NAZAR-Field-Guide.pdf
+
+# The same goes for the Sandbox tiled-imagery note.  It was asked for as a
+# document to read, not as something to publish, and the site is static - a
+# file committed here is served to anyone who knows the path.  Rebuild it
+# with:
+#     python scripts/gen_tiles_pdf.py
+docs/NAZAR-Sandbox-Tiles.pdf
