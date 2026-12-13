@@ -49,6 +49,7 @@
 
   var TILE_ON_KM = 1200;               // above this the base texture is fine
   var TILE_MAX   = 180;                // draw budget; z drops rather than exceed it
+  var TILE_CACHE_MAX = 320;            // ~80 MB of video memory held at most
   var TILE_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var TILE_Z_MIN = 2, TILE_Z_MAX = 18;
 
@@ -257,27 +258,87 @@
   }
 
   // ── imagery tiles ──────────────────────────────────────────────────────
-  var texCache = {}, matCache = {}, loader = null;
+  // One entry per (z, x, y): the texture, its material, the data object the
+  // globe is handed, and a stamp for eviction.  Holding ONE data object per
+  // tile matters as much as holding the texture - globe.gl's tile layer
+  // joins on object identity, so handing it a freshly built object for a
+  // tile that is already on screen makes it tear the mesh down and build
+  // another.  Panning at depth did exactly that: twelve small moves left
+  // 497 orphaned geometries and 137 textures behind, none of them freed.
+  var tiles = Object.create(null);
+  var tileUse = 0, loader = null;
 
-  function tileMaterial(d) {
-    var key = d.z + '/' + d.x + '/' + d.y;
-    if (matCache[key]) return matCache[key];
+  function tileEntry(z, x, y) {
+    var key = z + '/' + x + '/' + y, e = tiles[key];
+    if (e) { e.used = ++tileUse; return e; }
     if (!loader) loader = new THREE.TextureLoader();
-    if (!texCache[key]) {
-      var url = TILE_URL.replace('{z}', d.z).replace('{x}', d.x).replace('{y}', d.y);
-      var t = loader.load(url);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.generateMipmaps = false;
-      t.minFilter = THREE.LinearFilter;
-      texCache[key] = t;
+    var tex = loader.load(TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;         // a 256px tile is replaced by a
+    tex.minFilter = THREE.LinearFilter;  // deeper one rather than minified
+    e = tiles[key] = {
+      key: key, tex: tex, used: ++tileUse,
+      // Unlit: the imagery already carries the sun's own shading, and a lit
+      // material would darken whichever half of the globe faces away.
+      mat: tagTile(new THREE.MeshBasicMaterial({
+        map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+      })),
+      data: null
+    };
+    return e;
+  }
+
+  function tagTile(m) { m.userData.nazarTile = true; return m; }
+
+  function tileMaterial(d) { return tiles[d.key] ? tiles[d.key].mat : null; }
+
+  // globe.gl's tile layer takes a mesh out of its group when the tile leaves
+  // the view, but leaves the mesh's geometry allocated: 70 pans at depth ran
+  // the count to 2,996 against 100 tiles actually on screen.  Each one is a
+  // 12-vertex patch, so it is a slow leak rather than a fast one - but it is
+  // unbounded, and the whole point of capping the texture cache is that
+  // nothing here grows without limit.  Sweep the group after every update
+  // and free whatever is no longer attached to it.
+  var tileGroup = null, tileGeo = new Set();
+
+  function sweepTileGeometries() {
+    if (!tileGroup) {
+      globe.scene().traverse(function (o) {
+        if (!tileGroup && o.isMesh && o.material && o.material.userData &&
+            o.material.userData.nazarTile && o.parent) {
+          tileGroup = o.parent;
+        }
+      });
+      if (!tileGroup) return 0;
     }
-    // Unlit: the tiles already carry the sun's own shading, and a lit
-    // material would darken whichever half of the globe faces away.
-    matCache[key] = new THREE.MeshBasicMaterial({
-      map: texCache[key],
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-    });
-    return matCache[key];
+    var now = new Set(), freed = 0;
+    for (var i = 0; i < tileGroup.children.length; i++) {
+      var g = tileGroup.children[i].geometry;
+      if (g) now.add(g);
+    }
+    tileGeo.forEach(function (g) { if (!now.has(g)) { g.dispose(); freed++; } });
+    tileGeo = now;
+    return freed;
+  }
+
+  // Nothing here is ever reloaded cheaply - every eviction is a fresh trip to
+  // the tile server if the view comes back - so the cache is generous.  But
+  // it cannot be unbounded: at 256 KB of video memory per 256x256 tile,
+  // exploring at the deepest levels would otherwise climb past a gigabyte.
+  function evictTiles(live) {
+    var keys = Object.keys(tiles);
+    if (keys.length <= TILE_CACHE_MAX) return 0;
+    keys.sort(function (a, b) { return tiles[a].used - tiles[b].used; });
+    var drop = keys.length - TILE_CACHE_MAX, n = 0;
+    for (var i = 0; i < keys.length && n < drop; i++) {
+      if (live[keys[i]]) continue;              // never evict what is on screen
+      var e = tiles[keys[i]];
+      e.tex.dispose();
+      e.mat.dispose();
+      delete tiles[keys[i]];
+      n++;
+    }
+    return n;
   }
 
   // Web Mercator, both directions.
@@ -303,11 +364,16 @@
 
   function updateTiles(pov, altKm) {
     if (altKm > TILE_ON_KM) {
-      if (lastTileKey) { lastTileKey = ''; globe.tilesData([]); setImgLabel('base texture'); }
+      if (lastTileKey) {
+        lastTileKey = '';
+        globe.tilesData([]);
+        sweepTileGeometries();
+        setImgLabel('base texture');
+      }
       return;
     }
 
-    var z = zoomForAlt(altKm), tiles, span;
+    var z = zoomForAlt(altKm), box, span;
     // Cover rather more ground than is strictly visible, so a small drag
     // does not expose bare texture; drop a level rather than blow the budget.
     for (;;) {
@@ -320,31 +386,37 @@
       if (x1 - x0 + 1 > n) { x0 = 0; x1 = n - 1; }
       var count = (x1 - x0 + 1) * (y1 - y0 + 1);
       if (count <= TILE_MAX || z <= TILE_Z_MIN) {
-        tiles = { x0: x0, x1: x1, y0: y0, y1: y1, n: n };
+        box = { x0: x0, x1: x1, y0: y0, y1: y1, n: n };
         break;
       }
       z--;
     }
 
-    var key = z + ':' + tiles.x0 + ',' + tiles.x1 + ',' + tiles.y0 + ',' + tiles.y1;
+    var key = z + ':' + box.x0 + ',' + box.x1 + ',' + box.y0 + ',' + box.y1;
     if (key === lastTileKey) return;        // same patch — don't rebuild the layer
     lastTileKey = key;
 
-    var out = [], w = 360 / tiles.n;
-    for (var y = Math.max(tiles.y0, 0); y <= Math.min(tiles.y1, tiles.n - 1); y++) {
+    var out = [], live = Object.create(null), w = 360 / box.n;
+    for (var y = Math.max(box.y0, 0); y <= Math.min(box.y1, box.n - 1); y++) {
       var top = y2lat(y, z), bot = y2lat(y + 1, z);
-      for (var x = tiles.x0; x <= tiles.x1; x++) {
-        var xi = ((x % tiles.n) + tiles.n) % tiles.n;   // wrap across the date line
-        out.push({
-          z: z, x: xi, y: y,
-          lon: (xi / tiles.n) * 360 - 180 + w / 2,
-          lat: (top + bot) / 2,
-          w: w, h: top - bot
-        });
+      for (var x = box.x0; x <= box.x1; x++) {
+        var xi = ((x % box.n) + box.n) % box.n;         // wrap across the date line
+        var e = tileEntry(z, xi, y);
+        // Same tile, same object, every time it is asked for - which is what
+        // lets the layer keep the mesh it already built.
+        if (!e.data) {
+          e.data = { key: e.key, z: z, x: xi, y: y,
+                     lon: (xi / box.n) * 360 - 180 + w / 2,
+                     lat: (top + bot) / 2, w: w, h: top - bot };
+        }
+        live[e.key] = 1;
+        out.push(e.data);
       }
     }
     globe.tilesData(out);
-    setImgLabel('tiles z' + z + ' · ' + out.length);
+    sweepTileGeometries();
+    evictTiles(live);
+    setImgLabel('tiles z' + z + ' \u00b7 ' + out.length);
   }
 
   function setImgLabel(s) { $('sb-img').textContent = s; }
@@ -1050,6 +1122,8 @@
     // event does not fire for a programmatic move with no transition).
     setPov: function (v) { globe.pointOfView(v, 0); onView(); return globe.pointOfView(); },
     tiles: function () { return globe && globe.tilesData(); },
+    tileCache: function () { return Object.keys(tiles).length; },
+    sweepTileGeometries: sweepTileGeometries,
     camera: function () { return globe && globe.camera(); },
     scene: function () { return globe && globe.scene(); },
     globe: function () { return globe; },
