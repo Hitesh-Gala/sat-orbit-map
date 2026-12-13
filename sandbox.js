@@ -1,0 +1,884 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   NAZAR · Sandbox
+   -------------------------------------------------------------------------
+   A globe you put things on, rather than one that arrives full.
+
+   Three parts:
+
+   1. SEARCH — one index built from every element set the site holds:
+      CelesTrak's live "active" group (via tle-loader's cache + bundled
+      fallback) merged with Space-Track's two daily bundles.  Those overlap
+      heavily, so the merge keeps whichever copy of an object carries the
+      LATEST epoch — the freshest description of where it actually is.
+
+   2. TLE-MAKER — the inverse of every other page here.  Instead of reading
+      an element set, you write one: each field is its own input, the two
+      lines are assembled in their real fixed columns with real checksums,
+      and the result goes through the same SGP4 propagator as the genuine
+      articles.  A hypothetical object is therefore flown exactly as a real
+      one is, not approximated.
+
+   3. DEEP ZOOM — the other globes on this site frame GEO and stop; their
+      camera range is about 110 to 2200 units, roughly four halvings of
+      altitude, and the Earth is one fixed texture throughout, so zooming
+      past a point just magnifies the same pixels.  Here the range is
+      100.017 to 1200 units — 17 levels, each halving the eye height, from
+      70,000 km down to about a kilometre — and below ~1200 km the single
+      texture is replaced by Web-Mercator satellite imagery tiles chosen
+      from the camera's own altitude, so the detail actually increases.
+      That is the part that needed an outside resource: globe.gl 2.32's
+      tilesData layer plus Esri's World Imagery tile service, credited
+      on screen.
+   ────────────────────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+
+  // ── constants ──────────────────────────────────────────────────────────
+  var GLOBE_R   = 100;                 // globe.gl's world radius, in units
+  var EARTH_KM  = 6371;                // mean radius; 1 unit = 63.71 km
+  var EARTH_EQ  = 6378.137;            // equatorial, for apogee/perigee
+  var MU        = 398600.4418;         // km^3/s^2
+
+  // Camera range.  maxDistance 1200 frames GEO with room to spare; at
+  // minDistance the eye is ~1.07 km up, which is as close as the imagery
+  // has anything left to show.
+  var D_MIN = 100.0168;
+  var D_MAX = 1200;
+  var ALT_MAX_KM = (D_MAX - GLOBE_R) * (EARTH_KM / GLOBE_R);   // ~70,080
+  var LEVELS = 17;                     // 0..16, each one halving the height
+
+  var TILE_ON_KM = 1200;               // above this the base texture is fine
+  var TILE_MAX   = 180;                // draw budget; z drops rather than exceed it
+  var TILE_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  var TILE_Z_MIN = 2, TILE_Z_MAX = 18;
+
+  var SEARCH_MAX = 60;                 // rows rendered per query
+  var PLACE_MAX  = 40;                 // objects allowed on the globe at once
+  var TICK_MS    = 1000;               // position refresh
+
+  var COLOURS = ['#67e8a4', '#ffd166', '#ff6b6b', '#67c8ff', '#c792ea',
+                 '#ff9f6b', '#7ee8e8', '#f78fb3', '#b5e853', '#ffa0a0'];
+
+  // ── small helpers ──────────────────────────────────────────────────────
+  var $ = function (id) { return document.getElementById(id); };
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function num(el, dflt) { var v = parseFloat(el.value); return isFinite(v) ? v : dflt; }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  TLE FORMATTING                                                      ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  // A TLE is a fixed-column record, not a list of numbers with spaces
+  // between them: SGP4 parsers read columns 27-33 as the eccentricity
+  // whatever happens to be sitting there.  So every field below is built to
+  // its exact width, and the two lines are asserted at 69 characters before
+  // they are handed to the propagator.
+
+  // Columns 45-52 and 54-61: "±NNNNN±N", an implied 0.NNNNN mantissa with
+  // its own exponent.  BSTAR 0.0001 becomes " 10000-3".
+  function expField(v) {
+    if (!isFinite(v) || v === 0) return ' 00000-0';
+    var sign = v < 0 ? '-' : ' ', a = Math.abs(v), e = 0;
+    while (a >= 1)  { a /= 10; e++; }
+    while (a < 0.1) { a *= 10; e--; }
+    var m = Math.round(a * 1e5);
+    if (m >= 100000) { m = Math.round(m / 10); e++; }   // 0.99999... rounded up
+    return sign + String(m).padStart(5, '0') + (e < 0 ? '-' : '+') + Math.abs(e);
+  }
+
+  // Columns 34-43: "±.NNNNNNNN" — leading zero omitted, decimal explicit.
+  function ndotField(v) {
+    if (!isFinite(v)) v = 0;
+    var sign = v < 0 ? '-' : ' ', a = Math.min(Math.abs(v), 0.99999999);
+    return sign + '.' + String(Math.round(a * 1e8)).padStart(8, '0');
+  }
+
+  // Columns 1-68 summed digit by digit, a minus counting as 1, mod 10.
+  function checksum(line) {
+    var s = 0;
+    for (var i = 0; i < 68 && i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c >= '0' && c <= '9') s += +c;
+      else if (c === '-') s += 1;
+    }
+    return s % 10;
+  }
+
+  function ang8(v)  { return v.toFixed(4).padStart(8); }
+  function cat5(v)  { return String(v).slice(0, 5).padStart(5); }
+
+  // Epoch is "YYDDD.DDDDDDDD" — the day-of-year is zero-padded to three
+  // digits, so day 1 is 001 and not a space-padded 1.
+  function epoch14(yy, day) {
+    var p = day.toFixed(8).split('.');
+    return String(yy % 100).padStart(2, '0') + p[0].padStart(3, '0') + '.' + p[1];
+  }
+
+  function buildTLE(f) {
+    var desig = (String(f.dyr % 100).padStart(2, '0') +
+                 String(f.dnum).padStart(3, '0') +
+                 String(f.dpc || '').toUpperCase()).slice(0, 8).padEnd(8);
+
+    var l1 = '1 ' + cat5(f.norad) + (f.cls || 'U') + ' ' + desig + ' ' +
+             epoch14(f.eyr, f.eday) + ' ' + ndotField(f.ndot) + ' ' +
+             expField(f.nddot) + ' ' + expField(f.bstar) + ' 0 ' +
+             String(f.elnum).slice(0, 4).padStart(4);
+
+    var l2 = '2 ' + cat5(f.norad) + ' ' + ang8(f.inc) + ' ' + ang8(f.raan) + ' ' +
+             String(Math.round(clamp(f.ecc, 0, 0.9999999) * 1e7)).padStart(7, '0') + ' ' +
+             ang8(f.argp) + ' ' + ang8(f.ma) + ' ' + f.mm.toFixed(8).padStart(11) +
+             String(f.rev).slice(0, 5).padStart(5);
+
+    l1 = l1.slice(0, 68) + checksum(l1);
+    l2 = l2.slice(0, 68) + checksum(l2);
+    return [l1, l2];
+  }
+
+  // Mean motion and eccentricity fix the shape; this is what the panel shows
+  // so the numbers being typed mean something before the object is placed.
+  function shapeOf(mm, ecc) {
+    if (!(mm > 0)) return null;
+    var T = 86400 / mm;                             // seconds
+    var a = Math.cbrt(MU * T * T / (4 * Math.PI * Math.PI));
+    return { a: a, T: T / 60, pe: a * (1 - ecc) - EARTH_EQ, ap: a * (1 + ecc) - EARTH_EQ };
+  }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  GLOBE                                                               ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  var globe, controls;
+
+  function initGlobe() {
+    // A logarithmic depth buffer is the price of the zoom range.  The near
+    // plane has to fall to ~80 m for the deepest levels (see onView) while
+    // the star background sits at 50,000 units, and a near/far ratio that
+    // wide tears a normal depth buffer apart.  It can only be asked for when
+    // the renderer is built, never switched on afterwards.
+    globe = Globe({ rendererConfig: { logarithmicDepthBuffer: true, antialias: true } })
+      .globeImageUrl('//unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+      .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
+      .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
+      .showAtmosphere(true)
+      .atmosphereAltitude(0.13)
+      // Placed objects.  objectsData (not htmlElementsData) for the same
+      // reason the rest of the site uses it — see CLAUDE.md.
+      .objectsData([])
+      .objectLat(function (d) { return d.lat; })
+      .objectLng(function (d) { return d.lon; })
+      .objectAltitude(function (d) { return d.alt / EARTH_KM; })
+      .objectThreeObject(function (d) { return d.mesh; })
+      .objectLabel(function (d) {
+        return '<div style="font-family:JetBrains Mono,monospace;font-size:11px;' +
+               'background:rgba(6,13,23,.93);border:1px solid rgba(110,200,255,.3);' +
+               'border-radius:7px;padding:7px 10px;color:#cfe8ff;max-width:260px">' +
+               '<b style="color:' + d.colour + '">' + esc(d.name) + '</b><br>' +
+               (d.synthetic ? '<span style="color:#ffd166">hypothetical object</span>'
+                            : 'NORAD ' + esc(d.norad) + ' · ' + esc(d.src)) + '<br>' +
+               d.lat.toFixed(2) + '°, ' + d.lon.toFixed(2) + '° · ' +
+               Math.round(d.alt).toLocaleString() + ' km</div>';
+      })
+      // Orbit tracks, one sampled period each.
+      .pathsData([])
+      .pathPoints(function (d) { return d.pts; })
+      .pathPointLat(function (p) { return p[0]; })
+      .pathPointLng(function (p) { return p[1]; })
+      .pathPointAlt(function (p) { return p[2] / EARTH_KM; })
+      .pathColor(function (d) { return d.colour; })
+      .pathStroke(0.7)
+      .pathTransitionDuration(0)
+      // Imagery tiles — the deep-zoom layer.
+      .tilesData([])
+      .tileLat(function (d) { return d.lat; })
+      .tileLng(function (d) { return d.lon; })
+      .tileWidth(function (d) { return d.w; })
+      .tileHeight(function (d) { return d.h; })
+      // tileAltitude is in EARTH RADII, not units: 0.0016 would raise the
+      // imagery 10.2 km, above the camera for the deepest five levels, and
+      // the globe went blank because the view was under the shell looking at
+      // the back of it.  127 m clears the surface with the camera's own floor
+      // (1.07 km) eight times above it; z-fighting is handled by the
+      // material's polygon offset instead of by a physical gap.
+      .tileAltitude(0.00002)
+      .tileCurvatureResolution(4)
+      .tileMaterial(function (d) { return tileMaterial(d); })
+      .tilesTransitionDuration(0)
+      ($('globe'));
+
+    controls = globe.controls();
+    controls.autoRotate = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.12;
+    controls.enablePan = false;        // the altitude maths below assumes the
+                                       // orbit target stays at Earth's centre
+    controls.zoomSpeed = 1.1;
+    controls.minDistance = D_MIN;
+    controls.maxDistance = D_MAX;
+
+    globe.pointOfView({ lat: 20, lng: 78, altitude: 2.4 });
+    controls.addEventListener('change', onView);
+    window.addEventListener('resize', onView);
+    onView();
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // ── imagery tiles ──────────────────────────────────────────────────────
+  var texCache = {}, matCache = {}, loader = null;
+
+  function tileMaterial(d) {
+    var key = d.z + '/' + d.x + '/' + d.y;
+    if (matCache[key]) return matCache[key];
+    if (!loader) loader = new THREE.TextureLoader();
+    if (!texCache[key]) {
+      var url = TILE_URL.replace('{z}', d.z).replace('{x}', d.x).replace('{y}', d.y);
+      var t = loader.load(url);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      texCache[key] = t;
+    }
+    // Unlit: the tiles already carry the sun's own shading, and a lit
+    // material would darken whichever half of the globe faces away.
+    matCache[key] = new THREE.MeshBasicMaterial({
+      map: texCache[key],
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    return matCache[key];
+  }
+
+  // Web Mercator, both directions.
+  function lon2x(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+  function lat2y(lat, z) {
+    var r = lat * Math.PI / 180;
+    return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z));
+  }
+  function y2lat(y, z) {
+    var n = Math.PI - 2 * Math.PI * y / Math.pow(2, z);
+    return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))
+  }
+
+  // Altitude -> tile zoom.  156543 m/px is the equatorial resolution at
+  // z = 0; the camera's ~50 degree field of view puts roughly 0.93 x altKm
+  // of ground across the viewport, so matching a 256 px tile to 256 screen
+  // pixels gives z = log2(168326 / altKm).
+  function zoomForAlt(altKm) {
+    return clamp(Math.round(Math.log2(168326 / Math.max(altKm, 0.5))), TILE_Z_MIN, TILE_Z_MAX);
+  }
+
+  var lastTileKey = '';
+
+  function updateTiles(pov, altKm) {
+    if (altKm > TILE_ON_KM) {
+      if (lastTileKey) { lastTileKey = ''; globe.tilesData([]); setImgLabel('base texture'); }
+      return;
+    }
+
+    var z = zoomForAlt(altKm), tiles, span;
+    // Cover rather more ground than is strictly visible, so a small drag
+    // does not expose bare texture; drop a level rather than blow the budget.
+    for (;;) {
+      span = 1.6 * altKm;
+      var dLat = clamp((span / 2) / 111.32, 0.0001, 85);
+      var dLon = clamp(dLat / Math.max(Math.cos(pov.lat * Math.PI / 180), 0.02), 0.0001, 180);
+      var y0 = lat2y(clamp(pov.lat + dLat, -85, 85), z), y1 = lat2y(clamp(pov.lat - dLat, -85, 85), z);
+      var x0 = lon2x(pov.lng - dLon, z), x1 = lon2x(pov.lng + dLon, z);
+      var n = Math.pow(2, z);
+      if (x1 - x0 + 1 > n) { x0 = 0; x1 = n - 1; }
+      var count = (x1 - x0 + 1) * (y1 - y0 + 1);
+      if (count <= TILE_MAX || z <= TILE_Z_MIN) {
+        tiles = { x0: x0, x1: x1, y0: y0, y1: y1, n: n };
+        break;
+      }
+      z--;
+    }
+
+    var key = z + ':' + tiles.x0 + ',' + tiles.x1 + ',' + tiles.y0 + ',' + tiles.y1;
+    if (key === lastTileKey) return;        // same patch — don't rebuild the layer
+    lastTileKey = key;
+
+    var out = [], w = 360 / tiles.n;
+    for (var y = Math.max(tiles.y0, 0); y <= Math.min(tiles.y1, tiles.n - 1); y++) {
+      var top = y2lat(y, z), bot = y2lat(y + 1, z);
+      for (var x = tiles.x0; x <= tiles.x1; x++) {
+        var xi = ((x % tiles.n) + tiles.n) % tiles.n;   // wrap across the date line
+        out.push({
+          z: z, x: xi, y: y,
+          lon: (xi / tiles.n) * 360 - 180 + w / 2,
+          lat: (top + bot) / 2,
+          w: w, h: top - bot
+        });
+      }
+    }
+    globe.tilesData(out);
+    setImgLabel('tiles z' + z + ' · ' + out.length);
+  }
+
+  function setImgLabel(s) { $('sb-img').textContent = s; }
+
+  // ── the zoom read-out, and taming the drag at depth ────────────────────
+  function onView() {
+    var pov = globe.pointOfView();
+    var altKm = pov.altitude * EARTH_KM;
+    var d = GLOBE_R * (1 + pov.altitude);        // camera distance, in units
+    var level = clamp(Math.round(Math.log2(ALT_MAX_KM / Math.max(altKm, 0.2))), 0, LEVELS - 1);
+
+    $('sb-zl').textContent = level + ' / ' + (LEVELS - 1);
+    $('sb-alt').textContent = altKm < 10  ? altKm.toFixed(2) + ' km'
+                            : altKm < 999 ? Math.round(altKm) + ' km'
+                                          : Math.round(altKm).toLocaleString() + ' km';
+    $('sb-zbar').style.width = (level / (LEVELS - 1) * 100).toFixed(1) + '%';
+
+    // OrbitControls turns a drag into an angle regardless of how far away
+    // the camera is, so at a kilometre up an inch of mouse travel crosses a
+    // continent.  Easing the rate down with altitude is what makes the
+    // deepest levels usable at all.
+    controls.rotateSpeed = clamp(0.9 * Math.pow(altKm / EARTH_KM, 0.35), 0.015, 0.9);
+
+    // globe.gl builds its camera with near = 0.1 units, which is 6.4 km: at
+    // the bottom of this range the whole Earth falls inside the near plane
+    // and is clipped away, and the screen goes blank.  No amount of
+    // minDistance fixes that - the frustum is the real floor on how close a
+    // globe.gl globe can get, and the other globes here never meet it
+    // because they stop 637 km up.  So the near plane descends with the
+    // camera, held at the stock 0.1 for ordinary altitudes.
+    var near = clamp((d - GLOBE_R) * 0.08, 0.00002, 0.1);
+    var cam = globe.camera();
+    if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
+
+    updateTiles(pov, altKm);
+  }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  CATALOGUE                                                           ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  // One entry per object: { norad, name, intl, src, l1, l2, epoch }.
+  var cat = [], byId = Object.create(null);
+
+  // TLE epoch as a sortable number — the merge needs to compare two copies
+  // of the same object and keep the one describing the later moment.
+  function tleEpoch(l1) {
+    var yy = parseInt(l1.substring(18, 20), 10);
+    var dd = parseFloat(l1.substring(20, 32));
+    if (!isFinite(yy) || !isFinite(dd)) return -1;
+    return (yy < 57 ? 2000 + yy : 1900 + yy) * 1000 + dd;
+  }
+
+  function intlOf(l1) {
+    var d = l1.substring(9, 17).trim();
+    if (!d) return '';
+    var yy = parseInt(d.substring(0, 2), 10);
+    if (!isFinite(yy)) return d;
+    return (yy < 57 ? 2000 + yy : 1900 + yy) + '-' + d.substring(2).trim();
+  }
+
+  // Latest epoch wins; a tie keeps what is already there.
+  function offer(name, l1, l2, src) {
+    if (!l1 || !l2 || l1.length < 60 || l2.length < 60) return;
+    // catalogNumber decodes Alpha-5 too, so A1228 and 101228 are one object
+    // rather than two entries that never merge.
+    var n = window.Argos.catalogNumber(l1.substring(2, 7));
+    if (!isFinite(n)) return;
+    var id = String(n);
+    var ep = tleEpoch(l1), had = byId[id];
+    if (had && had.epoch >= ep) return;
+    var nm = (name || '').trim() || ('OBJECT ' + id);
+    // The lower-cased search key is set here, with the record, rather than in
+    // a pass afterwards: built later it is absent for every entry until the
+    // last bundle lands, and anything searching before that throws on it.
+    var rec = {
+      norad: id, name: nm, key: nm.toLowerCase(),
+      intl: intlOf(l1), src: src, l1: l1, l2: l2, epoch: ep
+    };
+    if (had) { for (var k in rec) had[k] = rec[k]; return; }
+    byId[id] = rec;
+    cat.push(rec);
+  }
+
+  function readBundle(doc, src) {
+    var a = (doc && doc.sats) || [];
+    for (var i = 0; i < a.length; i++) {
+      var s = a[i];
+      if (s && s.t && s.t.length >= 2) offer(s.n, s.t[0], s.t[1], src);
+    }
+    return a.length;
+  }
+
+  async function loadCatalogue() {
+    var ctLabel = '—';
+
+    // CelesTrak first (live, cached or bundled — the loader decides), then
+    // the Space-Track bundles on top.  Both are wanted even though they
+    // overlap: CelesTrak's "active" set is usually fresher, Space-Track's
+    // two bundles carry ~20,000 objects CelesTrak leaves out of it.
+    var jobs = [
+      window.Argos.fetchTLEs().then(function (r) {
+        ctLabel = r.source;
+        for (var i = 0; i < r.tles.length; i++) {
+          offer(r.tles[i].name, r.tles[i].l1, r.tles[i].l2, 'CelesTrak');
+        }
+      }).catch(function () { ctLabel = 'unavailable'; }),
+
+      fetch('data/spacetrack-gp.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { readBundle(d, 'Space-Track'); })
+        .catch(function () {}),
+
+      fetch('data/spacetrack-other.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { readBundle(d, 'Space-Track'); })
+        .catch(function () {})
+    ];
+    await Promise.all(jobs);
+
+    cat.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+
+    $('sb-q').disabled = false;
+    $('sb-count').innerHTML = '<b>' + cat.length.toLocaleString() + '</b> objects indexed · ' +
+                              'CelesTrak (' + esc(ctLabel) + ') + Space-Track';
+    $('sb-loading').hidden = true;
+    if (!cat.length) {
+      $('sb-count').innerHTML = '<span class="sb-warn">No element sets could be loaded. ' +
+                                'Check the connection and reload.</span>';
+    }
+  }
+
+  // ── search ─────────────────────────────────────────────────────────────
+  var hits = [], picked = null;
+
+  function search(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [];
+    var digits = /^[0-9]+$/.test(q);
+    // The scan below gives up once it has enough rows, and the catalogue is
+    // ordered by name, so an exact catalogue number can sit past the cut-off
+    // and never be reached.  Take it from the index instead of hoping.
+    var exact = [], starts = [], has = [];
+    if (digits && byId[q]) exact.push(byId[q]);
+    for (var i = 0; i < cat.length; i++) {
+      var r = cat[i];
+      if (digits) {
+        if (r.norad === q) continue;               // already taken from byId
+        else if (r.norad.indexOf(q) === 0) starts.push(r);
+        else if (r.key.indexOf(q) >= 0 || r.intl.toLowerCase().indexOf(q) >= 0) has.push(r);
+      } else {
+        var p = r.key.indexOf(q);
+        if (p === 0) starts.push(r);
+        else if (p > 0) has.push(r);
+        else if (r.intl.toLowerCase().indexOf(q) >= 0) has.push(r);
+      }
+      if (exact.length + starts.length + has.length > SEARCH_MAX * 4) break;
+    }
+    return exact.concat(starts, has).slice(0, SEARCH_MAX);
+  }
+
+  function renderResults() {
+    var ul = $('sb-results');
+    ul.innerHTML = '';
+    if (!hits.length) { $('sb-place').disabled = true; return; }
+    hits.forEach(function (r, i) {
+      var li = document.createElement('li');
+      if (picked === r) li.className = 'sel';
+      li.innerHTML = '<span class="nm">' + esc(r.name) + '</span>' +
+                     '<span class="meta">' + esc(r.norad) +
+                     (r.intl ? ' · ' + esc(r.intl) : '') + ' · </span>' +
+                     '<span class="src">' + esc(r.src) + '</span>';
+      li.addEventListener('click', function () {
+        picked = r; renderResults(); $('sb-place').disabled = false;
+      });
+      if (i === 0 && !picked) { picked = r; li.className = 'sel'; }
+      ul.appendChild(li);
+    });
+    $('sb-place').disabled = !picked;
+  }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  PLACING THINGS                                                      ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  var placed = [], nextColour = 0;
+
+  function makeMesh(colour) {
+    var g = new THREE.Group();
+    g.add(new THREE.Mesh(
+      new THREE.SphereGeometry(1.5, 14, 14),
+      new THREE.MeshBasicMaterial({ color: colour })
+    ));
+    g.add(new THREE.Mesh(                       // halo, so it reads at distance
+      new THREE.SphereGeometry(3.1, 14, 14),
+      new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.22 })
+    ));
+    return g;
+  }
+
+  // One period of sub-points, for the orbit line.
+  function trackOf(satrec, when) {
+    var mm = satrec.no * 1440 / (2 * Math.PI);          // rev/day
+    if (!(mm > 0)) return [];
+    var periodMs = 86400000 / mm, pts = [], N = 180;
+    for (var i = 0; i <= N; i++) {
+      var p = window.Argos.propagate(satrec, new Date(when.getTime() + periodMs * i / N));
+      if (p && isFinite(p.lat) && isFinite(p.lon)) pts.push([p.lat, p.lon, p.alt]);
+    }
+    return pts;
+  }
+
+  function place(rec) {
+    if (placed.length >= PLACE_MAX) {
+      flash('The globe is holding ' + PLACE_MAX + ' objects already — remove one first.');
+      return false;
+    }
+    // Names repeat across the catalogue - there are dozens of OBJECT A - so
+    // the number is what separates two of them, not the name.
+    var uid = rec.uid || rec.norad;
+    if (placed.some(function (p) { return p.uid === uid; })) {
+      flash(rec.name + ' is already on the globe.');
+      return false;
+    }
+
+    var satrec;
+    try { satrec = satellite.twoline2satrec(rec.l1, rec.l2); }
+    catch (e) { satrec = null; }
+    if (!satrec || satrec.error) {
+      flash('SGP4 rejected that element set' + (satrec ? ' (error ' + satrec.error + ')' : '') + '.');
+      return false;
+    }
+    var now = new Date(), p = window.Argos.propagate(satrec, now);
+    if (!p || !isFinite(p.lat) || !isFinite(p.lon) || !isFinite(p.alt)) {
+      flash('That element set propagates to nowhere — it is probably too old to use.');
+      return false;
+    }
+
+    var colour = COLOURS[nextColour++ % COLOURS.length];
+    placed.push({
+      uid: uid, name: rec.name, norad: rec.norad, src: rec.src,
+      synthetic: !!rec.synthetic, satrec: satrec, colour: colour,
+      mesh: makeMesh(colour), lat: p.lat, lon: p.lon, alt: p.alt,
+      pts: trackOf(satrec, now)
+    });
+    redraw();
+    globe.pointOfView({ lat: p.lat, lng: p.lon }, 700);
+    return true;
+  }
+
+  function remove(uid) {
+    placed = placed.filter(function (p) { return p.uid !== uid; });
+    redraw();
+  }
+
+  function redraw() {
+    globe.objectsData(placed.slice());
+    globe.pathsData(placed.filter(function (p) { return p.pts.length > 1; })
+                          .map(function (p) { return { pts: p.pts, colour: p.colour }; }));
+    renderPlaced();
+  }
+
+  function renderPlaced() {
+    var ul = $('sb-placed');
+    ul.innerHTML = '';
+    $('sb-placed-empty').style.display = placed.length ? 'none' : '';
+    $('sb-clear').disabled = !placed.length;
+    placed.forEach(function (p) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="dot" style="background:' + p.colour + '"></span>' +
+                     '<span class="nm" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
+                     '<span class="pos">' + Math.round(p.alt).toLocaleString() + ' km</span>';
+      p.posEl = li.querySelector('.pos');
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = '×'; b.title = 'Remove ' + p.name;
+      b.addEventListener('click', function () { remove(p.uid); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  // Positions only — the orbit lines are fixed in the Earth-fixed frame for
+  // one period and do not need re-sampling every second.
+  function tick() {
+    if (!placed.length) return;
+    var now = new Date(), moved = false;
+    for (var i = 0; i < placed.length; i++) {
+      var p = placed[i], s = window.Argos.propagate(p.satrec, now);
+      if (s && isFinite(s.lat) && isFinite(s.lon)) {
+        p.lat = s.lat; p.lon = s.lon; p.alt = s.alt; moved = true;
+      }
+    }
+    if (!moved) return;
+    globe.objectsData(placed.slice());
+    // Only the altitude figure changes each second.  Re-rendering the list
+    // would rebuild every remove button a second at a time, under whatever
+    // the pointer happens to be over.
+    for (var j = 0; j < placed.length; j++) {
+      if (placed[j].posEl) {
+        placed[j].posEl.textContent = Math.round(placed[j].alt).toLocaleString() + ' km';
+      }
+    }
+  }
+
+  var flashTimer = null;
+  function flash(msg) {
+    var el = $('sb-count');
+    el.innerHTML = '<span class="sb-warn">' + esc(msg) + '</span>';
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      el.innerHTML = '<b>' + cat.length.toLocaleString() + '</b> objects indexed · ' +
+                     'CelesTrak + Space-Track';
+    }, 4200);
+  }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  TLE-MAKER                                                           ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  var MK = ['name', 'norad', 'class', 'elnum', 'dyr', 'dnum', 'dpc', 'eyr', 'eday',
+            'inc', 'raan', 'ecc', 'argp', 'ma', 'mm', 'rev', 'bstar', 'ndot', 'nddot'];
+
+  var PRESETS = {
+    leo:     { inc: 53,    raan: 120, ecc: 0.0008,  argp: 90,  ma: 0,   mm: 15.18, bstar: 0.0001,  name: 'SANDBOX-LEO' },
+    sso:     { inc: 97.75, raan: 20,  ecc: 0.001,   argp: 90,  ma: 0,   mm: 14.78, bstar: 0.00008, name: 'SANDBOX-SSO' },
+    iss:     { inc: 51.64, raan: 120, ecc: 0.0005,  argp: 90,  ma: 0,   mm: 15.50, bstar: 0.0003,  name: 'SANDBOX-ISS' },
+    meo:     { inc: 55,    raan: 60,  ecc: 0.001,   argp: 0,   ma: 0,   mm: 2.0057, bstar: 0,      name: 'SANDBOX-MEO' },
+    geo:     { inc: 0.05,  raan: 95,  ecc: 0.0002,  argp: 0,   ma: 0,   mm: 1.00271, bstar: 0,     name: 'SANDBOX-GEO' },
+    molniya: { inc: 63.4,  raan: 300, ecc: 0.72,    argp: 270, ma: 0,   mm: 2.0057, bstar: 0,      name: 'SANDBOX-MOLNIYA' }
+  };
+
+  function readFields() {
+    return {
+      name:  $('mk-name').value.trim() || 'SANDBOX',
+      norad: ($('mk-norad').value.trim() || '99001').toUpperCase(),
+      cls:   $('mk-class').value,
+      elnum: Math.round(num($('mk-elnum'), 999)),
+      dyr:   Math.round(num($('mk-dyr'), 26)),
+      dnum:  Math.round(num($('mk-dnum'), 500)),
+      dpc:   $('mk-dpc').value.trim(),
+      eyr:   Math.round(num($('mk-eyr'), 26)),
+      eday:  num($('mk-eday'), 1),
+      inc:   num($('mk-inc'), 0),
+      raan:  num($('mk-raan'), 0),
+      ecc:   num($('mk-ecc'), 0),
+      argp:  num($('mk-argp'), 0),
+      ma:    num($('mk-ma'), 0),
+      mm:    num($('mk-mm'), 15),
+      rev:   Math.round(num($('mk-rev'), 1)),
+      bstar: num($('mk-bstar'), 0),
+      ndot:  num($('mk-ndot'), 0),
+      nddot: num($('mk-nddot'), 0)
+    };
+  }
+
+  // Everything the inputs cannot catch on their own.  `min`/`max` on a
+  // number input is advisory — typing straight into it happily goes past
+  // them — so the ranges are re-checked here, and a perigee inside the
+  // Earth is called out because SGP4 will accept it and then produce
+  // nonsense rather than an error.
+  function validate(f) {
+    var bad = [];
+    if (!(f.inc >= 0 && f.inc <= 180))     bad.push('Inclination must be 0–180°.');
+    if (!(f.raan >= 0 && f.raan <= 360))   bad.push('RAAN must be 0–360°.');
+    if (!(f.ecc >= 0 && f.ecc < 1))        bad.push('Eccentricity must be 0 to under 1.');
+    if (!(f.argp >= 0 && f.argp <= 360))   bad.push('Argument of perigee must be 0–360°.');
+    if (!(f.ma >= 0 && f.ma <= 360))       bad.push('Mean anomaly must be 0–360°.');
+    if (!(f.mm > 0.05 && f.mm <= 18))      bad.push('Mean motion must be 0.05–18 rev/day.');
+    if (!(f.eday >= 1 && f.eday < 367))    bad.push('Epoch day must be 1–366.');
+    if (!/^[0-9A-Z]{1,5}$/.test(f.norad))  bad.push('NORAD number must be 1–5 digits (or an Alpha-5 code).');
+
+    var sh = shapeOf(f.mm, f.ecc);
+    if (sh && sh.pe < 0) {
+      bad.push('Perigee is ' + Math.round(Math.abs(sh.pe)).toLocaleString() +
+               ' km below the surface — that mean motion and that eccentricity ' +
+               'do not describe an orbit around the Earth.');
+    } else if (sh && sh.pe < 90) {
+      bad.push('Perigee is ' + Math.round(sh.pe) + ' km — inside the atmosphere, so SGP4 ' +
+               'will return nonsense rather than refuse it.');
+    }
+    return bad;
+  }
+
+  function refreshMaker() {
+    var f = readFields(), sh = shapeOf(f.mm, f.ecc), out = $('mk-out'), err = $('mk-err');
+
+    if (sh) {
+      $('sb-d-pe').textContent  = Math.round(sh.pe).toLocaleString() + ' km';
+      $('sb-d-ap').textContent  = Math.round(sh.ap).toLocaleString() + ' km';
+      $('sb-d-per').textContent = sh.T < 600 ? sh.T.toFixed(1) + ' min'
+                                             : (sh.T / 60).toFixed(2) + ' h';
+    } else {
+      $('sb-d-pe').textContent = $('sb-d-ap').textContent = $('sb-d-per').textContent = '—';
+    }
+
+    var bad = validate(f);
+    if (bad.length) {
+      out.className = 'sb-tle-out bad';
+      out.textContent = '(fix the fields below)';
+      err.textContent = bad[0];
+      $('mk-place').disabled = true;
+      return null;
+    }
+
+    var lines = buildTLE(f);
+    out.className = 'sb-tle-out';
+    out.textContent = f.name + '\n' + lines[0] + '\n' + lines[1];
+    // A line that is not 69 characters means a field overflowed its columns
+    // and the propagator would silently read the wrong numbers.
+    if (lines[0].length !== 69 || lines[1].length !== 69) {
+      err.textContent = 'Internal: the generated lines are ' + lines[0].length + '/' +
+                        lines[1].length + ' characters, not 69. Not safe to place.';
+      $('mk-place').disabled = true;
+      return null;
+    }
+    err.textContent = '';
+    $('mk-place').disabled = false;
+    return { name: f.name, lines: lines };
+  }
+
+  function nowEpoch() {
+    var d = new Date();
+    var start = Date.UTC(d.getUTCFullYear(), 0, 1);
+    var day = (d.getTime() - start) / 86400000 + 1;
+    $('mk-eyr').value = d.getUTCFullYear() % 100;
+    $('mk-eday').value = day.toFixed(8);
+    refreshMaker();
+  }
+
+  function applyPreset(k) {
+    var p = PRESETS[k];
+    if (!p) return;
+    Object.keys(p).forEach(function (f) { $('mk-' + f).value = p[f]; });
+    nowEpoch();                            // a preset is only useful "now"
+  }
+
+  // Dragging by the title bar.  Pointer events so a touch drag works too.
+  function makeDraggable(panel, handle) {
+    var ox = 0, oy = 0, active = false;
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var r = panel.getBoundingClientRect();
+      // The panel may still be positioned by its CSS transform (the phone
+      // rule centres it that way); pin it to real pixels before moving it.
+      panel.style.transform = 'none';
+      panel.style.left = r.left + 'px';
+      panel.style.top = r.top + 'px';
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      active = true;
+      handle.classList.add('dragging');
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      var w = panel.offsetWidth, h = panel.offsetHeight;
+      panel.style.left = clamp(e.clientX - ox, 4, window.innerWidth - w - 4) + 'px';
+      panel.style.top  = clamp(e.clientY - oy, 4, window.innerHeight - 40) + 'px';
+    });
+    function stop(e) {
+      if (!active) return;
+      active = false;
+      handle.classList.remove('dragging');
+      try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+  }
+
+  // ╔══════════════════════════════════════════════════════════════════════╗
+  // ║  WIRING                                                              ║
+  // ╚══════════════════════════════════════════════════════════════════════╝
+  var madeCount = 0;
+
+  function boot() {
+    initGlobe();
+
+    // search
+    var t = null;
+    $('sb-q').addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        picked = null;
+        hits = search($('sb-q').value);
+        renderResults();
+      }, 110);
+    });
+    $('sb-q').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && picked) place(picked);
+    });
+    $('sb-place').addEventListener('click', function () { if (picked) place(picked); });
+    $('sb-clear').addEventListener('click', function () { placed = []; redraw(); });
+
+    // TLE-Maker
+    var maker = $('sb-maker');
+    $('sb-open-maker').addEventListener('click', function () {
+      maker.classList.add('open');
+      refreshMaker();
+    });
+    $('sb-mk-close').addEventListener('click', function () { maker.classList.remove('open'); });
+    makeDraggable(maker, $('sb-mk-head'));
+
+    MK.forEach(function (f) {
+      var el = $('mk-' + f);
+      if (el) el.addEventListener('input', refreshMaker);
+    });
+    $('mk-class').addEventListener('change', refreshMaker);
+    $('mk-now').addEventListener('click', nowEpoch);
+    $('sb-presets').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-preset]');
+      if (b) applyPreset(b.dataset.preset);
+    });
+
+    $('mk-copy').addEventListener('click', function () {
+      var r = refreshMaker();
+      if (!r) return;
+      navigator.clipboard.writeText(r.name + '\n' + r.lines[0] + '\n' + r.lines[1])
+        .then(function () { $('mk-err').textContent = 'Copied.'; })
+        .catch(function () { $('mk-err').textContent = 'The browser refused clipboard access.'; });
+    });
+
+    $('mk-place').addEventListener('click', function () {
+      var r = refreshMaker();
+      if (!r) return;
+      // A made-up object needs a key of its own: two hypotheticals may well
+      // share a catalogue number, and the real catalogue may already hold it.
+      var ok = place({
+        uid: 'mk' + (++madeCount), name: r.name, norad: '—',
+        src: 'TLE-Maker', synthetic: true, l1: r.lines[0], l2: r.lines[1]
+      });
+      if (ok) $('mk-err').textContent = 'Placed. Change a field and place it again to compare.';
+    });
+
+    // epoch defaults to this moment, so the first thing placed is where it
+    // would actually be rather than wherever 1 January was
+    nowEpoch();
+
+    setInterval(tick, TICK_MS);
+    loadCatalogue();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  // Read-only test handle, in the idiom the other pages use.
+  window.__sb = {
+    cat: function () { return cat; },
+    placed: function () { return placed; },
+    search: search,
+    buildTLE: buildTLE,
+    checksum: checksum,
+    expField: expField,
+    ndotField: ndotField,
+    shapeOf: shapeOf,
+    zoomForAlt: zoomForAlt,
+    levels: LEVELS,
+    pov: function () { return globe && globe.pointOfView(); },
+    // A harness cannot wheel-scroll 17 levels of zoom, so it sets the camera
+    // and then asks for the tile pass by hand (the controls' own change
+    // event does not fire for a programmatic move with no transition).
+    setPov: function (v) { globe.pointOfView(v, 0); onView(); return globe.pointOfView(); },
+    tiles: function () { return globe && globe.tilesData(); },
+    camera: function () { return globe && globe.camera(); },
+    scene: function () { return globe && globe.scene(); },
+    globe: function () { return globe; },
+    place: place,
+    readFields: readFields,
+    refreshMaker: refreshMaker
+  };
+})();
