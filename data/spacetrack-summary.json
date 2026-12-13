@@ -1,121 +1,37 @@
 {
  "source": "Space-Track.org",
- "retrieved": "2026-12-12T22:31:18Z",
+ "retrieved": "2026-12-13T21:59:08Z",
  "tle": {
   "label": "On-orbit objects (GP catalogue)",
-  "count": 35739,
-  "latestEpoch": "2026-12-17T17:36:23.537664",
+  "count": 35740,
+  "latestEpoch": "2026-12-19T03:34:16.142016",
   "note": "Space-Track GP/SATCAT: all catalogued objects still on orbit."
  },
  "satcat": {
   "label": "Active payloads",
-  "count": 20623,
+  "count": 20625,
   "note": "SATCAT payloads with no decay date (CURRENT=Y)."
  },
  "conjunctions": {
   "label": "Public CDMs (conjunction messages)",
-  "count": 33,
-  "messages": 143,
+  "count": 46,
+  "messages": 193,
   "capped": false,
   "window": {
-   "from": "2026-12-12T23:34:40.064000",
-   "to": "2026-12-15T11:35:28.183000"
+   "from": "2026-12-14T00:32:14.644000",
+   "to": "2026-12-16T13:31:39.912000"
   },
   "sample": [
    {
-    "sat1": "IRIDIUM 914",
-    "id1": "24836",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "29758",
-    "tca": "2026-12-12T23:34:40.064000",
-    "missM": 252,
-    "prob": 0.0001571925,
-    "type1": "PAYLOAD",
+    "sat1": "ARIANE 40 R/B",
+    "id1": "22830",
+    "sat2": "METEOR 2-5 DEB",
+    "id2": "45512",
+    "tca": "2026-12-14T00:32:14.644000",
+    "missM": 381,
+    "prob": 0.0001045038,
+    "type1": "ROCKET BODY",
     "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 1275 DEB",
-    "id1": "12696",
-    "sat2": "ASTRID 2",
-    "id2": "25568",
-    "tca": "2026-12-13T03:56:35.826000",
-    "missM": 70,
-    "prob": 0.002595637,
-    "type1": "DEBRIS",
-    "type2": "PAYLOAD",
-    "emergency": true
-   },
-   {
-    "sat1": "FENGYUN 1C DEB",
-    "id1": "31667",
-    "sat2": "NOAA 16 DEB",
-    "id2": "41657",
-    "tca": "2026-12-13T05:49:41.539000",
-    "missM": 89,
-    "prob": 0.0001095577,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 1150",
-    "id1": "11667",
-    "sat2": "JIELONG-3 R/B",
-    "id2": "68690",
-    "tca": "2026-12-13T06:54:49.499000",
-    "missM": 264,
-    "prob": 0.001967811,
-    "type1": "PAYLOAD",
-    "type2": "ROCKET BODY",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 2251 DEB",
-    "id1": "36540",
-    "sat2": "CZ-6A DEB",
-    "id2": "54279",
-    "tca": "2026-12-13T08:57:29.998000",
-    "missM": 392,
-    "prob": 0.000155857,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "FENGYUN 1C DEB",
-    "id1": "37928",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "31416",
-    "tca": "2026-12-13T11:47:42.075000",
-    "missM": 269,
-    "prob": 0.0003113327,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "SEASAT 1",
-    "id1": "10967",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "31731",
-    "tca": "2026-12-13T14:27:56.456000",
-    "missM": 354,
-    "prob": 0.0001690039,
-    "type1": "PAYLOAD",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 2251 DEB",
-    "id1": "34818",
-    "sat2": "RIGIDSPHERE 2 (LCS 4)",
-    "id2": "5398",
-    "tca": "2026-12-13T16:18:30.031000",
-    "missM": 633,
-    "prob": 0.000451062,
-    "type1": "DEBRIS",
-    "type2": "PAYLOAD",
     "emergency": true
    },
    {
@@ -165,14 +81,98 @@
     "type1": "DEBRIS",
     "type2": "UNKNOWN",
     "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "54551",
+    "sat2": "UNKNOWN",
+    "id2": "270432",
+    "tca": "2026-12-14T05:49:46.561000",
+    "missM": 68,
+    "prob": 0.0001010581,
+    "type1": "DEBRIS",
+    "type2": "UNKNOWN",
+    "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "58434",
+    "sat2": "CZ-6A DEB",
+    "id2": "60675",
+    "tca": "2026-12-14T06:20:13.536000",
+    "missM": 69,
+    "prob": 0.000668433,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "61304",
+    "sat2": "SL-8 R/B",
+    "id2": "19039",
+    "tca": "2026-12-14T07:12:27.391000",
+    "missM": 320,
+    "prob": 0.0005939295,
+    "type1": "DEBRIS",
+    "type2": "ROCKET BODY",
+    "emergency": true
+   },
+   {
+    "sat1": "NOAA 13",
+    "id1": "22739",
+    "sat2": "FENGYUN 1C DEB",
+    "id2": "30847",
+    "tca": "2026-12-14T08:22:46.578000",
+    "missM": 690,
+    "prob": 0.0002224796,
+    "type1": "PAYLOAD",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "DMSP 5D-2 F13 DEB",
+    "id1": "40469",
+    "sat2": "UNKNOWN",
+    "id2": "270441",
+    "tca": "2026-12-14T10:35:08.423000",
+    "missM": 186,
+    "prob": 0.0001390192,
+    "type1": "DEBRIS",
+    "type2": "UNKNOWN",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 1275 DEB",
+    "id1": "13798",
+    "sat2": "FENGYUN 1C DEB",
+    "id2": "30305",
+    "tca": "2026-12-14T11:09:01.099000",
+    "missM": 180,
+    "prob": 0.0001037514,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "KITSAT 3",
+    "id1": "25756",
+    "sat2": "COSMOS 2251 DEB",
+    "id2": "34388",
+    "tca": "2026-12-14T11:14:00.796000",
+    "missM": 654,
+    "prob": 0.0004635147,
+    "type1": "PAYLOAD",
+    "type2": "DEBRIS",
+    "emergency": true
    }
   ],
   "note": "cdm_public: operator-grade conjunction data messages, upcoming encounters."
  },
  "gpBundle": {
-  "count": 19935
+  "count": 19932
  },
  "otherBundle": {
-  "count": 15757
+  "count": 15756
  }
 }
