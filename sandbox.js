@@ -52,6 +52,12 @@
   var TILE_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var TILE_Z_MIN = 2, TILE_Z_MAX = 18;
 
+  // Drag rate.  ROT_GAIN is how many canvas-heights of ground a full-height
+  // drag covers; ROT_MAX caps it so the far view is untouched.  The two meet
+  // at ~15,000 km.  See the rotateSpeed note in onView for the derivation.
+  var ROT_GAIN = 2.5;
+  var ROT_MAX  = 0.9;
+
   var SEARCH_MAX = 60;                 // rows rendered per query
   var PLACE_MAX  = 40;                 // objects allowed on the globe at once
   var TICK_MS    = 1000;               // position refresh
@@ -402,11 +408,32 @@
     $('sb-zin').disabled = exact >= LEVELS - 1 - 0.02;
     $('sb-zout').disabled = exact <= 0.02;
 
-    // OrbitControls turns a drag into an angle regardless of how far away
-    // the camera is, so at a kilometre up an inch of mouse travel crosses a
-    // continent.  Easing the rate down with altitude is what makes the
-    // deepest levels usable at all.
-    controls.rotateSpeed = clamp(0.9 * Math.pow(altKm / EARTH_KM, 0.35), 0.015, 0.9);
+    var cam = globe.camera();
+
+    // OrbitControls turns a drag into an angle without reference to how far
+    // away the camera is: the same inch of mouse travel sweeps the same
+    // degrees at 70,000 km as at 1 km, and on the ground a degree is 111 km
+    // either way.  A 0.35 power of altitude was not nearly enough - it slows
+    // the rate 21x across a 65,000x range of altitude, so a 100 px drag
+    // moved a third of a screen at the top and 224 screens at the bottom.
+    //
+    // What the hand expects is to drag the GROUND rather than the globe: a
+    // pixel of cursor travel should move the surface about a pixel.  Feed
+    // that through OrbitControls' own conversion - a drag of the full canvas
+    // height sweeps 2*pi*rotateSpeed radians - and it comes out as
+    //
+    //     rotateSpeed = altitude * tan(fov/2) / (pi * R)
+    //
+    // which is LINEAR in altitude, not a fractional power of it, and is
+    // independent of the window size (the canvas height cancels).  ROT_GAIN
+    // lifts it above a literal 1:1 so the drag reads as responsive rather
+    // than sticky, and it is chosen so the ceiling is reached at about
+    // 15,000 km - the altitude the page opens at.  Above that the far view
+    // keeps exactly the feel it always had; below it every level now drags
+    // at that same feel instead of accelerating into chaos.
+    controls.rotateSpeed = clamp(
+      ROT_GAIN * altKm * Math.tan(cam.fov * Math.PI / 360) / (Math.PI * EARTH_KM),
+      1e-6, ROT_MAX);
 
     // globe.gl builds its camera with near = 0.1 units, which is 6.4 km: at
     // the bottom of this range the whole Earth falls inside the near plane
@@ -416,7 +443,6 @@
     // because they stop 637 km up.  So the near plane descends with the
     // camera, held at the stock 0.1 for ordinary altitudes.
     var near = clamp((d - GLOBE_R) * 0.08, 0.00002, 0.1);
-    var cam = globe.camera();
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
 
     updateTiles(pov, altKm);
