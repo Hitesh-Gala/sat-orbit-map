@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>NAZAR · 2026 Wrap-Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Caveat:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=52">
+  <style>
+    /* ------------------------------------------------------------------
+       The one bright page on NAZAR.  styles.css paints the whole site dark
+       from :root, and it also pins html/body to height:100% with
+       overflow:hidden - so this page has to re-declare the palette AND let
+       itself scroll.  Everything is scoped to body.page-wrap so none of it
+       leaks into the rest of the site.
+       ------------------------------------------------------------------ */
+    html, body { height: auto; overflow: visible; }
+    body.page-wrap {
+      --ink:      #10243a;
+      --ink2:     #37536e;
+      --ink3:     #6c8299;
+      --paper:    #fdfaf4;
+      --card:     #ffffff;
+      --rule:     #e4ded2;
+      --hair:     #f0ebe1;
+
+      /* One hue per category - the page is read by colour as much as by
+         heading, so these are also used for chips, rules and the legend. */
+      --c-china:    #e03131;
+      --c-russia:   #1971c2;
+      --c-usa:      #5f3dc4;
+      --c-india:    #e8650c;
+      --c-pakistan: #099268;
+      --c-rpo:      #c2255c;
+      --c-refuel:   #0c8599;
+      --c-gnss:     #6741d9;
+      --c-debris:   #d9480f;
+      --c-isr:      #1098ad;
+      --c-star:     #2f9e44;
+
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      overflow-y: auto;
+      min-height: 100vh;
+    }
+    /* A warm wash behind the masthead rather than a flat fill. */
+    body.page-wrap::before {
+      content: ''; position: fixed; inset: 0 0 auto 0; height: 420px; z-index: -1;
+      background:
+        radial-gradient(1100px 380px at 12% -8%, #ffe3b0 0%, rgba(255,227,176,0) 62%),
+        radial-gradient(900px 340px at 88% -14%, #c9e8ff 0%, rgba(201,232,255,0) 60%),
+        radial-gradient(700px 300px at 52% -20%, #ffd3e2 0%, rgba(255,211,226,0) 58%);
+    }
+
+    .wrap-shell { max-width: 1180px; margin: 0 auto; padding: 30px 20px 90px; }
+
+    /* ── masthead ─────────────────────────────────────────────────────── */
+    .wrap-top { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .wrap-back {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink2);
+      padding: 8px 14px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--rule);
+      box-shadow: 0 1px 2px rgba(16,36,58,0.05);
+      transition: transform .15s, box-shadow .15s, border-color .15s;
+    }
+    .wrap-back:hover { transform: translateY(-1px); border-color: #c9bda6; box-shadow: 0 4px 12px rgba(16,36,58,0.09); }
+
+    .wrap-kicker {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--c-india); font-weight: 700;
+    }
+    .wrap-title {
+      font-family: 'Orbitron', sans-serif; font-weight: 900;
+      font-size: clamp(38px, 8vw, 84px); line-height: 0.95; letter-spacing: -0.015em;
+      margin: 6px 0 0;
+      background: linear-gradient(100deg, #e8650c 0%, #e03131 28%, #c2255c 48%, #5f3dc4 72%, #1971c2 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .wrap-strap {
+      font-family: var(--script, 'Caveat', cursive); font-size: clamp(21px, 3.4vw, 30px);
+      color: var(--c-rpo); margin: 2px 0 12px;
+    }
+    .wrap-lede {
+      font-size: 16.5px; line-height: 1.68; color: var(--ink2);
+      max-width: 72ch; margin: 0 0 6px;
+    }
+    .wrap-lede b { color: var(--ink); }
+
+    .wrap-method {
+      margin: 18px 0 6px; padding: 14px 16px;
+      background: #fff8e8; border: 1px solid #f3dfb4; border-left: 4px solid var(--c-india);
+      border-radius: 10px; font-size: 13.8px; line-height: 1.62; color: #5a4620;
+    }
+    .wrap-method b { color: #3d2f12; }
+
+    /* ── headline numbers ─────────────────────────────────────────────── */
+    .wrap-nums {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+      gap: 12px; margin: 26px 0 8px;
+    }
+    .nums-card {
+      background: var(--card); border: 1px solid var(--rule); border-radius: 14px;
+      padding: 15px 16px; box-shadow: 0 2px 10px rgba(16,36,58,0.05);
+      border-top: 3px solid var(--tone, var(--c-usa));
+    }
+    .nums-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); }
+    .nums-v {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: 29px; line-height: 1.15; margin: 5px 0 2px; color: var(--tone, var(--ink));
+      font-variant-numeric: tabular-nums;
+    }
+    .nums-s { font-size: 12.3px; color: var(--ink3); line-height: 1.45; }
+
+    /* ── section furniture ────────────────────────────────────────────── */
+    .wrap-sec { margin: 46px 0 0; scroll-margin-top: 16px; }
+    .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .sec-n {
+      font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 13px;
+      color: #fff; background: var(--tone, var(--ink)); border-radius: 7px;
+      padding: 4px 9px; letter-spacing: 0.05em;
+    }
+    .sec-h {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: clamp(21px, 3.4vw, 30px); margin: 0; color: var(--ink); letter-spacing: -0.01em;
+    }
+    .sec-rule { height: 3px; border-radius: 3px; background: var(--tone, var(--ink)); margin: 9px 0 14px; opacity: 0.9; }
+    .sec-intro { font-size: 15.2px; line-height: 1.66; color: var(--ink2); max-width: 78ch; margin: 0 0 16px; }
+
+    /* ── filter bar ───────────────────────────────────────────────────── */
+    .wrap-filters {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+      padding: 11px 12px; margin: 22px 0 6px;
+      background: rgba(253,250,244,0.93); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+      border: 1px solid var(--rule); border-radius: 13px;
+    }
+    .fchip {
+      font-family: var(--mono); font-size: 11.6px; letter-spacing: 0.03em;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid var(--tone, var(--rule)); color: var(--tone, var(--ink2));
+      background: #fff; transition: all .14s; white-space: nowrap;
+    }
+    .fchip:hover { transform: translateY(-1px); }
+    .fchip.on { background: var(--tone, var(--ink)); color: #fff; }
+    .fchip.all { --tone: #10243a; font-weight: 700; }
+    .f-count { font-family: var(--mono); font-size: 11.5px; color: var(--ink3); margin-left: auto; padding-left: 10px; }
+
+    /* ── timeline ─────────────────────────────────────────────────────── */
+    .tl { position: relative; margin: 10px 0 0; padding-left: 0; }
+    .tl-year {
+      position: sticky; top: 58px; z-index: 10;
+      font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 15px;
+      color: #fff; background: var(--ink); display: inline-block;
+      padding: 6px 15px; border-radius: 999px; margin: 24px 0 12px;
+      letter-spacing: 0.1em;
+    }
+    .tl-month {
+      font-family: var(--mono); font-size: 11.6px; letter-spacing: 0.17em;
+      text-transform: uppercase; color: var(--ink3); font-weight: 700;
+      margin: 20px 0 8px; padding-bottom: 5px; border-bottom: 1.5px dashed var(--rule);
+    }
+    .ev {
+      display: grid; grid-template-columns: 92px 1fr; gap: 14px;
+      background: var(--card); border: 1px solid var(--rule); border-radius: 13px;
+      padding: 14px 16px; margin-bottom: 10px;
+      border-left: 5px solid var(--tone, var(--ink3));
+      box-shadow: 0 1px 4px rgba(16,36,58,0.045);
+      transition: box-shadow .16s, transform .16s;
+    }
+    .ev:hover { box-shadow: 0 6px 20px rgba(16,36,58,0.1); transform: translateY(-1px); }
+    .ev.big { background: linear-gradient(180deg, #fffdf7 0%, #ffffff 60%); border-width: 1.5px; }
+    .ev-date {
+      font-family: var(--mono); font-size: 12px; color: var(--tone, var(--ink3));
+      font-weight: 700; line-height: 1.35; padding-top: 2px;
+    }
+    .ev-date small { display: block; font-weight: 400; color: var(--ink3); font-size: 11px; }
+    .ev-t { font-size: 16px; font-weight: 700; line-height: 1.35; margin: 0 0 5px; color: var(--ink); }
+    .ev.big .ev-t { font-size: 17.5px; }
+    .ev-b { font-size: 14.2px; line-height: 1.6; color: var(--ink2); margin: 0 0 8px; }
+    .ev-b em { color: var(--ink); font-style: normal; font-weight: 600; }
+    .ev-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag {
+      font-family: var(--mono); font-size: 10.2px; letter-spacing: 0.05em;
+      padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
+      background: color-mix(in srgb, var(--tt) 13%, #fff); color: var(--tt);
+      border: 1px solid color-mix(in srgb, var(--tt) 30%, #fff); font-weight: 700;
+    }
+    .src {
+      font-family: var(--mono); font-size: 10.8px; text-decoration: none;
+      color: var(--ink3); border-bottom: 1px dotted var(--ink3); padding-bottom: 1px;
+    }
+    .src:hover { color: var(--c-russia); border-bottom-color: var(--c-russia); }
+    .src-lbl { font-family: var(--mono); font-size: 10.2px; color: #a9b6c4; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* ── analysis blocks ──────────────────────────────────────────────── */
+    .deep { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; border-top: 4px solid var(--tone); }
+    .deep h3 { font-family: 'Orbitron', sans-serif; font-size: 17px; margin: 0 0 4px; color: var(--tone); font-weight: 700; }
+    .deep .deep-k { font-family: var(--mono); font-size: 10.6px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); margin-bottom: 9px; }
+    .deep p { font-size: 14.4px; line-height: 1.65; color: var(--ink2); margin: 0 0 9px; }
+    .deep p:last-child { margin-bottom: 0; }
+    .deep ul { margin: 0 0 9px; padding-left: 19px; }
+    .deep li { font-size: 14.2px; line-height: 1.6; color: var(--ink2); margin-bottom: 6px; }
+    .deep b { color: var(--ink); }
+
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+
+    /* ── tables ───────────────────────────────────────────────────────── */
+    .wtbl { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(16,36,58,0.06); font-size: 13.8px; }
+    .wtbl th { background: var(--tone, var(--ink)); color: #fff; text-align: left; padding: 10px 13px; font-family: var(--mono); font-size: 11.2px; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 700; }
+    .wtbl td { padding: 9px 13px; border-bottom: 1px solid var(--hair); color: var(--ink2); vertical-align: top; }
+    .wtbl tr:last-child td { border-bottom: none; }
+    .wtbl tr:nth-child(even) td { background: #fcfaf6; }
+    .wtbl td b { color: var(--ink); }
+    .wtbl .num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; }
+    .tbl-wrap { overflow-x: auto; }
+
+    /* ── predictions ──────────────────────────────────────────────────── */
+    .pred { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 17px 19px; border-left: 5px solid var(--tone); }
+    .pred h3 { font-family: 'Orbitron', sans-serif; font-size: 16px; margin: 0 0 3px; color: var(--tone); }
+    .pred .conf { font-family: var(--mono); font-size: 10.3px; letter-spacing: 0.09em; text-transform: uppercase; padding: 2.5px 8px; border-radius: 999px; font-weight: 700; }
+    .conf.high { background: #d8f5e3; color: #156f3c; }
+    .conf.med  { background: #fff0d4; color: #8a5a06; }
+    .conf.low  { background: #ffe0e0; color: #a32626; }
+    .pred ul { margin: 9px 0 0; padding-left: 18px; }
+    .pred li { font-size: 14px; line-height: 1.58; color: var(--ink2); margin-bottom: 7px; }
+    .pred li b { color: var(--ink); }
+
+    .caveat { background: #f2f6fb; border: 1px solid #d6e2ef; border-left: 4px solid var(--c-russia); border-radius: 10px; padding: 14px 16px; font-size: 13.8px; line-height: 1.62; color: #2d4257; margin: 14px 0; }
+    .caveat b { color: #142c42; }
+
+    .wrap-foot { margin-top: 56px; padding-top: 20px; border-top: 2px solid var(--rule); font-size: 13px; color: var(--ink3); line-height: 1.68; }
+    .wrap-foot a { color: var(--c-russia); }
+
+    /* ── phones ───────────────────────────────────────────────────────── */
+    @media (max-width: 760px) {
+      .wrap-shell { padding: 20px 13px 70px; }
+      .ev { grid-template-columns: 1fr; gap: 5px; padding: 13px 14px; }
+      .ev-date { padding-top: 0; }
+      .ev-date small { display: inline; margin-left: 6px; }
+      .wrap-filters { top: 0; padding: 9px 9px; }
+      .tl-year { top: 54px; }
+      .f-count { width: 100%; margin-left: 0; padding-left: 0; }
+    }
+    /* The shared mobile drawer injects a hamburger at the top-left; keep the
+       masthead clear of it. */
+    @media (max-width: 900px) { .wrap-top { padding-top: 40px; } }
+  </style>
+</head>
+<body class="page-wrap">
+
+  <div class="wrap-shell">
+    <div class="wrap-top">
+      <a class="wrap-back" href="news-archive.html">&larr; Ticker Tape Archive</a>
+      <a class="wrap-back" href="index.html">NAZAR home</a>
+    </div>
+
+    <header>
+      <div class="wrap-kicker">Two years in orbit &middot; 2025 &amp; 2026</div>
+      <h1 class="wrap-title">2026 Wrap-Up</h1>
+      <div class="wrap-strap">what actually happened up there</div>
+      <p class="wrap-lede">
+        A chronological and analytical read of two years in space &mdash; the launches, the
+        break-ups, the close approaches and the weapons tests. <b>Every entry carries the
+        source it came from.</b> Where reporting disagrees, both figures are given rather
+        than one being picked quietly; where a thing is claimed but not confirmed, it says so.
+      </p>
+      <div class="wrap-method">
+        <b>How this was put together.</b> The spine is NAZAR's own ticker archive, which
+        pulls 35 feeds across the China, SSA, press and agency categories. That archive only
+        holds what a visitor's browser happened to fetch, so it misses events nobody was
+        reading on the day &mdash; which is how the Yaogan-50&nbsp;(02) and USA&nbsp;32
+        fragmentations slipped past. Everything here has therefore been checked against
+        primary and secondary reporting on the open web, and anything that could not be
+        sourced was left out. <b>Dates are UTC.</b> Figures from preprints and from
+        commercial tracking firms are labelled as such, because they are measurements and
+        inferences, not announcements.
+      </div>
+    </header>
+
+    <div id="wrap-nums" class="wrap-nums"></div>
+
+    <!-- Filters + the chronological spine -->
+    <section class="wrap-sec" id="timeline" style="--tone:#10243a">
+      <div class="sec-head">
+        <span class="sec-n">01</span>
+        <h2 class="sec-h">The chronology</h2>
+      </div>
+      <div class="sec-rule"></div>
+      <p class="sec-intro">
+        Every event below is tagged by category. Use the chips to narrow the timeline to a
+        single thread &mdash; China's proximity operations, say, or everything that broke
+        apart. Entries with a tinted background are the ones that changed something.
+      </p>
+      <div class="wrap-filters" id="wrap-filters"></div>
+      <div class="tl" id="wrap-tl"></div>
+    </section>
+
+    <!-- Category analysis -->
+    <section class="wrap-sec" id="threads" style="--tone:#c2255c">
+      <div class="sec-head">
+        <span class="sec-n">02</span>
+        <h2 class="sec-h">The threads that run through it</h2>
+      </div>
+      <div class="sec-rule"></div>
+      <p class="sec-intro">
+        The chronology says what happened. These say what it added up to &mdash; one read per
+        category, with the evidence each rests on.
+      </p>
+      <div id="wrap-deep"></div>
+    </section>
+
+    <!-- Launch summary -->
+    <section class="wrap-sec" id="launches" style="--tone:#2f9e44">
+      <div class="sec-head">
+        <span class="sec-n">03</span>
+        <h2 class="sec-h">Who launched how many</h2>
+      </div>
+      <div class="sec-rule"></div>
+      <div id="wrap-launch"></div>
+    </section>
+
+    <!-- 2027 -->
+    <section class="wrap-sec" id="predictions" style="--tone:#5f3dc4">
+      <div class="sec-head">
+        <span class="sec-n">04</span>
+        <h2 class="sec-h">What 2027 should bring</h2>
+      </div>
+      <div class="sec-rule"></div>
+      <p class="sec-intro">
+        Not speculation &mdash; these are projections from what each programme has itself
+        announced, scheduled or demonstrated during 2026, with a confidence mark reflecting
+        how firm the commitment is and how well that programme has held to its dates before.
+      </p>
+      <div id="wrap-pred"></div>
+    </section>
+
+    <!-- Sources -->
+    <section class="wrap-sec" id="sources" style="--tone:#1971c2">
+      <div class="sec-head">
+        <span class="sec-n">05</span>
+        <h2 class="sec-h">Everything cited, in one place</h2>
+      </div>
+      <div class="sec-rule"></div>
+      <p class="sec-intro">
+        Every outlet, agency, preprint and tracking firm referenced above, grouped by kind.
+      </p>
+      <div id="wrap-src"></div>
+    </section>
+
+    <div class="wrap-foot" id="wrap-foot"></div>
+  </div>
+
+  <script src="wrap-2026.js?v=1"></script>
+  <script src="site-analytics.js?v=7"></script>
+  <script src="mobile-menu.js?v=28"></script>
+</body>
+</html>

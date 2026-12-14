@@ -114,6 +114,20 @@
     .news-btn:disabled { opacity: 0.5; cursor: wait; }
     .news-btn.primary { background: rgba(103, 232, 164, 0.16); border-color: var(--green, #67e8a4); color: var(--green, #67e8a4); font-weight: 700; }
     .news-btn.primary:hover:not(:disabled) { background: rgba(103, 232, 164, 0.3); }
+    /* The year recap.  It is a different kind of thing from the controls
+       beside it - a destination, not a toggle - so it reads as a ticket
+       rather than a button, and carries the bright page's own palette. */
+    .news-btn.wrapup {
+      text-decoration: none; font-weight: 700; letter-spacing: 0.04em;
+      color: #1a1205; border: none;
+      background: linear-gradient(97deg, #ffd166 0%, #ff8fa3 48%, #a78bfa 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.18) inset, 0 2px 12px rgba(255, 150, 90, 0.26);
+    }
+    .news-btn.wrapup:hover {
+      background: linear-gradient(97deg, #ffdc8a 0%, #ffa6b8 48%, #bda4fb 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.3) inset, 0 5px 18px rgba(255, 150, 90, 0.42);
+    }
 
     .news-status { font-family: var(--mono); font-size: 14.5px; color: var(--dim); min-height: 20px; margin: 8px 2px 2px; }
     .news-status.err { color: var(--accent2); }
@@ -248,6 +262,7 @@
       <button type="button" class="news-btn" id="news-refresh" title="Pull the feeds again now">⟳ Refresh</button>
       <button type="button" class="news-btn" id="news-sources" title="Every site, newsletter and feed monitored for the ticker" aria-haspopup="dialog" aria-controls="news-src-modal">📡 Sources</button>
       <button type="button" class="news-btn primary" id="news-pdf-all" title="Download every archived headline as one chronological PDF">⬇ Download all (PDF)</button>
+      <a class="news-btn wrapup" href="wrap-2026.html" title="Two years of space activity, 2025-2026, chronological and sourced">🎆 2026 Wrap-Up</a>
     </div>
     <div class="news-status" id="news-status"></div>
 
