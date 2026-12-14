@@ -142,6 +142,16 @@ window.NazarNews = (function () {
     // ---- Orbital events anywhere ----------------------------------------
     { url: 'https://news.google.com/rss/search?q=satellite+(breakup+OR+"break+up"+OR+fragmentation+OR+debris+OR+collision+OR+anomaly)+when:30d&hl=en-US&gl=US&ceid=US:en',
       source: 'Google News · Orbital events', cat: 'Press', google: true },
+    // ---- Launch records --------------------------------------------------
+    // Not a newsroom: the launch database itself.  Newsrooms write about a
+    // launch when it is interesting, so the routine ones — Yaogan, SatNet,
+    // the Kosmos multi-payload flights — never reach the ticker at all.
+    // This closes that gap, and it is pinned because it is the only source
+    // here that needs no proxy and so cannot be lost to a proxy outage.
+    // See fetchLaunches() for why this is the Launch Library and not
+    // nextspaceflight.com, which has no feed to subscribe to.
+    { url: 'launch-library', source: 'Launch Library · The Space Devs',
+      cat: 'Press', launches: true, pin: true },
     // ---- Space press -----------------------------------------------------
     { url: 'https://spacenews.com/feed/',                     source: 'SpaceNews',       cat: 'Press'  },
     { url: 'https://www.space.com/feeds/all',                 source: 'Space.com',       cat: 'Press'  },
@@ -444,7 +454,75 @@ window.NazarNews = (function () {
     } catch { clearTimeout(to); return null; }
   }
 
+  // ── launch records ─────────────────────────────────────────────────────
+  // Every other source here is a newsroom, and a newsroom writes about a
+  // launch only when it is interesting.  Routine ones - the Yaogan, the
+  // SatNet groups, the Kosmos multi-payload flights - simply never appear,
+  // which leaves a ticker about orbital activity blind to most of it.
+  //
+  // nextspaceflight.com is the obvious fix and cannot be used directly: it
+  // publishes no RSS feed of any kind, and its API page says only that free
+  // limited access is under consideration.  What it is built on IS open.
+  // The Launch Library (The Space Devs) is the community launch database
+  // most trackers run on, it answers browsers directly with
+  // `access-control-allow-origin: *` - no proxy, so this is the only source
+  // on the page that cannot be lost to a proxy outage - and it carries a
+  // launch within minutes of the pad.
+  //
+  // Anonymous use is rate-limited to roughly 15 requests an hour.  This
+  // makes ONE per refresh and refresh is throttled to 30 minutes, so the
+  // budget is never close.  `mode=list` is the slim representation; the
+  // fat one is ~40x the bytes for fields nothing here reads.
+  const LL_BASE  = 'https://ll.thespacedevs.com/2.3.0/launches/';
+  const LL_BACK  = 10 * 86400000;   // how far back a launch still counts as news
+  const LL_FWD   = 3  * 86400000;   // and how far ahead, so an upcoming flight shows
+  const LL_MAX   = 40;
+
+  function llStatusWord(a) {
+    return { 'Success': 'reached orbit', 'Failure': 'FAILED', 'Partial Failure': 'partially failed',
+             'In Flight': 'in flight', 'Go': 'scheduled', 'TBC': 'expected', 'TBD': 'planned',
+             'Hold': 'held', 'Launch Successful': 'reached orbit' }[a] || a || '';
+  }
+
+  async function fetchLaunches(feed) {
+    const now = Date.now();
+    const url = LL_BASE + '?net__gte=' + new Date(now - LL_BACK).toISOString() +
+                '&net__lte=' + new Date(now + LL_FWD).toISOString() +
+                '&limit=' + LL_MAX + '&ordering=-net&mode=list';
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT);
+    let j;
+    try {
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (!r.ok) return [];                       // 429 included: try again next refresh
+      j = await r.json();
+    } catch { clearTimeout(to); return []; }
+    if (!j || !Array.isArray(j.results)) return [];
+
+    const out = [];
+    for (const L of j.results) {
+      const name = (L.name || '').trim();
+      if (!name) continue;
+      const bar = name.indexOf('|');
+      const veh = bar > 0 ? name.slice(0, bar).trim() : name;
+      const pay = bar > 0 ? name.slice(bar + 1).trim() : '';
+      const st  = llStatusWord((L.status || {}).abbrev);
+      // A real absolute link is required by makeItem, and the record page is
+      // the thing that actually documents this launch.
+      const link = L.url || '';
+      const title = pay ? (veh + ' launches ' + pay) : (veh + ' launch');
+      const desc = [pay ? pay + ' on ' + veh : veh, st,
+                    L.launch_designator ? 'COSPAR ' + L.launch_designator : '']
+                   .filter(Boolean).join(' — ');
+      const it = makeItem(title, link, L.net, desc, feed, feed.source);
+      if (it) out.push(it);
+    }
+    return out;
+  }
+
   async function fetchFeed(feed) {
+    if (feed.launches) return (await fetchLaunches(feed)).slice(0, PER_FEED_MAX);
     for (const proxy of PROXIES) {
       const txt = await fetchVia(feed.url, proxy);
       if (!txt) continue;

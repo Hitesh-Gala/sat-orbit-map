@@ -275,6 +275,7 @@
     ['COMSPOC · Slingshot · ExoAnalytic', 'https://comspoc.com/', 'Commercial space surveillance. They publish close-approach and break-up analysis in briefings and on social media rather than in a readable feed, so they are watched, not polled.'],
     ['NASA Orbital Debris Program Office', 'https://orbitaldebris.jsc.nasa.gov/', 'The quarterly debris news is a PDF rather than a feed; it is where fragment counts are finally settled.'],
     ['Pixxel', 'https://www.pixxel.space/', 'The hyperspectral constellation. Its site is a Webflow build with no feed of any kind, and LinkedIn and X expose nothing a web page may read — so the company is followed through a news search on its name instead, which is what the Pixxel topic search below is.'],
+    ['Next Spaceflight', 'https://nextspaceflight.com/launches/', 'The near-real-time launch manifest everyone uses — and it publishes no RSS feed, while its API page says only that free limited access is under consideration. So it cannot be subscribed to. What it is built on can be: the Launch Library (The Space Devs) is the open launch database most trackers run on, and it is now polled directly as a feed above. Same records, same freshness, a source that allows it.'],
   ];
 
   const GROUPS = [
