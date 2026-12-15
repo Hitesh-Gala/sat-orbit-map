@@ -802,7 +802,109 @@
     globe.objectsData(placed.slice());
     globe.pathsData(placed.filter(function (p) { return p.pts.length > 1; })
                           .map(function (p) { return { pts: p.pts, colour: p.colour }; }));
+    // Before the list, so each row knows whether its object still has a cone.
+    window.SandboxCone.sync(placed);
     renderPlaced();
+    conePanel();
+  }
+
+
+  // ── sensor cones ───────────────────────────────────────────────────────
+  // sandbox-cone.js owns the geometry; this owns the panel that edits it and
+  // the toggle beside each object.  The module is the only thing that knows
+  // where a cone points, so every reading here is asked of it rather than
+  // kept in step with it.
+
+  function coneOf(uid) { return window.SandboxCone.find(uid); }
+
+  // Mark whichever row the panel is editing.  Done by class rather than by
+  // re-rendering the list, for the reason tick() gives: rebuilding the rows
+  // would rebuild every button under whatever the pointer is over.
+  function markSel() {
+    var c = window.SandboxCone.selected();
+    placed.forEach(function (p) {
+      if (p.rowEl) p.rowEl.classList.toggle('sel', !!c && c.uid === p.uid);
+    });
+  }
+
+  // Which cone the controls edit.  Hidden while there is only one — a chooser
+  // with a single entry is furniture.
+  function coneStructure() {
+    var list = window.SandboxCone.list(), c = window.SandboxCone.selected();
+    $('sb-cone-none').hidden = !!c;
+    $('sb-cone-ui').hidden = !c;
+    var pick = $('sb-cone-pick');
+    pick.innerHTML = '';
+    list.forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k.uid;
+      o.textContent = k.name;
+      pick.appendChild(o);
+    });
+    pick.hidden = list.length < 2;
+    if (c) pick.value = c.uid;
+    markSel();
+  }
+
+  function setSlider(el, v) {
+    el.value = v;
+    var lo = parseFloat(el.min), hi = parseFloat(el.max);
+    el.style.setProperty('--fill', ((v - lo) / (hi - lo) * 100).toFixed(1) + '%');
+  }
+
+  function deg2(v) { return Math.abs(v).toFixed(2) + '\u00b0'; }
+
+  function coneRead(c) {
+    var s = c.stats;
+    if (!s) return '';
+    if (s.miss) return '<span class="warn">The cone is not touching the Earth.</span>';
+    var a = s.areaKm2, area = a >= 1e6 ? (a / 1e6).toFixed(2) + ' million km\u00b2'
+                                      : Math.round(a).toLocaleString() + ' km\u00b2';
+    var out = '<span class="k">covers</span> <b>' + area + '</b><br>' +
+              '<span class="k">widest span</span> <b>' +
+                Math.round(s.acrossKm).toLocaleString() + ' km</b><br>' +
+              '<span class="k">centred</span> <b>' +
+                deg2(s.lat) + (s.lat < 0 ? 'S' : 'N') + ', ' +
+                deg2(wrapLon(s.lng)) + (wrapLon(s.lng) < 0 ? 'W' : 'E') + '</b>';
+    out += s.rangeKm !== null
+      ? '<br><span class="k">slant range</span> <b>' +
+          Math.round(s.rangeKm).toLocaleString() + ' km</b>'
+      : '<br><span class="warn">The centreline has passed the horizon \u2014 ' +
+          'what is left of the patch is clipped at the limb.</span>';
+    return out;
+  }
+
+  // The read-out is rebuilt as HTML, so a 60 Hz drag is throttled to ~10 Hz
+  // with a trailing call — the figures the hand stops on are the ones that
+  // matter, and they must not be the ones that get skipped.
+  var coneLast = 0, coneWait = null;
+  function coneValues() {
+    var c = window.SandboxCone.selected();
+    if (!c) return;
+    setSlider($('sb-cone-half'), c.half);
+    setSlider($('sb-cone-tilt'), c.tilt);
+    setSlider($('sb-cone-az'), Math.round(c.az));
+    $('sb-cone-half-v').textContent = c.half.toFixed(1) + '\u00b0';
+    $('sb-cone-tilt-v').textContent = c.tilt.toFixed(1) + '\u00b0';
+    $('sb-cone-az-v').textContent =
+      String(Math.round(c.az) % 360).padStart(3, '0') + '\u00b0';
+
+    var now = Date.now();
+    if (now - coneLast < 100) {
+      if (!coneWait) coneWait = setTimeout(function () { coneWait = null; coneValues(); }, 110);
+      return;
+    }
+    coneLast = now;
+    $('sb-cone-read').innerHTML = coneRead(c);
+  }
+
+  function conePanel() { coneStructure(); coneValues(); }
+
+  function toggleCone(p) {
+    if (coneOf(p.uid)) window.SandboxCone.drop(p.uid);
+    else window.SandboxCone.add(p);
+    renderPlaced();
+    conePanel();
   }
 
   function renderPlaced() {
@@ -816,6 +918,16 @@
                      '<span class="nm" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
                      '<span class="pos">' + Math.round(p.alt).toLocaleString() + ' km</span>';
       p.posEl = li.querySelector('.pos');
+      p.rowEl = li;
+
+      var on = !!coneOf(p.uid);
+      var cb = document.createElement('button');
+      cb.type = 'button'; cb.className = 'cone' + (on ? ' on' : '');
+      cb.textContent = '◢';
+      cb.title = (on ? 'Take the sensor cone off ' : 'Put a sensor cone on ') + p.name;
+      cb.addEventListener('click', function () { toggleCone(p); });
+      li.appendChild(cb);
+
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = '×'; b.title = 'Remove ' + p.name;
       b.addEventListener('click', function () { remove(p.uid); });
@@ -837,6 +949,10 @@
     }
     if (!moved) return;
     globe.objectsData(placed.slice());
+    // The apex rides with the satellite, so the cone and its patch are rebuilt
+    // from the new position — not translated from the old one.
+    window.SandboxCone.sync(placed);
+    coneValues();
     // Only the altitude figure changes each second.  Re-rendering the list
     // would rebuild every remove button a second at a time, under whatever
     // the pointer happens to be over.
@@ -1050,6 +1166,41 @@
     });
     $('sb-clear').addEventListener('click', function () { placed = []; redraw(); });
 
+    // sensor cones
+    window.SandboxCone.init({
+      globe: globe, controls: controls, container: $('globe'),
+      globeR: GLOBE_R, earthKm: EARTH_KM,
+      lookup: function (uid) {
+        for (var i = 0; i < placed.length; i++) if (placed[i].uid === uid) return placed[i];
+        return null;
+      },
+      // The drag is the module's; the panel has to follow it rather than lead.
+      onChange: function () { markSel(); coneValues(); }
+    });
+    $('sb-cone-pick').addEventListener('change', function () {
+      window.SandboxCone.select(this.value);
+      conePanel();
+    });
+    [['sb-cone-half', 'half'], ['sb-cone-tilt', 'tilt'], ['sb-cone-az', 'az']]
+      .forEach(function (pair) {
+        $(pair[0]).addEventListener('input', function () {
+          window.SandboxCone.set(window.SandboxCone.selected(), pair[1], parseFloat(this.value));
+          coneValues();
+        });
+      });
+    $('sb-cone-nadir').addEventListener('click', function () {
+      window.SandboxCone.set(window.SandboxCone.selected(), 'tilt', 0);
+      coneValues();
+    });
+    $('sb-cone-off').addEventListener('click', function () {
+      var c = window.SandboxCone.selected();
+      if (!c) return;
+      window.SandboxCone.drop(c.uid);
+      renderPlaced();
+      conePanel();
+    });
+    conePanel();
+
     // TLE-Maker
     var maker = $('sb-maker');
     $('sb-open-maker').addEventListener('click', function () {
@@ -1108,6 +1259,19 @@
   window.__sb = {
     cat: function () { return cat; },
     placed: function () { return placed; },
+    cones: function () { return window.SandboxCone.list(); },
+    cone: function (uid) { return window.SandboxCone.find(uid); },
+    addCone: function (uid) {
+      for (var i = 0; i < placed.length; i++) {
+        if (placed[i].uid === uid) { var c = window.SandboxCone.add(placed[i]); conePanel(); return c; }
+      }
+      return null;
+    },
+    setCone: function (uid, field, v) {
+      var c = window.SandboxCone.find(uid);
+      if (c) { window.SandboxCone.set(c, field, v); coneValues(); }
+      return c;
+    },
     search: search,
     buildTLE: buildTLE,
     checksum: checksum,
