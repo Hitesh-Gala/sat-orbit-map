@@ -1,18 +1,34 @@
 <!doctype html><meta charset="utf-8"><body style="background:#000;color:#9f9;font:12px monospace">
 <!-- Drives the PRC Orbital Catalog: that it loads the generated catalogue,
-     that the columns are in the asked-for order and widths, that the three
-     numeric sorts actually order numerically, and that the status filter's
-     other-country option selects on the owner. Serve the repo and dump. -->
-<pre id="out">running…</pre><iframe id="f" src="../../compendium.html" style="width:1600px;height:900px;border:0"></iframe>
+     that the columns are in the asked-for order and widths, that the numeric
+     sorts actually order numerically, that the six-way status taxonomy keeps
+     the dead rather than hiding them, that every orbit class is reachable,
+     that grouping never cuts a constellation in half, and that the two
+     reference guides stay behind the gate.  Serve the repo and dump.
+     The iframe carries a cache key because this page is usually opened
+     straight after an edit, and a stale copy reads as a wall of failures. -->
+<pre id="out">running...</pre><iframe id="f" style="width:1600px;height:900px;border:0"></iframe>
 <script>
 const log=[],put=(k,v)=>log.push(k+': '+JSON.stringify(v));
 const f=document.getElementById('f');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-f.onload=()=>setTimeout(run,1800);
+// A throw inside run() is an unhandled rejection that leaves the page
+// reading 'running...' for ever, which is indistinguishable from a slow
+// load.  Say where it died, and keep whatever was collected first.
+f.onload=()=>setTimeout(()=>run().catch(e=>{
+  document.getElementById('out').textContent=
+    log.join('\n')+'\n\nTHREW AFTER THE ABOVE:\n'+(e&&e.stack||e);
+}),2200);
+f.src='../../compendium.html?t='+Date.now();
 
-const rows=d=>[...d.querySelectorAll('#table-body tr')];
+// Group headings and the truncation note are rows too, and neither is a
+// satellite - every count here has to mean satellites or it means nothing.
+const rows=d=>[...d.querySelectorAll('#table-body tr')]
+  .filter(r=>!r.classList.contains('grp')&&!r.querySelector('.cat-loading'));
+const allRows=d=>[...d.querySelectorAll('#table-body tr')];
 const cell=(tr,i)=>tr.children[i].textContent.trim();
 const num=v=>{const m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;};
+const DASH='\u2014';
 
 async function run(){
   const d=f.contentDocument,w=f.contentWindow,C=w.__cat;
@@ -20,63 +36,185 @@ async function run(){
   put('loaded',!!SATS.length);
   put('total',SATS.length);
   put('maxRows',C.maxRows());
-  put('headerStats',['hdr-total','hdr-inorbit','hdr-decayed','hdr-built'].map(i=>d.getElementById(i).textContent));
+  put('headerStats',['hdr-total','hdr-inorbit','hdr-decayed','hdr-launches',
+                     'hdr-satsyr','hdr-series','hdr-built'].map(i=>d.getElementById(i).textContent));
   put('noSourcesLineAtTop',!d.querySelector('.header-stats').textContent.includes('Sources:'));
   put('aiQueryGone',[!d.getElementById('ai-query'),!w.runAI]);
 
-  // column order and the two width asks
+  // ---- nine columns: altitude and orbit share one cell ----
   put('headers',[...d.querySelectorAll('thead th')].map(t=>t.textContent.trim()));
+  put('columnCount',d.querySelectorAll('thead th').length);
   const tr=rows(d)[0];
-  const w0=tr.children[1].getBoundingClientRect().width, w8=tr.children[9].getBoundingClientRect().width;
-  put('nameColWidth',Math.round(w0));
-  put('notesColWidth',Math.round(w8));
-  put('notesFontSize',w.getComputedStyle(tr.children[9]).fontSize);
+  put('cellsPerRow',tr.children.length);
+  put('nameColWidth',Math.round(tr.children[1].getBoundingClientRect().width));
+  put('notesColWidth',Math.round(tr.children[8].getBoundingClientRect().width));
+  put('notesFontSize',w.getComputedStyle(tr.children[8]).fontSize);
+  const alt=tr.children[4];
+  put('altCellHoldsBoth',[!!alt.querySelector('.alt-km'),!!alt.querySelector('.orbit-pill')]);
+  put('altHeaderHasTwoSortKeys',
+      [...d.querySelector('.th-alt').querySelectorAll('[data-sort]')].map(e=>e.dataset.sort));
+  // The colgroup percentages must total exactly 100.  Under fixed layout a
+  // total of 106 makes the browser scale every column down until the
+  // satellite names wrap again, and the symptom looks nothing like the cause,
+  // so read the declared widths back out of the stylesheet and add them up.
+  let colTotal=0,colSeen=0;
+  for(const sheet of d.styleSheets){
+    let rules; try{ rules=sheet.cssRules; }catch(e){ continue; }
+    for(const r of rules||[]){
+      // the rules are written col.c-sn, not .c-sn, and .c-sn-th is a
+      // header alignment rule with no width - neither must be matched loosely
+      const m=r.selectorText&&r.selectorText.match(/^col\.c-[\w-]+$/);
+      if(m&&r.style&&/%$/.test(r.style.width)){ colTotal+=parseFloat(r.style.width); colSeen++; }
+    }
+  }
+  put('colPercentTotal',[Math.round(colTotal*100)/100,colSeen+' columns']);
+  // and the rendered widths must add back up to the table's own width
+  const tw=d.getElementById('main-table').getBoundingClientRect().width;
+  const sum=[...tr.children].reduce((t,c)=>t+c.getBoundingClientRect().width,0);
+  put('renderedWidthsMatchTable',Math.abs(sum-tw)<2);
   put('rowsRendered',rows(d).length);
 
-  // the series the user named
+  // ---- the series the user named ----
   const by=s=>SATS.filter(x=>x.s.startsWith(s)).length;
   put('counts',{beidou:SATS.filter(x=>x.n.startsWith('BEIDOU')).length,
                 tjs:by('TJS'),guowang:by('Guowang (SatNet)'),gaofen:by('Gaofen'),
                 qianfan:by('Qianfan'),yaogan:by('Yaogan')});
   const fy=SATS.find(x=>x.n==='FENGYUN 1C');
   put('fengyun1cKept',!!fy&&fy.r.includes('anti-satellite'));
+  // destroyed on orbit, and NOT filed as a re-entry: it is still up there
+  put('fengyun1cStatus',fy?fy.t:null);
   const tjs21=SATS.find(x=>x.n==='TJS-21');
   put('tjs21Remark',tjs21?tjs21.r.replace(/<[^>]+>/g,'').slice(0,110):null);
   put('avgRemarkChars',Math.round(SATS.reduce((t,x)=>t+x.r.length,0)/SATS.length));
+  // every tail number carries its own flight record, never deduped
+  put('everyRowHasAFlightRecord',SATS.every(x=>x.x&&x.x.length>40));
 
-  // sorting — click the header, read the column back
+  // ---- sorting - click the header, read the column back ----
   async function sorted(idx,key){
-    const th=[...d.querySelectorAll('th.sortable')].find(t=>t.dataset.sort===key);
-    th.click(); await wait(150);
+    const th=[...d.querySelectorAll('[data-sort]')].find(t=>t.dataset.sort===key);
+    th.click(); await wait(180);
     let a=rows(d).slice(0,60).map(r=>num(cell(r,idx))).filter(v=>v!==null);
     const asc=a.every((v,i)=>i===0||a[i-1]<=v);
-    th.click(); await wait(150);
+    th.click(); await wait(180);
     let b=rows(d).slice(0,60).map(r=>num(cell(r,idx))).filter(v=>v!==null);
     const desc=b.every((v,i)=>i===0||b[i-1]>=v);
     return [asc,desc,a.slice(0,3),b.slice(0,3)];
   }
-  put('sortAltitude',await sorted(5,'a'));
-  put('sortInclination',await sorted(6,'i'));
+  put('sortAltitude',await sorted(4,'a'));
+  put('sortInclination',await sorted(5,'i'));
+  // the second key inside the same th sorts by orbit class, not kilometres
+  const oth=[...d.querySelectorAll('[data-sort="o"]')][0];
+  oth.click(); await wait(180);
+  const orbs=rows(d).slice(0,30).map(r=>r.querySelector('.orbit-pill').textContent.trim());
+  put('sortOrbitGroupsClasses',[new Set(orbs).size<=3,orbs.slice(0,3)]);
   // Launch is the one column that starts newest-first - a catalogue is read
   // from the present backwards - so the first click is descending.
-  const lth=[...d.querySelectorAll('th.sortable')].find(t=>t.dataset.sort==='l');
-  lth.click(); await wait(150);
-  let dates=rows(d).slice(0,40).map(r=>cell(r,7)).filter(x=>x&&x!=='—');
+  const lth=[...d.querySelectorAll('[data-sort="l"]')][0];
+  lth.click(); await wait(180);
+  let dates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
   put('sortLaunchFirstClickDesc',[dates.every((v,i)=>i===0||dates[i-1]>=v),dates.slice(0,2)]);
-  lth.click(); await wait(150);
-  dates=rows(d).slice(0,40).map(r=>cell(r,7)).filter(x=>x&&x!=='—');
+  lth.click(); await wait(180);
+  dates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
   put('sortLaunchSecondClickAsc',[dates.every((v,i)=>i===0||dates[i-1]<=v),dates.slice(0,2)]);
 
-  // the new status option
+  // ---- status: six fates, and the dead are kept and labelled ----
   const sel=d.getElementById('status-filter');
   put('statusOptions',[...sel.options].map(o=>o.value));
-  sel.value='FOR'; sel.dispatchEvent(new Event('change')); await wait(200);
-  const shown=rows(d);
+  async function pick(v){ sel.value=v; sel.dispatchEvent(new Event('change')); await wait(220); return rows(d); }
+  const dec=await pick('DEC');
+  put('reEnteredKept',dec.length);
+  put('reEnteredNamedAsSuch',dec.every(r=>/re-entered/i.test(r.querySelector('.sat-name').textContent)));
+  put('reEnteredRowTinted',dec.every(r=>r.classList.contains('rw-dec')));
+  const der=await pick('DER');
+  put('derelictsAreTheirOwnClass',der.length);
+  const des=await pick('DES');
+  put('destroyedOnOrbit',[des.length,des.length?des[0].querySelector('.sat-name').textContent.trim():null]);
+  const gone=await pick('GONE');
+  put('goneIsEveryDeadFate',[gone.length,d.getElementById('shown-count').textContent]);
+
+  // ---- other-country view ----
+  const shown=await pick('FOR');
   put('otherCountryRows',shown.length);
-  put('otherCountrySample',shown.slice(0,4).map(r=>[cell(r,1).split('\n')[0],cell(r,8)]));
-  put('allHaveAnOwner',shown.every(r=>r.children[8].querySelector('.owner-tag')));
-  sel.value='ALL'; sel.dispatchEvent(new Event('change')); await wait(150);
+  put('otherCountrySample',shown.slice(0,4).map(r=>[cell(r,1).split('\n')[0],cell(r,7)]));
+  put('allHaveAnOwner',shown.every(r=>r.children[7].querySelector('.owner-tag')));
+  await pick('ALL');
   put('backToAll',rows(d).length);
+
+  // ---- every orbit class reachable, with a live count ----
+  const orbIds=['SSO','LEO','MEO','GEO','IGSO','MOL','HEO','GTO'];
+  put('orbitButtonsExist',orbIds.every(o=>!!d.getElementById('orb-'+o)));
+  put('orbitCounts',orbIds.map(o=>o+'='+d.getElementById('orb-'+o).textContent));
+  const seen={};
+  for(const o of orbIds){ w.filterOrbit(o); await wait(160); seen[o]=rows(d).length; }
+  w.filterOrbit('ALL'); await wait(160);
+  put('everyOrbitSelectable',[orbIds.every(o=>seen[o]>0),seen]);
+  // Molniya must be real 12-hour ellipses, not transfer orbits
+  const mol=SATS.filter(x=>x.o==='MOL');
+  put('molniyaAreReal',mol.map(x=>Math.round(num(x.i))));
+
+  // ---- group by constellation ----
+  w.filterCat('ISR'); await wait(250);
+  d.getElementById('group-btn').click(); await wait(400);
+  const all=allRows(d);
+  const heads=all.filter(r=>r.classList.contains('grp'));
+  put('groupHeadings',heads.map(r=>r.querySelector('.g-name').textContent));
+  put('eachConstellationOnce',new Set(heads.map(r=>r.querySelector('.g-name').textContent)).size===heads.length);
+  // a heading that claims N satellites must have N rows under it: the row cap
+  // has to fall on a constellation boundary, never through one
+  let bad=null,i=0;
+  while(i<all.length){
+    if(!all[i].classList.contains('grp')){i++;continue;}
+    const stated=parseInt(all[i].querySelector('.g-meta').textContent,10);
+    let j=i+1,n=0;
+    while(j<all.length&&!all[j].classList.contains('grp')){ if(!all[j].querySelector('.cat-loading')) n++; j++; }
+    if(n!==stated) bad=all[i].querySelector('.g-name').textContent+': says '+stated+', has '+n;
+    i=j;
+  }
+  put('noConstellationCutShort',bad||true);
+  // chronological inside each block
+  let chrono=true,blk=[];
+  for(const r of all){
+    if(r.classList.contains('grp')){ blk=[]; continue; }
+    if(r.querySelector('.cat-loading')) continue;
+    const dt=cell(r,6); if(blk.length&&dt<blk[blk.length-1]) chrono=false; blk.push(dt);
+  }
+  put('chronologicalWithinConstellation',chrono);
+  d.getElementById('group-btn').click(); w.filterCat('ALL'); await wait(250);
+
+  // ---- outbound references ----
+  const links=[...d.querySelectorAll('#table-body .notes-cell a')];
+  put('noteLinks',links.length);
+  put('noteLinksOpenNewTab',links.every(a=>a.target==='_blank'&&/^https:\/\//.test(a.href)&&/noopener/.test(a.rel)));
+  const hosts={}; links.forEach(a=>{const h=new URL(a.href).host;hosts[h]=(hosts[h]||0)+1;});
+  put('noteLinkHosts',Object.keys(hosts).sort());
+
+  // ---- "What's in a name" ----
+  w.showPage('names'); await wait(300);
+  const nm=d.getElementById('page-names');
+  put('nomenclaturePage',[!!nm,nm?nm.classList.contains('active'):false,
+                          nm?nm.querySelectorAll('.nm-card').length:0]);
+  put('nomenclatureLinksSound',nm?[...nm.querySelectorAll('a')]
+      .every(a=>a.target==='_blank'&&/^https:\/\//.test(a.href)):null);
+  w.showPage('catalog'); await wait(200);
+
+  // ---- the two guides stay behind the gate ----
+  w.sessionStorage.removeItem('nazar.compendium.guides');
+  w.showPage('sources'); await wait(450);
+  const card=d.getElementById('nz-gate');
+  put('sourcesGuideAsksFirst',[!!card,d.querySelector('.page-content.active').id==='page-catalog']);
+  put('gateNamesTheGuide',card?/Data Sources/.test(card.textContent):null);
+  put('gateIconRendered',card?!/U0001F/.test(card.textContent):null);
+  if(d.getElementById('nz-x')) d.getElementById('nz-x').click();
+  await wait(250);
+  w.showPage('api'); await wait(450);
+  put('apiGuideAsksFirst',[!!d.getElementById('nz-gate'),d.querySelector('.page-content.active').id==='page-catalog']);
+  if(d.getElementById('nz-x')) d.getElementById('nz-x').click();
+  await wait(250);
+  put('wrongPasswordRefused',(await w.NazarGate.check('not-the-password'))===false);
+  w.sessionStorage.setItem('nazar.compendium.guides','1');
+  w.showPage('sources'); await wait(300);
+  put('unlockOpensBothGuides',d.querySelector('.page-content.active').id==='page-sources');
+  w.showPage('catalog'); await wait(200);
 
   // ---- header, serial column, repeat collapsing, country grouping ----
   put('liveLabelGone',!d.querySelector('.live-label'));
@@ -89,13 +227,15 @@ async function run(){
   const st=d.querySelector('.hdr-stat');
   put('statLabelAboveFigure',st.querySelector('.k').getBoundingClientRect().bottom<=st.querySelector('b').getBoundingClientRect().top+1);
   put('statFontSizes',[w.getComputedStyle(st.querySelector('.k')).fontSize,w.getComputedStyle(st.querySelector('b')).fontSize]);
+  // seven figures now, so the shed rules are what keep them off the credit
   const boxes=[...d.querySelectorAll('.hdr-nazar,.header-title,.header-stats,.hdr-brand')].map(e=>e.getBoundingClientRect());
   let clash=false;
-  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
-    const A=boxes[i],B=boxes[j];
+  for(let a=0;a<boxes.length;a++)for(let b=a+1;b<boxes.length;b++){
+    const A=boxes[a],B=boxes[b];
     if(A.left<B.right-1&&A.right>B.left+1&&A.top<B.bottom-1&&A.bottom>B.top+1) clash=true;
   }
   put('headerNoOverlap',!clash);
+  put('visibleStatCount',[...d.querySelectorAll('.hdr-stat')].filter(e=>e.offsetParent!==null).length);
 
   put('serialColumn',rows(d).slice(0,3).map(r=>cell(r,0)));
   put('firstColWordBreak',w.getComputedStyle(d.querySelector('.sat-name')).wordBreak);
@@ -105,25 +245,25 @@ async function run(){
   // the repeated unnamed-object note: full twice, referred to after that
   const long='Catalogued by the US Space Force without a name';
   const box=d.getElementById('search-box');
-  box.value='unnamed catalogue object'; box.dispatchEvent(new Event('input')); await wait(300);
+  box.value='unnamed catalogue object'; box.dispatchEvent(new Event('input')); await wait(350);
   let cells=[...d.querySelectorAll('.notes-cell')];
   put('unnamedRowsShown',cells.length);
   put('fullCopiesOfTheLongNote',cells.filter(c=>c.textContent.includes(long)).length);
   put('rowsReferringBack',cells.filter(c=>c.querySelector('.note-ditto')).length);
   const btn=d.querySelector('.note-more');
   put('hasShowButton',!!btn);
-  if(btn){ const cellOf=btn.closest('.notes-cell'); btn.click(); await wait(200);
+  if(btn){ const cellOf=btn.closest('.notes-cell'); btn.click(); await wait(220);
            put('showButtonExpandsInPlace',cellOf.textContent.includes(long)); }
-  box.value=''; box.dispatchEvent(new Event('input')); await wait(250);
+  box.value=''; box.dispatchEvent(new Event('input')); await wait(300);
 
   // other-country view: grouped by country, each country its own colour
-  sel.value='FOR'; sel.dispatchEvent(new Event('change')); await wait(300);
+  await pick('FOR');
   const names=[...d.querySelectorAll('#table-body tr .ctry')].map(e=>e.textContent);
   // compare the way the sort does - localeCompare and code-point order
   // disagree, so a raw <= here would fail a correctly grouped list
   put('countryGrouped',[names.every((v,i)=>i===0||names[i-1].localeCompare(v)<=0),names.slice(0,3),names.slice(-2)]);
   put('distinctCountryColours',new Set([...d.querySelectorAll('#table-body tr .ctry')].map(e=>e.style.color)).size);
-  sel.value='ALL'; sel.dispatchEvent(new Event('change')); await wait(250);
+  await pick('ALL');
 
   document.getElementById('out').textContent=log.join('\n');
 }
