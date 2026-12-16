@@ -538,3 +538,146 @@ FLAG_CSS = {
     "CIV": "Civil",
     "COM": "Commercial",
 }
+
+
+# ---------------------------------------------------------------------------
+# Further reading, per series.  The compendium is a repository, so a remark
+# that makes a claim should be followed somewhere -- these are the links the
+# page hangs off the series name.
+#
+# Keyed by the SERIES label above, exactly.  A key that does not match a
+# series silently does nothing, which is the same trap SATS has; check it
+# against the labels rather than against the regexes.
+#
+# EVERY URL HERE WAS CHECKED BY HAND.  eoPortal and Gunter's Space Page both
+# use per-mission slugs that are easy to guess wrong -- gaofen-1 resolves and
+# gaofen-01 does not -- and a reading list full of 404s is worse than none.
+SERIES_REFS = {
+    "Yaogan (Remote Sensing)": [
+        ("Wikipedia: Yaogan", "https://en.wikipedia.org/wiki/Yaogan"),
+        ("eoPortal mission file", "https://www.eoportal.org/satellite-missions/yaogan"),
+        ("CSIS Space Threat Assessment", "https://aerospace.csis.org/space-threat-assessment-2025/"),
+    ],
+    "Gaofen (CHEOS)": [
+        ("Wikipedia: Gaofen", "https://en.wikipedia.org/wiki/Gaofen"),
+        ("eoPortal: Gaofen-1", "https://www.eoportal.org/satellite-missions/gaofen-1"),
+        ("eoPortal: Gaofen-3 SAR", "https://www.eoportal.org/satellite-missions/gaofen-3"),
+    ],
+    "BeiDou (\u5317\u6597)": [
+        ("Wikipedia: BeiDou", "https://en.wikipedia.org/wiki/BeiDou"),
+        ("eoPortal mission file", "https://www.eoportal.org/satellite-missions/beidou"),
+    ],
+    "TJS (Tongxin Jishu Shiyan)": [
+        ("Wikipedia: Tongxin Jishu Shiyan", "https://en.wikipedia.org/wiki/Tongxin_Jishu_Shiyan"),
+        ("Gunter's Space Page: TJS-1", "https://space.skyrocket.de/doc_sdat/tjs-1.htm"),
+        ("Secure World Foundation: counterspace", "https://swfound.org/counterspace/"),
+    ],
+    "Shijian (Practice)": [
+        ("Wikipedia: Shijian", "https://en.wikipedia.org/wiki/Shijian"),
+        ("Gunter's Space Page: SJ-21", "https://space.skyrocket.de/doc_sdat/sj-21.htm"),
+        ("Secure World Foundation: counterspace", "https://swfound.org/counterspace/"),
+    ],
+    "Shiyan (Experiment)": [
+        ("Wikipedia: Shiyan", "https://en.wikipedia.org/wiki/Shiyan_(satellite)"),
+    ],
+    "Fengyun (Wind & Cloud)": [
+        ("Wikipedia: Fengyun", "https://en.wikipedia.org/wiki/Fengyun"),
+        ("eoPortal: FY-3 polar", "https://www.eoportal.org/satellite-missions/fengyun-3"),
+        ("eoPortal: FY-4 geostationary", "https://www.eoportal.org/satellite-missions/fengyun-4"),
+    ],
+    "Haiyang (Ocean)": [
+        ("Wikipedia: Haiyang", "https://en.wikipedia.org/wiki/Haiyang"),
+        ("eoPortal: HY-1C", "https://www.eoportal.org/satellite-missions/hy-1c"),
+        ("eoPortal: HY-2A", "https://www.eoportal.org/satellite-missions/hy-2a"),
+    ],
+    "Ziyuan (Resources)": [
+        ("Wikipedia: Ziyuan", "https://en.wikipedia.org/wiki/Ziyuan"),
+        ("eoPortal: ZY-3", "https://www.eoportal.org/satellite-missions/zy-3"),
+        ("eoPortal: ZY-1 02D", "https://www.eoportal.org/satellite-missions/zy-1-02d"),
+    ],
+    "Tianhui (Space Mapping)": [
+        ("Wikipedia: Tianhui", "https://en.wikipedia.org/wiki/Tianhui"),
+        ("eoPortal: Tianhui-1", "https://www.eoportal.org/satellite-missions/tianhui-1"),
+    ],
+    "Huanjing (Environment)": [
+        ("Wikipedia: Huanjing", "https://en.wikipedia.org/wiki/Huanjing_(satellite)"),
+        ("eoPortal mission file", "https://www.eoportal.org/satellite-missions/huanjing"),
+    ],
+    "Jilin-1 (Chang Guang)": [
+        ("Wikipedia: Jilin-1", "https://en.wikipedia.org/wiki/Jilin-1"),
+        ("eoPortal mission file", "https://www.eoportal.org/satellite-missions/jilin-1"),
+    ],
+    "SuperView / Gaojing": [
+        ("eoPortal: SuperView-1", "https://www.eoportal.org/satellite-missions/superview-1"),
+    ],
+    "Tianlian (TDRS)": [
+        ("Wikipedia: Tianlian", "https://en.wikipedia.org/wiki/Tianlian"),
+    ],
+    "Tiantong (mobile comms)": [
+        ("Wikipedia: Tiantong", "https://en.wikipedia.org/wiki/Tiantong"),
+    ],
+    "ChinaSat / APSTAR GEO": [
+        ("China Satellite Communications", "https://en.wikipedia.org/wiki/China_Satellite_Communications"),
+        ("Wikipedia: APSTAR", "https://en.wikipedia.org/wiki/APSTAR"),
+        ("Wikipedia: AsiaSat", "https://en.wikipedia.org/wiki/AsiaSat"),
+    ],
+    "Guowang (SatNet) GW": [
+        ("Wikipedia: Guowang", "https://en.wikipedia.org/wiki/Guowang"),
+        ("MERICS: orbital geopolitics",
+         "https://merics.org/en/report/orbital-geopolitics-chinas-dual-use-space-internet"),
+    ],
+    "Guowang high-orbit (GW-2)": [
+        ("Wikipedia: Guowang", "https://en.wikipedia.org/wiki/Guowang"),
+    ],
+    "Guowang technology test": [
+        ("Wikipedia: Guowang", "https://en.wikipedia.org/wiki/Guowang"),
+    ],
+    "Qianfan (Thousand Sails) G60": [
+        ("Wikipedia: Qianfan", "https://en.wikipedia.org/wiki/Qianfan"),
+        ("Gunter's Space Page", "https://space.skyrocket.de/doc_sdat/qianfan.htm"),
+        ("MERICS: orbital geopolitics",
+         "https://merics.org/en/report/orbital-geopolitics-chinas-dual-use-space-internet"),
+    ],
+    "Shenzhou (crewed)": [
+        ("Wikipedia: Shenzhou programme", "https://en.wikipedia.org/wiki/Shenzhou_program"),
+    ],
+    "Tiangong station": [
+        ("Wikipedia: Tiangong", "https://en.wikipedia.org/wiki/Tiangong_space_station"),
+        ("Wikipedia: Tianzhou freighter", "https://en.wikipedia.org/wiki/Tianzhou_(spacecraft)"),
+    ],
+    "Chang'e (lunar)": [
+        ("Chinese Lunar Exploration Programme",
+         "https://en.wikipedia.org/wiki/Chinese_Lunar_Exploration_Program"),
+        ("Wikipedia: Queqiao-1 relay", "https://en.wikipedia.org/wiki/Queqiao-1"),
+    ],
+    "FSW (recoverable)": [
+        ("Wikipedia: Fanhui Shi Weixing", "https://en.wikipedia.org/wiki/Fanhui_Shi_Weixing"),
+    ],
+    "Kuaizhou": [
+        ("Wikipedia: Kuaizhou", "https://en.wikipedia.org/wiki/Kuaizhou"),
+    ],
+    "Geespace (Geely)": [
+        ("Wikipedia: Geely", "https://en.wikipedia.org/wiki/Geely"),
+    ],
+    "Tianyi / Xiaoxiang (Spacety)": [
+        ("Wikipedia: Spacety", "https://en.wikipedia.org/wiki/Spacety"),
+    ],
+    "STTW (first comms satellites)": [
+        ("Wikipedia: Dongfanghong programme",
+         "https://en.wikipedia.org/wiki/Dongfanghong_program"),
+        ("Wikipedia: Dong Fang Hong 1", "https://en.wikipedia.org/wiki/Dong_Fang_Hong_1"),
+    ],
+    "Science mission": [
+        ("DAMPE / Wukong", "https://en.wikipedia.org/wiki/Dark_Matter_Particle_Explorer"),
+        ("QUESS / Mozi", "https://en.wikipedia.org/wiki/Quantum_Experiments_at_Space_Scale"),
+        ("Einstein Probe", "https://en.wikipedia.org/wiki/Einstein_Probe"),
+    ],
+    "Reusable experimental spacecraft": [
+        ("CSIS Space Threat Assessment", "https://aerospace.csis.org/space-threat-assessment-2025/"),
+    ],
+    "Unnamed catalogue object": [
+        ("CelesTrak SATCAT search", "https://celestrak.org/satcat/search.php"),
+        ("Why objects go unnamed (CAST)",
+         "https://en.wikipedia.org/wiki/China_Academy_of_Space_Technology"),
+    ],
+}

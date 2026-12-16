@@ -98,7 +98,11 @@
   /* Label above, figure below, so the four readings line up as a row of
      small stats instead of one run-on sentence.  Type is 10% up on the old
      10px and both ranks are darkened for contrast on the light bar. */
-  .header-stats { display: flex; gap: 22px; align-items: flex-start; }
+  /* Seven figures now, not four. They shed from the right as the window
+     narrows rather than running under the Takshashila credit. */
+  .header-title { min-width: 0; }
+  .header-stats { display: flex; gap: 15px; align-items: flex-start;
+    min-width: 0; flex: 0 1 auto; overflow: hidden; }
   .hdr-stat { display: flex; flex-direction: column; line-height: 1.25; }
   .hdr-stat .k {
     font-family: var(--mono); font-size: 11px; color: var(--text2);
@@ -108,6 +112,9 @@
     font-family: var(--mono); font-size: 14px; font-weight: 700;
     color: var(--gold); letter-spacing: .02em; white-space: nowrap;
   }
+  @media (max-width: 1460px) { .hdr-stat.hs-drop1 { display: none; } }
+  @media (max-width: 1330px) { .hdr-stat.hs-drop2 { display: none; } }
+  @media (max-width: 1210px) { .hdr-stat.hs-yr { display: none; } }
   @media (max-width: 1100px) { .header-stats { display: none; } }
 
   /* LAYOUT */
@@ -386,16 +393,16 @@
   /* Under fixed layout these are the real widths, so they must add up to
      100 - at 106 the browser scaled every column down and the satellite
      names went back to wrapping. */
+  /* Nine columns now - orbit was folded into altitude. Still exactly 100. */
   col.c-sn     { width: 2.5%; }
-  col.c-name   { width: 13.5%; }
-  col.c-norad  { width: 6.5%; }
-  col.c-func   { width: 8%; }
-  col.c-orbit  { width: 4.5%; }
-  col.c-alt    { width: 6.5%; }
+  col.c-name   { width: 15%; }
+  col.c-norad  { width: 6%; }
+  col.c-func   { width: 7.5%; }
+  col.c-alt    { width: 8%; }
   col.c-inc    { width: 4.5%; }
-  col.c-launch { width: 6.5%; }
-  col.c-status { width: 7.5%; }
-  col.c-notes  { width: 40%; }
+  col.c-launch { width: 6%; }
+  col.c-status { width: 7%; }
+  col.c-notes  { width: 43.5%; }
   /* break-word was splitting "GUOWANG 28 OBJECT D" mid-word and leaving a
      single letter on its own line.  Wrap at spaces, and only break inside a
      word when a single word genuinely cannot fit. */
@@ -548,6 +555,104 @@
   .logo-credit a { color: var(--accent); text-decoration: none; }
   .logo-credit a:hover { text-decoration: underline; }
   @media (max-width: 720px) { .logo-credit { display: none; } }
+
+  /* ---- merged altitude / orbit column -------------------------------- */
+  /* Two sort keys live in one header now. The <th> itself is not sortable,
+     so it must not draw the sort arrow its siblings do. */
+  th.th-alt::after { content: none; }
+  .th-sub { display: block; margin-top: 1px; font-weight: 400; font-size: 9px;
+    letter-spacing: .03em; opacity: .8; text-transform: none; }
+  .th-sk { cursor: pointer; }
+  .th-sk:hover { color: var(--accent); text-decoration: underline; }
+  .th-sk.sorted-asc, .th-sk.sorted-desc { color: var(--accent); font-weight: 700; }
+  .th-sk.sorted-asc::after  { content: " \2191"; }
+  .th-sk.sorted-desc::after { content: " \2193"; }
+  td.alt { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+  td.alt .alt-km { white-space: nowrap; }
+  td.alt .alt-orb { margin-top: 3px; }
+
+  /* Molniya is its own regime, not a kind of leftover, so it gets its own
+     colour rather than sharing the HEO pill. */
+  .o-mol { background: #ede9fe; color: #4c1d95; }
+
+  /* ---- status, shown on the name ------------------------------------- */
+  /* A decayed satellite is kept in the catalogue, not dropped - so its fate
+     has to be legible at the name, not only in a column eight across. */
+  .nm-st { display: inline-block; margin-left: 5px; padding: 1px 4px; border-radius: 2px;
+    font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; vertical-align: 1px; white-space: nowrap; }
+  .st-par { background: #fef9c3; color: #713f12; }
+  .st-der { background: #fef3c7; color: #854d0e; }
+  .st-dec { background: #e2e8f0; color: #334155; }
+  .st-des { background: #fee2e2; color: #991b1b; }
+  .st-esc { background: #dbeafe; color: #1e3a8a; }
+  .st-unk { background: #f1f5f9; color: #475569; }
+  /* The same colour again as a left edge, so a reader scanning the column
+     can see the dead ones without reading a word. */
+  tr.rw-par td:first-child { box-shadow: inset 3px 0 0 #eab308; }
+  tr.rw-der td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+  tr.rw-dec td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
+  tr.rw-des td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+  tr.rw-esc td:first-child { box-shadow: inset 3px 0 0 #3b82f6; }
+  tr.rw-dec .sat-name, tr.rw-des .sat-name, tr.rw-esc .sat-name { opacity: .78; }
+  .status-par { color: #a16207; font-family: var(--mono); font-size: 10px; }
+  .status-der { color: #b45309; font-family: var(--mono); font-size: 10px; }
+  .status-des { color: #b91c1c; font-family: var(--mono); font-size: 10px; font-weight: 600; }
+  .status-esc { color: #1d4ed8; font-family: var(--mono); font-size: 10px; }
+
+  /* ---- the per-tail-number flight record ------------------------------ */
+  .fx { margin-top: 6px; padding-top: 5px; border-top: 1px dotted var(--line);
+    font-size: 10.5px; line-height: 1.55; color: var(--text2); }
+  .fx-k { display: inline-block; font-family: var(--mono); font-size: 8.5px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase; color: #0f766e;
+    background: #ccfbf1; border-radius: 2px; padding: 1px 4px; margin-right: 4px; }
+  .fx-dim { color: var(--text3); }
+  .fx-id { font-family: var(--mono); color: var(--text); }
+  .fx-dead { color: #b91c1c; }
+  .fx a, .rd a { color: #1d4ed8; text-decoration: none; border-bottom: 1px solid #bfdbfe; }
+  .fx a:hover, .rd a:hover { background: #eff6ff; border-bottom-color: #1d4ed8; }
+  .rd { display: block; margin-top: 5px; font-size: 10.5px; line-height: 1.5; }
+  .rd-k { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: #6d28d9; background: #f3e8ff; border-radius: 2px;
+    padding: 1px 4px; margin-right: 4px; }
+
+  /* ---- toolbar controls ------------------------------------------------ */
+  .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tb-right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tb-toggle, .tb-names { font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
+    padding: 5px 10px; border-radius: 3px; cursor: pointer; border: 1px solid var(--line);
+    background: #fff; color: var(--text2); }
+  .tb-toggle:hover, .tb-names:hover { border-color: var(--accent); color: var(--accent); }
+  .tb-toggle.on { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .tb-names { border-color: #c4b5fd; color: #6d28d9; background: #faf5ff; }
+  .tb-names:hover { background: #f3e8ff; border-color: #6d28d9; color: #5b21b6; }
+
+  /* ---- constellation grouping ----------------------------------------- */
+  tr.grp td { background: #0f172a; color: #fff; padding: 7px 10px; position: sticky;
+    top: var(--headh, 0); z-index: 3; }
+  tr.grp .g-name { font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+  tr.grp .g-meta { font-family: var(--mono); font-size: 10px; opacity: .78; margin-left: 10px; }
+
+  /* ---- sidebar: nomenclature + the locked guides ----------------------- */
+  .nav-names { color: #6d28d9 !important; font-weight: 600; }
+  .nav-lock .lk { float: right; opacity: .55; font-size: 10px; }
+
+  /* ---- the nomenclature page ------------------------------------------- */
+  .nm-wrap { max-width: 1000px; }
+  .nm-lede { font-size: 14px; line-height: 1.7; color: var(--text2); margin-bottom: 20px; }
+  .nm-sec { margin: 26px 0 10px; font-size: 15px; font-weight: 700; color: var(--text);
+    border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
+  .nm-card { border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px;
+    margin-bottom: 10px; background: #fff; }
+  .nm-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+  .nm-han { font-size: 18px; font-weight: 700; color: #0f172a; }
+  .nm-rom { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .nm-lit { font-size: 12px; color: var(--text2); font-style: italic; }
+  .nm-body { font-size: 12.5px; line-height: 1.65; color: var(--text2); }
+  .nm-body a { color: #1d4ed8; text-decoration: none; border-bottom: 1px solid #bfdbfe; }
+  .nm-body a:hover { background: #eff6ff; }
+  .nm-triv { display: block; margin-top: 6px; padding: 6px 9px; border-left: 3px solid #f59e0b;
+    background: #fffbeb; font-size: 12px; color: #78350f; }
 </style>
 </head>
 <body class="page-compendium">
@@ -560,8 +665,11 @@
     <div class="header-stats">
       <div class="hdr-stat"><span class="k">Satellites</span><b id="hdr-total">—</b></div>
       <div class="hdr-stat"><span class="k">In orbit</span><b id="hdr-inorbit">—</b></div>
-      <div class="hdr-stat"><span class="k">Decayed / destroyed</span><b id="hdr-decayed">—</b></div>
-      <div class="hdr-stat"><span class="k">Built from catalogue</span><b id="hdr-built">—</b></div>
+      <div class="hdr-stat"><span class="k">Not working</span><b id="hdr-decayed">—</b></div>
+      <div class="hdr-stat hs-yr"><span class="k">Launches <i id="hdr-yr1">—</i></span><b id="hdr-launches">—</b></div>
+      <div class="hdr-stat hs-yr"><span class="k">Added <i id="hdr-yr2">—</i></span><b id="hdr-satsyr">—</b></div>
+      <div class="hdr-stat hs-drop2"><span class="k">Series</span><b id="hdr-series">—</b></div>
+      <div class="hdr-stat hs-drop1"><span class="k">Built</span><b id="hdr-built">—</b></div>
     </div>
     <div class="hdr-brand">
       <a class="top-logo" href="index.html" title="NAZAR — back to the live globe">
@@ -592,12 +700,14 @@
     <div class="sidebar-section">
       <div class="sidebar-label">Orbit</div>
       <button class="nav-item" onclick="filterOrbit('ALL')">All orbits <span class="count">—</span></button>
-      <button class="nav-item" onclick="filterOrbit('SSO')">SSO <span class="count"></span></button>
-      <button class="nav-item" onclick="filterOrbit('LEO')">LEO <span class="count"></span></button>
-      <button class="nav-item" onclick="filterOrbit('MEO')">MEO <span class="count"></span></button>
-      <button class="nav-item" onclick="filterOrbit('GEO')">GEO <span class="count"></span></button>
-      <button class="nav-item" onclick="filterOrbit('IGSO')">IGSO <span class="count"></span></button>
-      <button class="nav-item" onclick="filterOrbit('HEO')">HEO / Molniya <span class="count"></span></button>
+      <button class="nav-item" onclick="filterOrbit('SSO')">SSO <span class="count" id="orb-SSO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('LEO')">LEO <span class="count" id="orb-LEO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('MEO')">MEO <span class="count" id="orb-MEO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('GEO')">GEO <span class="count" id="orb-GEO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('IGSO')">IGSO <span class="count" id="orb-IGSO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('MOL')">Molniya <span class="count" id="orb-MOL"></span></button>
+      <button class="nav-item" onclick="filterOrbit('HEO')">Other highly elliptical <span class="count" id="orb-HEO"></span></button>
+      <button class="nav-item" onclick="filterOrbit('GTO')">Transfer orbit (GTO) <span class="count" id="orb-GTO"></span></button>
     </div>
     <div class="filter-group">
       <div class="sidebar-label">Search</div>
@@ -605,17 +715,22 @@
       <select class="filter-select" id="status-filter" onchange="applyFilters()">
         <option value="ALL">All status</option>
         <option value="OP">Operational</option>
-        <option value="DEC">Decayed/Retired</option>
+        <option value="PAR">Partly operational</option>
+        <option value="DER">Derelict — dead, still in orbit</option>
+        <option value="DEC">Re-entered</option>
+        <option value="DES">Destroyed on orbit</option>
+        <option value="ESC">Left Earth orbit</option>
+        <option value="GONE">Everything no longer working</option>
         <option value="UNK">Status unknown</option>
-        <option value="LOS">Lost</option>
         <option value="FOR">Other-country launch</option>
       </select>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">Pages</div>
       <button class="nav-item" onclick="showPage('catalog')">Satellite Catalog</button>
-      <button class="nav-item" onclick="showPage('sources')">Data Sources Guide</button>
-      <button class="nav-item" onclick="showPage('api')">Space-Track API Guide</button>
+      <button class="nav-item nav-names" onclick="showPage('names')">✨ What’s in a name</button>
+      <button class="nav-item nav-lock" onclick="showPage('sources')">Data Sources Guide <span class="lk">🔒</span></button>
+      <button class="nav-item nav-lock" onclick="showPage('api')">Space-Track API Guide <span class="lk">🔒</span></button>
     </div>
   </div>
 
@@ -686,12 +801,20 @@
       <!-- TABLE -->
       <div class="toolbar">
         <div class="result-count">Showing <span id="shown-count">—</span> of <span id="total-shown">—</span> entries</div>
+        <div class="tb-right">
+          <button type="button" id="group-btn" class="tb-toggle" onclick="toggleGroup()"
+            title="Keep each constellation together, oldest series first, and order its members by launch date">
+            ▦ Group by constellation</button>
+          <button type="button" class="tb-names" onclick="showPage('names')"
+            title="Where these names come from, what they mean, and the stories behind them">
+            ✨ What’s in a name</button>
+        </div>
       </div>
 
       <div class="table-wrap">
         <table id="main-table">
           <colgroup>
-            <col class="c-sn"><col class="c-name"><col class="c-norad"><col class="c-func"><col class="c-orbit">
+            <col class="c-sn"><col class="c-name"><col class="c-norad"><col class="c-func">
             <col class="c-alt"><col class="c-inc"><col class="c-launch"><col class="c-status">
             <col class="c-notes">
           </colgroup>
@@ -701,15 +824,16 @@
               <th class="sortable" data-sort="n">Satellite / Series</th>
               <th class="sortable" data-sort="d">NORAD / COSPAR</th>
               <th class="sortable" data-sort="f">Function</th>
-              <th class="sortable" data-sort="o">Orbit</th>
-              <th class="sortable" data-sort="a">Altitude</th>
+              <th class="th-alt">Altitude<span class="th-sub"
+                ><span class="th-sk sortable" data-sort="a">km</span> / <span
+                  class="th-sk sortable" data-sort="o">orbit</span></span></th>
               <th class="sortable" data-sort="i">Inclination</th>
               <th class="sortable" data-sort="l">Launch</th>
               <th class="sortable" data-sort="t">Status / EOL</th>
               <th>Notes</th>
             </tr>
           </thead>
-          <tbody id="table-body"><tr><td colspan="10" class="cat-loading">Loading the catalogue…</td></tr></tbody>
+          <tbody id="table-body"><tr><td colspan="9" class="cat-loading">Loading the catalogue…</td></tr></tbody>
         </table>
       </div>
     </div><!-- /page-catalog -->
@@ -838,6 +962,57 @@ china_gcat = gcat[gcat['Owner'].str.contains('PRC|China', na=False)]</div>
       </div>
     </div>
 
+
+    <!-- PAGE: NOMENCLATURE -->
+    <div id="page-names" class="page-content">
+      <div class="nm-wrap">
+      <div class="guide-title">What’s in a name — how Chinese spacecraft get called what they are</div>
+      <p class="nm-lede">Chinese space nomenclature runs in <b>two registers at once</b>, and knowing which
+      one you are reading tells you most of what the name is for. The working programmes take
+      <b>flatly descriptive</b> names — Yaogan is simply the word for <i>remote sensing</i>, Gaofen the
+      words for <i>high resolution</i> — so the name states a function and claims nothing. The flagship
+      missions take <b>mythological and literary</b> names drawn from material every Chinese schoolchild
+      knows: a moon goddess, her rabbit, a bridge of magpies, the Monkey King. Those are chosen to be
+      recognised, and since the mid-2010s several have been picked through public competitions.
+      <br><br>A third register hides between them. Where a programme is military, the descriptive
+      register is used as <b>cover</b>: <i>Communications Technology Test Satellite</i> is a true
+      description of almost nothing, which is the point. A name in this catalogue is therefore evidence
+      — of a function, of an intended audience, or of a decision not to say.</p>
+      <div class="nm-sec">The mythological register — names meant to be recognised</div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">嫦娥</span><span class="nm-rom">Cháng’é</span><span class="nm-lit">the goddess who flew to the Moon</span></div><div class="nm-body">The lunar programme carries the name of the woman who, in the oldest and best known Chinese Moon story, swallows an elixir of immortality and drifts up to live on the Moon alone. The choice is unusually apt rather than merely decorative: the mission set is about <i>reaching and staying</i>, and Chang’e is the figure in the tradition who went and did not come back. <a href="https://en.wikipedia.org/wiki/Chinese_Lunar_Exploration_Program" target="_blank" rel="noopener">The programme</a> has run from the 2007 orbiter to the far-side sample return of Chang’e-6.<span class="nm-triv">Chang’e-2 is the one object in this catalogue whose status reads <b>left Earth orbit</b>: after mapping the Moon it went on to the Earth–Sun L2 point and then flew past the asteroid 4179 Toutatis.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">玉兔</span><span class="nm-rom">Yùtù</span><span class="nm-lit">Jade Rabbit</span></div><div class="nm-body">The rovers are named for Chang’e’s companion, the rabbit that sits on the Moon pounding herbs in a mortar — the figure Chinese tradition sees in the lunar markings where European tradition sees a face. <a href="https://en.wikipedia.org/wiki/Yutu_(rover)" target="_blank" rel="noopener">Yutu</a> rode Chang’e-3, Yutu-2 rode Chang’e-4 and became the first rover to work on the lunar far side.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">鹊桥</span><span class="nm-rom">Quèqiáo</span><span class="nm-lit">Magpie Bridge</span></div><div class="nm-body">The far side of the Moon never faces Earth, so Chang’e-4 needed a relay satellite parked beyond it to speak home at all. It was called <a href="https://en.wikipedia.org/wiki/Queqiao-1" target="_blank" rel="noopener">Queqiao</a> after the Qixi legend in which the Cowherd and the Weaver Girl, exiled to opposite banks of the Milky Way, are reunited one night a year when magpies flock together to form a bridge across it.<span class="nm-triv">It is the most precisely chosen name in the whole Chinese programme: the satellite is literally a bridge built across a gap, for two parties who otherwise cannot reach each other.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">天问</span><span class="nm-rom">Tiānwèn</span><span class="nm-lit">Questions to Heaven</span></div><div class="nm-body">The planetary programme is named after a poem. <i>Tianwen</i> is a work attributed to Qu Yuan, written around the third century BC, which consists almost entirely of questions — over 170 of them — flung at the cosmos about its origin and order, and answers almost none of them. Naming a planetary programme after a list of unanswered questions is a considered piece of framing. <a href="https://en.wikipedia.org/wiki/Tianwen-1" target="_blank" rel="noopener">Tianwen-1</a> reached Mars in 2021.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">祝融</span><span class="nm-rom">Zhùróng</span><span class="nm-lit">god of fire</span></div><div class="nm-body">The Mars rover takes the name of the fire deity of Chinese myth, which is a pun as much as a tribute: Mars in Chinese is 火星 <i>huǒxīng</i>, the <b>fire star</b>. <a href="https://en.wikipedia.org/wiki/Zhurong_(rover)" target="_blank" rel="noopener">Zhurong</a> landed in Utopia Planitia in May 2021.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">神舟</span><span class="nm-rom">Shénzhōu</span><span class="nm-lit">Divine Vessel</span></div><div class="nm-body">The crewed spacecraft. The name works on two levels: read straight it is a divine boat, but it is also a near-homophone of 神州 <i>shénzhōu</i>, <b>Divine Land</b>, a classical literary name for China itself. So the capsule carrying Chinese astronauts is, in the name, both a sacred ship and the country. <a href="https://en.wikipedia.org/wiki/Shenzhou_program" target="_blank" rel="noopener">The programme</a> first flew a crew in 2003.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">天宫</span><span class="nm-rom">Tiāngōng</span><span class="nm-lit">Heavenly Palace</span></div><div class="nm-body">The space station, and the two small laboratories that preceded it. In <i>Journey to the West</i> the Heavenly Palace is where the Monkey King runs riot — 大闹天宫, “uproar in heaven”, is one of the most retold episodes in Chinese literature. <a href="https://en.wikipedia.org/wiki/Tiangong_space_station" target="_blank" rel="noopener">The station</a> is built from three modules, each named in the same register: <b>Tianhe</b> (天和, Harmony of the Heavens) is the core, <b>Wentian</b> (问天, Questioning the Heavens) and <b>Mengtian</b> (梦天, Dreaming of the Heavens) are the laboratories, and the <a href="https://en.wikipedia.org/wiki/Tianzhou_(spacecraft)" target="_blank" rel="noopener">Tianzhou</a> (天舟, Heavenly Vessel) freighters resupply it.<span class="nm-triv">Tiangong-1 and Tiangong-2 are both in this catalogue as <b>re-entered</b> — Tiangong-1 came down over the South Pacific in April 2018 after six and a half years, having been out of control for the last two of them.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">悟空</span><span class="nm-rom">Wùkōng</span><span class="nm-lit">Awakened to Emptiness — the Monkey King</span></div><div class="nm-body">China’s dark-matter observatory, formally <a href="https://en.wikipedia.org/wiki/Dark_Matter_Particle_Explorer" target="_blank" rel="noopener">DAMPE</a>, is nicknamed after Sun Wukong, the Monkey King. The name was chosen for a double meaning that is hard to better: 悟 means <i>to comprehend</i> and 空 means <i>emptiness</i> or <i>the void</i> — so “Wukong” reads as <b>comprehending the void</b>, which is the mission. The Monkey King is also the character famous for 火眼金睛, the golden gaze that sees through any disguise, and a dark-matter detector is an instrument for seeing the invisible.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">墨子</span><span class="nm-rom">Mòzǐ</span><span class="nm-lit">Micius — the philosopher</span></div><div class="nm-body">The quantum communications satellite, <a href="https://en.wikipedia.org/wiki/Quantum_Experiments_at_Space_Scale" target="_blank" rel="noopener">QUESS</a>, is named for Mozi, a philosopher of the fifth century BC. The choice is a claim about priority: the <i>Mojing</i>, the canon of his school, contains what is generally taken to be the earliest written description of light travelling in straight lines and of the inverted image formed by a pinhole — the camera obscura. A satellite doing optics at the single-photon level is named after the first person recorded as having thought carefully about light.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">夸父</span><span class="nm-rom">Kuāfù</span><span class="nm-lit">the giant who chased the Sun</span></div><div class="nm-body">The solar observatory ASO-S flies as <b>Kuafu-1</b>. In the myth Kuafu, a giant, decides to chase the Sun across the sky; he runs it down to the horizon, drinks two rivers dry and dies of thirst before he can reach it. It is not a story of success, and naming a Sun-watching telescope after it is a deliberately immodest choice about persistence rather than triumph.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">太极</span><span class="nm-rom">Tàijí</span><span class="nm-lit">the Supreme Ultimate</span></div><div class="nm-body">The gravitational-wave technology demonstrator. <i>Taiji</i> is the cosmological principle behind the familiar black-and-white diagram — the undivided whole from which yin and yang separate. For an experiment measuring ripples in spacetime itself, the name reaches for the largest available idea.</div></div>
+      <div class="nm-sec">The descriptive register — names that simply state the job</div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">遥感</span><span class="nm-rom">Yáogǎn</span><span class="nm-lit">remote sensing</span></div><div class="nm-body">Not a codename at all, but the ordinary Chinese technical term — 遥 <i>distant</i> plus 感 <i>to sense</i>. Calling the largest military reconnaissance constellation in the world “Remote Sensing 1, 2, 3…” is the descriptive register used as camouflage: the name is entirely accurate and tells an observer nothing about optical versus radar versus electronic intelligence. <a href="https://en.wikipedia.org/wiki/Yaogan" target="_blank" rel="noopener">Western analysts</a> reconstruct the sub-classes from orbits and launch patterns instead, which is why you will see Yaogan satellites sorted into JB-series families that the Chinese designation itself never mentions.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">高分</span><span class="nm-rom">Gāofēn</span><span class="nm-lit">high resolution</span></div><div class="nm-body">A contraction of 高分辨率 <i>gāo fēnbiànlǜ</i>, high resolution. The <a href="https://en.wikipedia.org/wiki/Gaofen" target="_blank" rel="noopener">Gaofen series</a> is the civil face of Chinese Earth observation — the China High-resolution Earth Observation System — and the numbering is a capability ladder rather than a chronology: GF-1 and GF-2 optical, GF-3 radar, GF-4 in geostationary orbit, GF-7 stereo.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">风云</span><span class="nm-rom">Fēngyún</span><span class="nm-lit">Wind and Cloud</span></div><div class="nm-body">The weather satellites. Read literally it is just meteorology, but 风云 is also an idiom for <b>turbulent times</b> — 风云变幻, “the winds and clouds shift unpredictably”, is said of political upheaval. <a href="https://en.wikipedia.org/wiki/Fengyun" target="_blank" rel="noopener">The series</a> runs in two families: odd numbers in polar orbit, even numbers geostationary.<span class="nm-triv">Fengyun-1C is the one satellite in this catalogue marked <b>destroyed on orbit</b> — it was the target of China’s January 2007 anti-satellite test, and the fragments still define that altitude band two decades later.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">实践 / 实验</span><span class="nm-rom">Shíjiàn / Shíyàn</span><span class="nm-lit">Practice / Experiment</span></div><div class="nm-body">Two different programmes, one letter apart in pinyin, endlessly confused. <a href="https://en.wikipedia.org/wiki/Shijian" target="_blank" rel="noopener">Shijian</a> is 实践, <b>practice</b> — and specifically in the philosophical sense, the word from the title of Mao’s 1937 essay <i>On Practice</i>, where practice is what tests theory. <a href="https://en.wikipedia.org/wiki/Shiyan_(satellite)" target="_blank" rel="noopener">Shiyan</a> is 实验, <b>experiment</b>. Both are technology demonstrators, and both have carried missions a good deal more pointed than the names suggest: Shijian-21 towed a dead BeiDou satellite out of the geostationary belt in 2022.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">通信技术试验</span><span class="nm-rom">Tōngxìn Jìshù Shìyàn</span><span class="nm-lit">Communications Technology Test</span></div><div class="nm-body">The <a href="https://en.wikipedia.org/wiki/Tongxin_Jishu_Shiyan" target="_blank" rel="noopener">TJS series</a> — the clearest case in the catalogue of a name chosen to be unhelpful. More than two dozen satellites have gone to geostationary orbit under this one label, and open-source analysts assess them as at least three quite different things: signals intelligence, missile early warning, and inspector satellites. The name is a true statement about all of them and a useful statement about none.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">天链 · 天通 · 天绘 · 天目</span><span class="nm-rom">Tiān–</span><span class="nm-lit">the “sky–” prefix</span></div><div class="nm-body">A whole family of programmes is built on 天 <i>tiān</i>, sky or heaven, plus one character saying what it does there: <a href="https://en.wikipedia.org/wiki/Tianlian" target="_blank" rel="noopener">Tianlian</a> (天链, <b>Sky Link</b>) are the data relay satellites, <a href="https://en.wikipedia.org/wiki/Tiantong" target="_blank" rel="noopener">Tiantong</a> (天通, <b>Sky Connection</b>) the mobile-telephony satellites, <a href="https://en.wikipedia.org/wiki/Tianhui" target="_blank" rel="noopener">Tianhui</a> (天绘, <b>Sky Drawing</b>) the mapping satellites, and Tianmu (天目, <b>Sky Eye</b>) the weather-sounding constellation. The prefix does the same work as “Sky–” or “Tele–” in English naming.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">海洋 · 资源 · 环境</span><span class="nm-rom">Hǎiyáng · Zīyuán · Huánjìng</span><span class="nm-lit">Ocean · Resources · Environment</span></div><div class="nm-body">The civil Earth-observation families are named with almost no ornament at all: <a href="https://en.wikipedia.org/wiki/Haiyang" target="_blank" rel="noopener">Haiyang</a> watches the ocean, <a href="https://en.wikipedia.org/wiki/Ziyuan" target="_blank" rel="noopener">Ziyuan</a> surveys land resources, <a href="https://en.wikipedia.org/wiki/Huanjing_(satellite)" target="_blank" rel="noopener">Huanjing</a> monitors the environment and disasters. Where a Chinese programme genuinely is civil, the name tends to say so plainly — which is part of why the opacity of Yaogan and TJS stands out as a choice.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">返回式卫星</span><span class="nm-rom">Fǎnhuí Shì Wèixīng</span><span class="nm-lit">recoverable satellite</span></div><div class="nm-body">The FSW series, flown from 1975, is named with pure engineering literalism: a satellite of the returning type. <a href="https://en.wikipedia.org/wiki/Fanhui_Shi_Weixing" target="_blank" rel="noopener">These were China’s first reconnaissance satellites</a> — film cameras whose capsules were dropped back through the atmosphere, the same approach the United States and the Soviet Union had used before digital downlink made it unnecessary.</div></div>
+      <div class="nm-sec">Constellations, companies and the new commercial naming</div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">北斗</span><span class="nm-rom">Běidǒu</span><span class="nm-lit">the Northern Dipper</span></div><div class="nm-body"><a href="https://en.wikipedia.org/wiki/BeiDou" target="_blank" rel="noopener">BeiDou</a> is the Chinese name for the asterism English calls the Big Dipper or the Plough — the seven stars that point at Polaris. Naming a satellite navigation system after the oldest navigational aid in the sky is the most straightforwardly good name in the programme, and the same instinct that produced “Navstar” and “Galileo” elsewhere.<span class="nm-triv">The constellation is also the clearest demonstration of why this catalogue keeps retired satellites. BeiDou spans three generations since 2000; filtering out the dead ones would hide two-thirds of the programme’s history, including the BDS-2 satellite that Shijian-21 later towed to a graveyard orbit.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">千帆</span><span class="nm-rom">Qiānfān</span><span class="nm-lit">A Thousand Sails</span></div><div class="nm-body">The Shanghai-backed broadband megaconstellation, also called G60 and SpaceSail. The phrase <a href="https://en.wikipedia.org/wiki/Qianfan" target="_blank" rel="noopener">Qianfan</a> carries a strong literary echo: Liu Yuxi’s much-quoted Tang couplet 沉舟侧畔千帆过 — <i>beside the sunken boat, a thousand sails pass by</i> — is a line about renewal, the new overtaking the wrecked. Whether or not the operator intended the allusion, a Chinese reader hears it, and it is a pointed thing for a Starlink competitor to be called.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">国网 / 互联网低轨</span><span class="nm-rom">Guówǎng / Hùliánwǎng Dīguǐ</span><span class="nm-lit">National Network / internet, low orbit</span></div><div class="nm-body">The state megaconstellation is <a href="https://en.wikipedia.org/wiki/Guowang" target="_blank" rel="noopener">Guowang</a>, short for 中国星网, China SatNet. But it does not appear in this catalogue under that name: the objects are catalogued as <b>HULIANWANG DIGUI</b>, which is simply “internet, low orbit” — a description of the service rather than the name of the programme. If you search a satellite catalogue for “Guowang” you will find almost nothing, which has misled more than one analysis.<span class="nm-triv">This is the single most common naming trap in the Chinese catalogue, and the reason the compendium maps both spellings onto one series.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">吉林 · 珠海</span><span class="nm-rom">Jílín · Zhūhǎi</span><span class="nm-lit">a province · a city</span></div><div class="nm-body">The commercial imaging constellations are named after <b>places</b>, not ideas: <a href="https://en.wikipedia.org/wiki/Jilin-1" target="_blank" rel="noopener">Jilin-1</a> for Jilin province, where Chang Guang Satellite Technology is based in Changchun, and Zhuhai-1 for the Guangdong city that hosts Orbita and the airshow. The shift from mythology to municipal branding is the clearest marker in the whole naming system that a satellite is commercial rather than state.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">快舟</span><span class="nm-rom">Kuàizhōu</span><span class="nm-lit">Swift Vessel</span></div><div class="nm-body"><a href="https://en.wikipedia.org/wiki/Kuaizhou" target="_blank" rel="noopener">Kuaizhou</a> is a solid-fuelled launcher derived from missile technology, built for rapid response — and the name says exactly that. It is the same 舟 <i>zhōu</i>, vessel, that appears in Shenzhou and Tianzhou: a small, consistent piece of vocabulary running through Chinese spaceflight naming.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">烽火 · 前哨 · 火眼</span><span class="nm-rom">Fēnghuǒ · Qiánshào · Huǒyǎn</span><span class="nm-lit">Beacon Fire · Outpost · Fiery Eyes</span></div><div class="nm-body">Where a military programme is named rather than hidden, the names turn martial and old. <b>Fenghuo</b> is the signal-fire system of the Great Wall — the original long-distance military communications network, which is what the satellite is. <b>Qianshao</b> is a forward sentry post. <b>Huoyan</b> is from 火眼金睛, the Monkey King’s golden gaze that pierces any disguise — the reported designation for an infrared early-warning satellite, whose job is to see a launch that someone would rather it did not.<span class="nm-triv">Qianshao and Huoyan are analysts’ attributions for sub-classes of the TJS series rather than names China has published, and the open sources disagree about which satellite belongs to which.</span></div></div>
+      <div class="nm-sec">How the names get chosen — and what changed</div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">东方红</span><span class="nm-rom">Dōngfāng Hóng</span><span class="nm-lit">The East Is Red</span></div><div class="nm-body">The first Chinese satellite, launched 24 April 1970, was named after <a href="https://en.wikipedia.org/wiki/Dongfanghong_program" target="_blank" rel="noopener">a song</a> — the revolutionary anthem of the Cultural Revolution period — and it did not merely carry the name. <a href="https://en.wikipedia.org/wiki/Dong_Fang_Hong_1" target="_blank" rel="noopener">Dong Fang Hong 1</a> carried a transmitter that broadcast the tune so that the satellite could be heard on an ordinary radio, which was the entire point of the payload. It also weighed 173 kg: more than the first satellites of the Soviet Union, the United States, France and Japan put together.<span class="nm-triv">The satellite is still in orbit and is in this catalogue. Nothing on it has worked since 1970 — the batteries lasted 28 days — which is exactly the case the <b>derelict</b> status exists for.</span></div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">—</span><span class="nm-rom">The public-naming era</span><span class="nm-lit">since roughly 2016</span></div><div class="nm-body">The older programme names were assigned administratively. The newer flagship names have increasingly been chosen through <b>public competition and online vote</b> — Tianwen, Zhurong, the Tiangong modules and Wukong were all presented to the public as naming exercises, drawing hundreds of thousands of submissions. The effect is a deliberate shift in register: from names that described a function to an administrator, to names that tell a story to a domestic audience. <a href="https://spacenews.com/space-mission-names-embody-chinese-romanticism/" target="_blank" rel="noopener">SpaceNews has written on this directly</a>, as has <a href="https://www.theworldofchinese.com/2021/09/romantic-naming-of-chinese-space-missions/" target="_blank" rel="noopener">The World of Chinese</a>.</div></div>
+      <div class="nm-card"><div class="nm-head"><span class="nm-han">—</span><span class="nm-rom">Reading a name as evidence</span><span class="nm-lit"></span></div><div class="nm-body">Three practical rules fall out of the above, and they hold up well against this catalogue. <b>A mythological name means the mission is meant to be watched</b> — lunar, planetary, crewed, flagship science. <b>A flatly descriptive name means either a genuinely civil programme or a military one using description as cover</b>, and the orbit usually settles which: a “remote sensing” satellite in a 1,200 km triplet with two siblings flying in formation is not doing agriculture. <b>A place name means a company.</b> The useful corollary is that the <i>absence</i> of a name is itself informative — the several hundred entries in this catalogue listed only as <b>OBJECT A</b> or <b>OBJECT D</b> are objects China has catalogued but not described.</div></div>
+      </div>
+    </div>
+
   </div><!-- /main -->
 </div><!-- /layout -->
 
@@ -863,6 +1038,15 @@ let sortKey = "l";
 let sortDir = -1;          // newest first on arrival
 let currentSummary = "isr";
 let currentPage = "catalog";
+let grouped = false;       // keep each constellation together
+
+function toggleGroup() {
+  grouped = !grouped;
+  const b = document.getElementById('group-btn');
+  b.classList.toggle('on', grouped);
+  b.textContent = grouped ? '\u25a6 Grouped by constellation' : '\u25a6 Group by constellation';
+  renderTable();
+}
 
 function filterCat(cat) {
   currentCat = cat;
@@ -920,8 +1104,30 @@ function ctryColour(code) {
   for (let i = 0; i < (code || '').length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
   return CTRY_POOL[h % CTRY_POOL.length];
 }
-const ORB_CLASS = {SSO:'o-sso',LEO:'o-leo',MEO:'o-meo',GEO:'o-geo',IGSO:'o-igso',HEO:'o-heo',GTO:'o-gto'};
-const STATUS_LBL = {OP:'<span class="status-op">Operational</span>',DEC:'<span class="status-dec">Retired/Decayed</span>',UNK:'<span class="status-unk">Status unknown</span>',LOS:'<span class="status-los">Lost</span>'};
+const ORB_CLASS = {SSO:'o-sso',LEO:'o-leo',MEO:'o-meo',GEO:'o-geo',IGSO:'o-igso',
+  MOL:'o-mol',HEO:'o-heo',GTO:'o-gto'};
+const ORB_LBL = {SSO:'SSO',LEO:'LEO',MEO:'MEO',GEO:'GEO',IGSO:'IGSO',
+  MOL:'MOLNIYA',HEO:'HEO',GTO:'GTO'};
+// Six fates, not two. "Retired/Decayed" used to cover both a satellite that
+// burned up and one still circling as scrap, which are not the same thing and
+// do not belong under one word.
+const STATUS_LBL = {
+  OP:  '<span class="status-op">Operational</span>',
+  PAR: '<span class="status-par">Partly operational</span>',
+  DER: '<span class="status-der">Derelict in orbit</span>',
+  DEC: '<span class="status-dec">Re-entered</span>',
+  DES: '<span class="status-des">Destroyed on orbit</span>',
+  ESC: '<span class="status-esc">Left Earth orbit</span>',
+  UNK: '<span class="status-unk">Status unknown</span>',
+};
+// The short word that rides beside the satellite's own name.
+const STATUS_TAG = {PAR:['st-par','partial'],DER:['st-der','derelict'],DEC:['st-dec','re-entered'],
+  DES:['st-des','destroyed'],ESC:['st-esc','left orbit'],UNK:['st-unk','unknown']};
+const GONE = {PAR:0,DER:1,DEC:1,DES:1,ESC:1};     // "no longer working" set
+function statusTag(s) {
+  const t = STATUS_TAG[s.t];
+  return t ? ` <span class="nm-st ${t[0]}">${t[1]}</span>` : '';
+}
 
 function renderTable() {
   const tbody = document.getElementById('table-body');
@@ -933,6 +1139,9 @@ function renderTable() {
     // "Other-country launch" is not an operational state, it is who the
     // satellite belongs to - so it filters on the owner rather than on t.
     if (currentStatus === 'FOR') { if (!s.fo) return false; }
+    // One option for every fate that is not "still working", because that is
+    // the question a reader usually has - not which of five ways it ended.
+    else if (currentStatus === 'GONE') { if (!GONE[s.t]) return false; }
     else if (currentStatus !== 'ALL' && s.t !== currentStatus) return false;
     if (currentSearch) {
       const hay = (s.n + ' ' + s.s + ' ' + s.d + ' ' + s.c + ' ' + (s.fo || '') + ' ' + s.r).toLowerCase();
@@ -943,45 +1152,124 @@ function renderTable() {
 
   // The other-country view is read country by country, so it groups by owner
   // first and only then applies the chosen column sort within each country.
-  if (currentStatus === 'FOR') {
+  if (grouped) {
+    // Constellations A-Z, members oldest-first inside each: every Gaofen
+    // together and in launch order, then PIESat, then Yaogan. The column
+    // sort is deliberately ignored here - it would break the grouping, which
+    // is the whole point of the mode.
+    data.sort((a, b) => (a.s || '').localeCompare(b.s || '')
+                     || (a.l || '9999').localeCompare(b.l || '9999')
+                     || (parseInt(a.d, 10) || 0) - (parseInt(b.d, 10) || 0));
+  } else if (currentStatus === 'FOR') {
     data.sort((a, b) => (a.fo || '').localeCompare(b.fo || '') || cmp(a, b, sortKey) * sortDir);
   } else {
     data.sort((a, b) => cmp(a, b, sortKey) * sortDir);
   }
 
-  const page = data.slice(0, MAX_ROWS);
+  // Grouped, the row cap has to fall on a CONSTELLATION boundary. Slicing at
+  // 600 rows cut Guowang in half and left the reader looking at a block whose
+  // heading said 258 satellites above 41 of them - a half-listed series reads
+  // as missing data, where an omitted one reads as an omission.
+  let page, hiddenSeries = 0;
+  if (grouped) {
+    page = [];
+    let i = 0;
+    while (i < data.length) {
+      let j = i;
+      while (j < data.length && data[j].s === data[i].s) j++;
+      if (page.length && j > MAX_ROWS) break;
+      for (let k = i; k < j; k++) page.push(data[k]);
+      i = j;
+    }
+    for (let k = i; k < data.length; ) {        // count what did not fit
+      let j = k;
+      while (j < data.length && data[j].s === data[k].s) j++;
+      hiddenSeries++; k = j;
+    }
+  } else {
+    page = data.slice(0, MAX_ROWS);
+  }
   lastPage = page;
   const seenNote = new Map();
-  tbody.innerHTML = page.map((s, i) => `<tr>
+
+  // Series totals for the group headings, counted once over the whole
+  // filtered set rather than re-filtered per heading (which is O(n^2) and
+  // this table runs to 2,300 rows).
+  const gstat = new Map();
+  if (grouped) {
+    for (const x of data) {
+      let g = gstat.get(x.s);
+      if (!g) gstat.set(x.s, g = { n: 0, lo: '9999', hi: '0000', live: 0 });
+      g.n++;
+      if (x.l) { if (x.l < g.lo) g.lo = x.l; if (x.l > g.hi) g.hi = x.l; }
+      if (!GONE[x.t]) g.live++;
+    }
+  }
+
+  let html = '', lastSeries = null;
+  page.forEach((s, i) => {
+    if (grouped && s.s !== lastSeries) {
+      lastSeries = s.s;
+      const g = gstat.get(s.s) || { n: 0, lo: '', hi: '', live: 0 };
+      const span = g.lo === '9999' ? '' :
+        (g.lo.slice(0, 4) === g.hi.slice(0, 4) ? g.lo.slice(0, 4)
+                                               : g.lo.slice(0, 4) + '\u2013' + g.hi.slice(0, 4));
+      html += `<tr class="grp"><td colspan="9"><span class="g-name">${s.s}</span>`
+            + `<span class="g-meta">${g.n} satellite${g.n === 1 ? '' : 's'}`
+            + ` \u00b7 ${g.live} still working`
+            + (span ? ` \u00b7 ${span}` : '') + `</span></td></tr>`;
+    }
+    html += `<tr class="rw-${(s.t || '').toLowerCase()}">
     <td class="sn">${i + 1}</td>
-    <td class="nm"><div class="sat-name">${s.n}</div><div class="sat-series">${s.s}</div></td>
+    <td class="nm"><div class="sat-name">${s.n}${statusTag(s)}</div><div class="sat-series">${s.s}</div></td>
     <td><div class="norad">${s.d}</div><div class="norad" style="margin-top:2px">${s.c}</div></td>
     <td><span class="badge ${FUNC_BAD[s.f]||'b-isr'}">${FUNC_LBL[s.f]||s.f}</span></td>
-    <td><span class="orbit-pill ${ORB_CLASS[s.o]||'o-leo'}">${s.o}</span></td>
-    <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${s.a} km</td>
+    <td class="alt"><div class="alt-km">${s.a} km</div><div class="alt-orb"><span class="orbit-pill ${ORB_CLASS[s.o]||'o-leo'}">${ORB_LBL[s.o]||s.o}</span></div></td>
     <td style="font-family:var(--mono);font-size:11px;color:var(--text2)">${s.i}</td>
     <td style="font-family:var(--mono);font-size:11px;">${s.l || '—'}</td>
     <td>${STATUS_LBL[s.t]||'—'}${s.e ? `<div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px">${s.e}</div>` : ''}${s.fo ? `<div class="owner-tag">${s.fo}</div>` : ''}</td>
     <td class="notes-cell" data-row="${i}">${noteFor(s, i, seenNote)}</td>
-  </tr>`).join('');
-  if (data.length > MAX_ROWS) {
-    tbody.insertAdjacentHTML('beforeend', `<tr><td colspan="10" class="cat-loading">`
-      + `Showing the first ${MAX_ROWS.toLocaleString()} of ${data.length.toLocaleString()} matching `
-      + `satellites, in the current sort order. Narrow with the search box, the function and orbit `
-      + `filters, or the status list to see the rest.</td></tr>`);
+  </tr>`;
+  });
+  tbody.innerHTML = html;
+  if (page.length < data.length) {
+    const msg = grouped
+      ? `Showing ${hiddenSeries ? 'the first ' : ''}${new Set(page.map(x => x.s)).size} `
+        + `constellation${new Set(page.map(x => x.s)).size === 1 ? '' : 's'} in full `
+        + `(${page.length.toLocaleString()} of ${data.length.toLocaleString()} satellites). `
+        + `${hiddenSeries} further constellation${hiddenSeries === 1 ? '' : 's'} `
+        + `${hiddenSeries === 1 ? 'is' : 'are'} not shown \u2014 every series is listed whole or `
+        + `not at all, so none of the blocks above is cut short. Pick a function on the left to `
+        + `reach the rest.`
+      : `Showing the first ${MAX_ROWS.toLocaleString()} of ${data.length.toLocaleString()} matching `
+        + `satellites, in the current sort order. Narrow with the search box, the function and orbit `
+        + `filters, or the status list to see the rest.`;
+    tbody.insertAdjacentHTML('beforeend',
+      `<tr><td colspan="9" class="cat-loading">${msg}</td></tr>`);
   }
 
   document.getElementById('shown-count').textContent = data.length.toLocaleString();
   document.getElementById('total-shown').textContent = SATS.length.toLocaleString();
 
-  document.querySelectorAll('th.sortable').forEach(th => {
+  document.querySelectorAll('[data-sort]').forEach(th => {
     th.classList.remove('sorted-asc', 'sorted-desc');
-    if (th.dataset.sort === sortKey) th.classList.add(sortDir > 0 ? 'sorted-asc' : 'sorted-desc');
+    if (th.dataset.sort === sortKey && !grouped) {
+      th.classList.add(sortDir > 0 ? 'sorted-asc' : 'sorted-desc');
+    }
   });
 
+  // One pass for both count rows rather than twenty filters over 2,300 rows.
+  const fc = {}, oc = {};
+  for (const x of SATS) { fc[x.f] = (fc[x.f] || 0) + 1; oc[x.o] = (oc[x.o] || 0) + 1; }
   ['ISR','NAV','PNT','COM','MET','RPO','SCI','EW','OCN','ENV','BRD','OTH'].forEach(c => {
     const el = document.getElementById('cnt-' + c);
-    if (el) el.textContent = SATS.filter(s => s.f === c).length.toLocaleString();
+    if (el) el.textContent = (fc[c] || 0).toLocaleString();
+  });
+  // The orbit buttons never carried counts, which is how GTO sat there with
+  // four satellites and no button and nobody noticed.
+  ['SSO','LEO','MEO','GEO','IGSO','MOL','HEO','GTO'].forEach(o => {
+    const el = document.getElementById('orb-' + o);
+    if (el) el.textContent = (oc[o] || 0).toLocaleString();
   });
   document.getElementById('cnt-all').textContent = SATS.length.toLocaleString();
 }
@@ -997,10 +1285,12 @@ function noteFor(s, i, seen) {
   seen.set(k, n);
   const country = s.fo
     ? `<span class="ctry" style="color:${ctryColour(s.fc || s.fo)}">${s.fo}</span> · ` : '';
-  if (n <= 2 || s.r.length < 220) return country + s.r;
+  // `x` is this tail number's own flight record - different for every
+  // satellite - so it is never deduped. Only the shared series prose is.
+  if (n <= 2 || s.r.length < 220) return country + s.r + (s.x || '');
   return country + `<span class="note-ditto">Series note for <b>${s.s}</b> — printed in full `
     + `on its first appearance above.<button type="button" class="note-more" data-row="${i}">`
-    + `show it here</button></span>`;
+    + `show it here</button></span>` + (s.x || '');
 }
 
 function sortBy(key) {
@@ -1012,7 +1302,7 @@ function sortBy(key) {
 async function loadCatalog() {
   const tbody = document.getElementById('table-body');
   try {
-    const r = await fetch('data/compendium.json?v=1');
+    const r = await fetch('data/compendium.json?v=2');
     const doc = await r.json();
     META = doc;
     SATS = doc.sats || [];
@@ -1022,16 +1312,35 @@ async function loadCatalog() {
     return;
   }
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('hdr-total', META.counts.total.toLocaleString());
-  set('hdr-inorbit', META.counts.inOrbit.toLocaleString());
-  set('hdr-decayed', META.counts.decayed.toLocaleString());
+  const C = META.counts;
+  set('hdr-total', C.total.toLocaleString());
+  set('hdr-inorbit', C.inOrbit.toLocaleString());
+  // "No longer working" is every fate that is not operational or partly so -
+  // the decayed count alone left out the 110 derelicts still up there.
+  set('hdr-decayed', SATS.filter(x => GONE[x.t]).length.toLocaleString());
+  set('hdr-launches', (C.launchesThisYear != null ? C.launchesThisYear : '—').toLocaleString());
+  set('hdr-satsyr', (C.satsThisYear != null ? C.satsThisYear : '—').toLocaleString());
+  set('hdr-series', (C.seriesCount != null ? C.seriesCount : '—').toLocaleString());
   set('hdr-built', META.built);
+  if (META.year) { set('hdr-yr1', META.year); set('hdr-yr2', META.year); }
+
+  // Group headings stick under the table head, whose height is not a
+  // constant - it grows when the display face finishes loading.
+  const th = document.querySelector('thead tr');
+  if (th && window.ResizeObserver) {
+    const sync = () => document.documentElement.style.setProperty(
+      '--headh', th.getBoundingClientRect().height + 'px');
+    new ResizeObserver(sync).observe(th);
+    sync();
+  }
   renderTable();
 }
 
 document.addEventListener('click', e => {
-  const th = e.target.closest('th.sortable');
-  if (th) { sortBy(th.dataset.sort); return; }
+  // Altitude and orbit are two sort keys inside ONE <th> now, so the key is
+  // read off whatever carries data-sort rather than off the header cell.
+  const sk = e.target.closest('[data-sort]');
+  if (sk) { sortBy(sk.dataset.sort); return; }
   const more = e.target.closest('.note-more');
   if (more) {
     const s = lastPage[+more.dataset.row];
@@ -1062,14 +1371,34 @@ function showSummary(id) {
   event.target.classList.add('active');
 }
 
+// The two operational guides are behind the owner password. One key for the
+// pair, so entering it once in a tab opens both - they are one body of
+// material and asking twice for the same password is just friction.
+const GUIDE_LOCK = {
+  sources: ['Data Sources Guide', 'Where the orbital data comes from, and how to pull it.'],
+  api:     ['Space-Track API Guide', 'Bulk retrieval recipes against the Space-Track API.'],
+};
 function showPage(page) {
+  const lock = GUIDE_LOCK[page];
+  if (lock && window.NazarGate) {
+    NazarGate.ask({ icon: '🔒', title: lock[0], sub: lock[1], key: 'nazar.compendium.guides' })
+      .then(ok => { if (ok) openPage(page); });
+    return;
+  }
+  openPage(page);
+}
+function openPage(page) {
   document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  currentPage = page;
+  window.scrollTo({ top: 0 });
 }
 
 
 loadCatalog();
 </script>
+<script src="nazar-gate.js?v=3"></script>
 <script src="nazar-bgm.js?v=4"></script>
 <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
