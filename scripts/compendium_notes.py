@@ -295,10 +295,10 @@ SERIES = [
         "on a Long March 2F from Jiuquan and landed horizontally, and the closest analogue to the "
         "US X-37B. Catalogued only as a test spacecraft because China announces nothing beyond "
         "verifying reusable technology and conducting space experiments. The third flight stayed up "
-        "<b>267 days</b> (14 December 2023 to September 2024) and raised itself from about 300 km "
+        "<b>267 days</b> (14-Dec-2023 to September 2024) and raised itself from about 300 km "
         "to 600 km in January. US tracking picked up an object alongside it, which Jonathan "
         "McDowell noted could be a deployed subsatellite or simply hardware ejected before de-orbit "
-        "— no source settles which. A fourth flight launched on 7 February 2026. "
+        "— no source settles which. A fourth flight launched on 07-Feb-2026. "
         "<a href='https://spacenews.com/chinas-secretive-reusable-spaceplane-lands-after-267-days-in-orbit/' "
         "target='_blank' rel='noopener noreferrer'>SpaceNews</a>")),
 
@@ -306,8 +306,9 @@ SERIES = [
         CIV + "The Chinese Academy of Sciences' <b>distant retrograde orbit</b> experiment: DRO-A "
         "and DRO-B far beyond the Moon, with DRO-L in low Earth orbit as the third node, testing "
         "autonomous navigation across cislunar space by inter-satellite ranging rather than from "
-        "the ground. It nearly did not happen — the Yuanzheng-1S upper stage failed on 13 March "
-        "2024 and left the pair tumbling in the wrong orbit. Controllers stopped the spin using "
+        "the ground. It nearly did not happen — the Yuanzheng-1S upper stage failed on "
+        "13-Mar-2024 and left the pair tumbling in the wrong orbit. Controllers stopped the "
+        "spin using "
         "DRO-B's attitude thrusters, then flew a series of perigee kicks over four months; by "
         "August 2024 tracking showed both in the intended orbit. CAS reported the three-satellite "
         "network operating in March 2026. The salvage is the most impressive piece of flying in "
@@ -408,15 +409,15 @@ SATS = {
               "TJS-23 and notes it may in fact be a SIGINT mission — the grouping is by launch "
               "vehicle and orbit, and the page is explicit that satellites grouped this way may "
               "turn out to have different missions.",
-    "TJS-14": MIL + "Launched 23 January and stationed at <b>18.4°E</b> — a slot over Africa, well "
+    "TJS-14": MIL + "Launched 23-Jan-2025 and stationed at <b>18.4°E</b> — a slot over Africa, well "
               "west of China. McDowell's 2026 survey records it as possibly a <b>Huoyan</b> "
               "early-warning satellite; a westward slot suits watching launch areas that are not on "
               "China's own doorstep.",
-    "TJS-20": MIL + "23 October 2025, on a <b>Long March 5</b> from Wenchang. The heavy-lift "
+    "TJS-20": MIL + "23-Oct-2025, on a <b>Long March 5</b> from Wenchang. The heavy-lift "
               "vehicle is the tell: McDowell assesses the CZ-5-launched TJS satellites as likely "
               "SIGINT, possibly replacing the Qianshao-3 class with a larger-aperture successor. A "
               "bigger antenna is the whole point of paying for a bigger rocket.",
-    "TJS-21": MIL + "21 November 2025, Long March 3B from Xichang. CASC gave the standard "
+    "TJS-21": MIL + "21-Nov-2025, Long March 3B from Xichang. CASC gave the standard "
               "communications-test boilerplate, but the launch went to a <b>high inclination</b> "
               "and SpaceNews reported it as heading for a <b>Molniya-type</b> orbit rather than the "
               "geostationary belt the series normally occupies. A Molniya orbit buys long dwell "
@@ -424,7 +425,7 @@ SATS = {
               "communications above the GEO horizon.",
     "TJS-23": MIL + "Long March 5 from Wenchang. Grouped with TJS-20 as a probable large SIGINT "
               "platform on launch-vehicle and orbit evidence.",
-    "TJS-25": MIL + "11 June 2026, Long March 5. The fourth of the heavy-lift TJS flights, "
+    "TJS-25": MIL + "11-Jun-2026, Long March 5. The fourth of the heavy-lift TJS flights, "
               "consistent with a continuing build-out of the larger SIGINT class.",
 
     # ---- Gaofen, where the series splits at number 8 ---------------------
@@ -493,7 +494,7 @@ SATS = {
              "dual-use reason that refuelling hardware and grappling hardware are the same hardware.",
 
     # ---- historically important, kept even though gone -------------------
-    "FENGYUN 1C": MIL + "<b>Destroyed on 11 January 2007</b> by a Chinese SC-19 direct-ascent "
+    "FENGYUN 1C": MIL + "<b>Destroyed on 11-Jan-2007</b> by a Chinese SC-19 direct-ascent "
                   "anti-satellite missile, at about 865 km — the single worst debris-generating "
                   "event in the history of spaceflight. More than 3,000 catalogued fragments, the "
                   "majority still in orbit two decades later and expected to remain for centuries. "
@@ -502,9 +503,9 @@ SATS = {
                   "in this catalogue although the satellite no longer exists, because the debris "
                   "field it created is still the defining feature of that altitude band. NAZAR's "
                   "Debris Tracker carries the fragments and a long-read on the test.",
-    "SHENZHOU-5 (SZ-5)": CIV + "19 October 2003 — Yang Liwei's flight, which made China the third nation "
+    "SHENZHOU-5 (SZ-5)": CIV + "19-Oct-2003 — Yang Liwei's flight, which made China the third nation "
                   "to launch a human into orbit on its own.",
-    "DFH 1": CIV + "China's first satellite, 24 April 1970, which broadcast the song it "
+    "DFH 1": CIV + "China's first satellite, 24-Apr-1970, which broadcast the song it "
                         "was named after. Still in orbit; long silent.",
     "TIANGONG-1": CIV + "China's first space laboratory, 2011. Control was lost in 2016 and it made "
                   "an <b>uncontrolled re-entry</b> over the South Pacific in April 2018, an episode "
@@ -522,7 +523,7 @@ SATS = {
               "ground quantum key distribution and entanglement distribution over 1,200 km — the "
               "first spacecraft to do so, and the basis of China's claim to a lead in quantum "
               "communications. Catalogued as QSS (Mozi, 墨子) after the ancient philosopher; it "
-              "re-entered on 25 January 2026 after nine and a half years.",
+              "re-entered on 25-Jan-2026 after nine and a half years.",
 
     # ---- BeiDou specifics -------------------------------------------------
     "BEIDOU-2 G2": DUAL + "Failed after launch in 2009 and drifted uncontrolled through the "

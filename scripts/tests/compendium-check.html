@@ -29,6 +29,13 @@ const allRows=d=>[...d.querySelectorAll('#table-body tr')];
 const cell=(tr,i)=>tr.children[i].textContent.trim();
 const num=v=>{const m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;};
 const DASH='\u2014';
+// The Launch and EOL columns print DD-MMM-YYYY now while the data keeps ISO,
+// so an ordering check has to read the printed form back rather than compare
+// it as a string - "24-Apr-1970" against "03-Mar-1971" sorts the wrong way.
+const MONN={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const DMY=/^(\d{2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{4})$/;
+const isoOf=t=>{const m=DMY.exec((t||'').trim());
+  return m?m[3]+'-'+String(MONN[m[2]]).padStart(2,'0')+'-'+m[1]:'';};
 
 async function run(){
   const d=f.contentDocument,w=f.contentWindow,C=w.__cat;
@@ -111,11 +118,14 @@ async function run(){
   // from the present backwards - so the first click is descending.
   const lth=[...d.querySelectorAll('[data-sort="l"]')][0];
   lth.click(); await wait(180);
-  let dates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
-  put('sortLaunchFirstClickDesc',[dates.every((v,i)=>i===0||dates[i-1]>=v),dates.slice(0,2)]);
+  let shownDates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
+  let dates=shownDates.map(isoOf);
+  put('launchColumnIsDdMmmYyyy',[shownDates.every(x=>DMY.test(x)),shownDates.slice(0,2)]);
+  put('sortLaunchFirstClickDesc',[dates.every((v,i)=>i===0||dates[i-1]>=v),shownDates.slice(0,2)]);
   lth.click(); await wait(180);
-  dates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
-  put('sortLaunchSecondClickAsc',[dates.every((v,i)=>i===0||dates[i-1]<=v),dates.slice(0,2)]);
+  shownDates=rows(d).slice(0,40).map(r=>cell(r,6)).filter(x=>x&&x!==DASH);
+  dates=shownDates.map(isoOf);
+  put('sortLaunchSecondClickAsc',[dates.every((v,i)=>i===0||dates[i-1]<=v),shownDates.slice(0,2)]);
 
   // ---- status: six fates, and the dead are kept and labelled ----
   const sel=d.getElementById('status-filter');
@@ -176,10 +186,25 @@ async function run(){
   for(const r of all){
     if(r.classList.contains('grp')){ blk=[]; continue; }
     if(r.querySelector('.cat-loading')) continue;
-    const dt=cell(r,6); if(blk.length&&dt<blk[blk.length-1]) chrono=false; blk.push(dt);
+    const dt=isoOf(cell(r,6)); if(blk.length&&dt<blk[blk.length-1]) chrono=false; blk.push(dt);
   }
   put('chronologicalWithinConstellation',chrono);
   d.getElementById('group-btn').click(); w.filterCat('ALL'); await wait(250);
+
+  // ---- no ISO date may survive anywhere the reader can see ----
+  // Dates arrive as YYYY-MM-DD and are formatted at render time, so a spot
+  // that was missed shows up as a stray ISO string rather than as an error.
+  await pick('ALL'); await wait(250);
+  const ISO=/\b\d{4}-\d{2}-\d{2}\b/;
+  const strayCells=[...d.querySelectorAll('#table-body td')]
+    .filter(c=>ISO.test(c.textContent)).slice(0,4).map(c=>c.textContent.trim().slice(0,70));
+  put('noIsoDatesInTheTable',strayCells.length?strayCells:true);
+  put('builtFigureFormatted',[DMY.test(d.getElementById('hdr-built').textContent),
+                              d.getElementById('hdr-built').textContent]);
+  const eol=[...d.querySelectorAll('#table-body tr')]
+    .map(r=>r.children[7]&&r.children[7].querySelector('div'))
+    .filter(e=>e&&/\d/.test(e.textContent)).slice(0,3).map(e=>e.textContent.trim());
+  put('eolDatesFormatted',[eol.every(x=>DMY.test(x)),eol]);
 
   // ---- outbound references ----
   const links=[...d.querySelectorAll('#table-body .notes-cell a')];

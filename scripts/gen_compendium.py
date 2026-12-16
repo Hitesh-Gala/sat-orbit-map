@@ -156,19 +156,34 @@ STATUS_CODE = {
 # that designator.
 DESTROYED = {25730: "2007-01-11"}      # Fengyun-1C, Chinese ASAT intercept
 
+# Objects the catalogue has no status code for, but whose end is not in doubt
+# in any public account.  Kept deliberately short: an undated silence is UNK,
+# and only a satellite whose failure is a matter of record belongs here.
+KNOWN_DERELICT = {
+    4382: "transmitter fell silent after 28 days when the batteries ran down",
+}
 
-def status_of(row, inc_decay):
-    """OPS_STATUS_CODE is sparse, so decay date does the rest of the work."""
-    if int(row["NORAD_CAT_ID"]) in DESTROYED:
+
+def status_of(row):
+    """OPS_STATUS_CODE is sparse, so the decay date does the rest of the work.
+
+    A BLANK code is the catalogue saying nothing, which is not the same as
+    saying the satellite works.  It used to fall through to "OP" - the
+    parameter guarding that could never be true here, because an object with
+    a decay date has already returned above - so 28 on-orbit payloads were
+    asserted operational on no evidence, Dong Fang Hong 1 among them, dead
+    since 1970.  Blank is UNK, and the page says the catalogue is silent."""
+    norad = int(row["NORAD_CAT_ID"])
+    if norad in DESTROYED:
         return "DES"
-    code = (row["OPS_STATUS_CODE"] or "").strip()
     if row["DECAY_DATE"]:
         return "DEC"
+    code = (row["OPS_STATUS_CODE"] or "").strip()
     if code in STATUS_CODE:
         return STATUS_CODE[code]
-    if code == "?":
-        return "UNK"
-    return "UNK" if inc_decay else "OP"
+    if norad in KNOWN_DERELICT:
+        return "DER"
+    return "UNK"
 
 
 SERIES_RE = [(re.compile(s["pattern"], re.I), s) for s in N.SERIES]
@@ -194,6 +209,21 @@ def fallback_series(name):
 
 def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+MON3 = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def d_fmt(iso):
+    """DD-MMM-YYYY, the convention the page prints dates in.  Only ever for
+    prose that ships as written - the ISO value stays in the data, because
+    that is what the table sorts on."""
+    try:
+        y, m, d = (iso or "").split("-")
+        return "{}-{}-{}".format(d, MON3[int(m) - 1], y)
+    except (ValueError, IndexError):
+        return iso or ""
 
 
 def span_words(d1, d2):
@@ -275,18 +305,20 @@ def flight_record(r, orbit, group, series_rank, series_total, status):
         when = DESTROYED.get(int(r["NORAD_CAT_ID"]), "")
         life = span_words(r["LAUNCH_DATE"], when) if when else None
         bits.append("<b class='fx-dead'>Destroyed on orbit{}</b>{}".format(
-            " " + esc(when) if when else "",
+            " " + esc(d_fmt(when)) if when else "",
             " after {} of service — the wreck is still up there, which is why it "
             "has no re-entry date".format(life) if life else ""))
     elif r["DECAY_DATE"]:
         life = span_words(r["LAUNCH_DATE"], r["DECAY_DATE"])
         bits.append("<b class='fx-dead'>Came down {}</b>{}"
-                    .format(esc(r["DECAY_DATE"]),
+                    .format(esc(d_fmt(r["DECAY_DATE"])),
                             " after {} in orbit".format(life) if life else ""))
     elif status == "DER":
         life = span_words(r["LAUNCH_DATE"], date.today().isoformat())
+        why = KNOWN_DERELICT.get(int(r["NORAD_CAT_ID"]))
         bits.append("<b class='fx-dead'>Derelict</b> — no longer working but still in "
-                    "orbit{}".format(", {} after launch".format(life) if life else ""))
+                    "orbit{}{}".format(", {} after launch".format(life) if life else "",
+                                       "; " + esc(why) if why else ""))
     elif status == "ESC":
         bits.append("<b class='fx-dead'>No longer in Earth orbit</b>")
 
@@ -404,7 +436,7 @@ def main():
             "e": r["DECAY_DATE"] or "",
             "d": str(norad),
             "c": r["OBJECT_ID"] or "",
-            "t": status_of(r, bool(r["DECAY_DATE"])),
+            "t": status_of(r),
             "r": (N.SATS.get(name.upper())
                   or (cur or {}).get("notes")
                   or (spec or {}).get("note")
