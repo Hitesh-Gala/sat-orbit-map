@@ -1,13 +1,13 @@
 {
  "source": "CelesTrak",
- "retrieved": "2026-12-16T02:29:37Z",
+ "retrieved": "2026-12-16T17:26:14Z",
  "satcat": {
   "label": "Active payloads",
-  "count": 20750,
+  "count": 20747,
   "topOwners": [
    [
     "US",
-    14126
+    14124
    ],
    [
     "PRC",
@@ -30,9 +30,9 @@
  },
  "tle": {
   "label": "Active TLE sets",
-  "count": 15764,
+  "count": 15761,
   "latestEpoch": "2026-12-17T20:17:51Z",
-  "oldestEpoch": "2026-11-19T14:27:04Z",
+  "oldestEpoch": "2026-11-22T16:39:28Z",
   "note": "GROUP=active TLE catalogue (gp.php)."
  },
  "conjunctions": {
