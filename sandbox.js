@@ -240,7 +240,7 @@
     // rather than to a CSS inset.  styles.css gives the globe a different
     // box on narrow screens, and a crosshair that marks anything other than
     // the point the camera is aimed at is worse than none.
-    ['sb-cross', 'sb-loading'].forEach(function (cls) {
+    ['sb-cross', 'sb-loading', 'sb-frozen'].forEach(function (cls) {
       var el = document.querySelector('.' + cls);
       if (!el) return;
       el.style.left = r.left + 'px';
@@ -730,6 +730,49 @@
   // ╚══════════════════════════════════════════════════════════════════════╝
   var placed = [], nextColour = 0;
 
+  // ── the clock ──────────────────────────────────────────────────────────
+  // Every reading of "now" on this page goes through nowDate(), so freezing
+  // is one variable rather than a flag each caller has to remember.  An
+  // object placed while frozen therefore appears where it is at the frozen
+  // instant, not where it is at the instant the button happened to be
+  // pressed, and its orbit track is sampled from the same moment.
+  var frozenAt = null;
+
+  function nowDate() { return frozenAt ? new Date(frozenAt.getTime()) : new Date(); }
+  function isFrozen() { return !!frozenAt; }
+
+  function stampUTC(d) {
+    return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  }
+
+  function setFrozen(on) {
+    if (on === isFrozen()) return;
+    frozenAt = on ? new Date() : null;
+    renderClock();
+    // Nothing has moved, but the cones have to be re-measured against the
+    // instant that is now being held.
+    window.SandboxCone.sync(placed);
+    coneValues();
+  }
+
+  function renderClock() {
+    var btn = $('sb-freeze'), held = $('sb-held'), badge = $('sb-frozen');
+    var on = isFrozen();
+    btn.disabled = !placed.length;
+    btn.classList.toggle('on', on);
+    btn.innerHTML = on ? '\u25b6 UNFREEZE' : '\u23f8 FREEZE';
+    btn.title = on ? 'Let the clock run again'
+                   : 'Hold the clock still so cones can be set without the satellites drifting';
+    held.classList.toggle('idle', !on);
+    held.textContent = on ? 'Held at ' + stampUTC(frozenAt)
+                     : placed.length ? 'Running live.'
+                     : 'Running live \u2014 nothing placed yet.';
+    badge.hidden = !on;
+    // Time only on the badge: the full date is on the line under the button,
+    // and a long chip collides with the back link on a narrow globe.
+    if (on) $('sb-frozen-t').textContent = stampUTC(frozenAt).slice(11);
+  }
+
   function makeMesh(colour) {
     var g = new THREE.Group();
     g.add(new THREE.Mesh(
@@ -775,7 +818,7 @@
       flash('SGP4 rejected that element set' + (satrec ? ' (error ' + satrec.error + ')' : '') + '.');
       return false;
     }
-    var now = new Date(), p = window.Argos.propagate(satrec, now);
+    var now = nowDate(), p = window.Argos.propagate(satrec, now);
     if (!p || !isFinite(p.lat) || !isFinite(p.lon) || !isFinite(p.alt)) {
       flash('That element set propagates to nowhere — it is probably too old to use.');
       return false;
@@ -806,6 +849,10 @@
     window.SandboxCone.sync(placed);
     renderPlaced();
     conePanel();
+    // A held clock over an empty globe is a state with nothing in it and a
+    // disabled button to leave it by, so emptying the globe lets time run.
+    if (!placed.length) frozenAt = null;
+    renderClock();
   }
 
 
@@ -816,33 +863,44 @@
   // kept in step with it.
 
   function coneOf(uid) { return window.SandboxCone.find(uid); }
+  function sel() { return window.SandboxCone.selected(); }
 
-  // Mark whichever row the panel is editing.  Done by class rather than by
+  var nudge = 1;            // degrees a +/- press moves a field
+
+  // Mark whichever row the panel is editing.  By class rather than by
   // re-rendering the list, for the reason tick() gives: rebuilding the rows
   // would rebuild every button under whatever the pointer is over.
   function markSel() {
-    var c = window.SandboxCone.selected();
+    var c = sel();
     placed.forEach(function (p) {
       if (p.rowEl) p.rowEl.classList.toggle('sel', !!c && c.uid === p.uid);
     });
   }
 
-  // Which cone the controls edit.  Hidden while there is only one — a chooser
-  // with a single entry is furniture.
+  // Which cone the panel edits.  Chips rather than a dropdown: the colour is
+  // the only thing tying a row of numbers to a shape on the globe, and a
+  // <select> cannot show one.
   function coneStructure() {
-    var list = window.SandboxCone.list(), c = window.SandboxCone.selected();
+    var list = window.SandboxCone.list(), c = sel();
     $('sb-cone-none').hidden = !!c;
     $('sb-cone-ui').hidden = !c;
-    var pick = $('sb-cone-pick');
-    pick.innerHTML = '';
+    var box = $('sb-cone-chips');
+    box.innerHTML = '';
     list.forEach(function (k) {
-      var o = document.createElement('option');
-      o.value = k.uid;
-      o.textContent = k.name;
-      pick.appendChild(o);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sb-chip' + (c && c.uid === k.uid ? ' on' : '') + (k.stare ? ' lock' : '');
+      b.title = k.stare ? k.name + ' \u2014 holding on ' + k.stare.lat.toFixed(3) + ', ' +
+                          k.stare.lng.toFixed(3) : k.name;
+      b.innerHTML = '<i style="background:' + k.colour + '"></i><span></span>';
+      b.querySelector('span').textContent = k.name;
+      b.addEventListener('click', function () {
+        window.SandboxCone.select(k.uid);
+        conePanel();
+      });
+      box.appendChild(b);
     });
-    pick.hidden = list.length < 2;
-    if (c) pick.value = c.uid;
+    box.hidden = list.length < 2;
     markSel();
   }
 
@@ -868,26 +926,52 @@
                 deg2(wrapLon(s.lng)) + (wrapLon(s.lng) < 0 ? 'W' : 'E') + '</b>';
     out += s.rangeKm !== null
       ? '<br><span class="k">slant range</span> <b>' +
-          Math.round(s.rangeKm).toLocaleString() + ' km</b>'
+          Math.round(s.rangeKm).toLocaleString() + ' km</b>' +
+        '<br><span class="k">elevation there</span> <b>' + s.elevationDeg.toFixed(1) + '\u00b0</b>'
       : '<br><span class="warn">The centreline has passed the horizon \u2014 ' +
           'what is left of the patch is clipped at the limb.</span>';
+    if (c.stare) {
+      out += c.stareOk
+        ? '<br><span class="k">holding on</span> <b>' + deg2(c.stare.lat) +
+            (c.stare.lat < 0 ? 'S' : 'N') + ', ' + deg2(wrapLon(c.stare.lng)) +
+            (wrapLon(c.stare.lng) < 0 ? 'W' : 'E') + '</b>'
+        : '<br><span class="warn">The point it is holding has gone over the horizon.</span>';
+    }
     return out;
   }
 
+  var msgTimer = null;
+  function coneMsg(text, good) {
+    var el = $('sb-cone-msg');
+    el.textContent = text || '';
+    el.className = 'sb-cone-msg' + (text ? (good ? ' good' : ' bad') : '');
+    clearTimeout(msgTimer);
+    if (text) msgTimer = setTimeout(function () { coneMsg(''); }, 7000);
+  }
+
+  // Writing a number into a field the user is typing in would fight them for
+  // the caret, so a focused field is left alone and catches up on blur.
+  function putNum(id, v, dp) {
+    var el = $(id);
+    if (document.activeElement === el) return;
+    el.value = v.toFixed(dp);
+  }
+
   // The read-out is rebuilt as HTML, so a 60 Hz drag is throttled to ~10 Hz
-  // with a trailing call — the figures the hand stops on are the ones that
+  // with a trailing call \u2014 the figures the hand stops on are the ones that
   // matter, and they must not be the ones that get skipped.
   var coneLast = 0, coneWait = null;
   function coneValues() {
-    var c = window.SandboxCone.selected();
+    var c = sel();
     if (!c) return;
     setSlider($('sb-cone-half'), c.half);
     setSlider($('sb-cone-tilt'), c.tilt);
-    setSlider($('sb-cone-az'), Math.round(c.az));
-    $('sb-cone-half-v').textContent = c.half.toFixed(1) + '\u00b0';
-    $('sb-cone-tilt-v').textContent = c.tilt.toFixed(1) + '\u00b0';
-    $('sb-cone-az-v').textContent =
-      String(Math.round(c.az) % 360).padStart(3, '0') + '\u00b0';
+    setSlider($('sb-cone-az'), c.az);
+    putNum('sb-cone-half-n', c.half, 2);
+    putNum('sb-cone-tilt-n', c.tilt, 2);
+    putNum('sb-cone-az-n', c.az, 2);
+    var box = $('sb-cone-stare');
+    if (document.activeElement !== box) box.checked = !!c.stare;
 
     var now = Date.now();
     if (now - coneLast < 100) {
@@ -905,6 +989,36 @@
     else window.SandboxCone.add(p);
     renderPlaced();
     conePanel();
+  }
+
+  // The target fields, shared by "aim there" and the stare lock.
+  function readTarget() {
+    var la = parseFloat($('sb-cone-tlat').value), lo = parseFloat($('sb-cone-tlon').value);
+    if (!isFinite(la) || !isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+    return { lat: la, lng: lo };
+  }
+
+  function whyNot(sol) {
+    if (sol.why === 'horizon') return 'That point is over the satellite\u2019s horizon right now.';
+    if (sol.why === 'limit')   return 'That would lean the cone past 85\u00b0 off nadir.';
+    return 'The cone could not be aimed there.';
+  }
+
+  function doAim(keepStaring) {
+    var c = sel(), t = readTarget();
+    if (!c) return;
+    if (!t) { coneMsg('Give a latitude between \u221290 and 90 and a longitude between \u2212180 and 180.'); return; }
+    var sol = keepStaring ? window.SandboxCone.setStare(c, t.lat, t.lng)
+                          : window.SandboxCone.aimAt(c, t.lat, t.lng);
+    if (!sol.ok) {
+      $('sb-cone-stare').checked = !!c.stare;
+      coneMsg(whyNot(sol));
+      return;
+    }
+    conePanel();
+    coneMsg((keepStaring ? 'Holding on ' : 'Aimed at ') + t.lat.toFixed(4) + ', ' + t.lng.toFixed(4) +
+            ' \u2014 ' + c.tilt.toFixed(2) + '\u00b0 off nadir, bearing ' +
+            String(Math.round(c.az) % 360).padStart(3, '0') + '\u00b0.', true);
   }
 
   function renderPlaced() {
@@ -939,8 +1053,8 @@
   // Positions only — the orbit lines are fixed in the Earth-fixed frame for
   // one period and do not need re-sampling every second.
   function tick() {
-    if (!placed.length) return;
-    var now = new Date(), moved = false;
+    if (!placed.length || isFrozen()) return;    // frozen: nothing to advance
+    var now = nowDate(), moved = false;
     for (var i = 0; i < placed.length; i++) {
       var p = placed[i], s = window.Argos.propagate(p.satrec, now);
       if (s && isFinite(s.lat) && isFinite(s.lon)) {
@@ -1166,6 +1280,9 @@
     });
     $('sb-clear').addEventListener('click', function () { placed = []; redraw(); });
 
+    // freeze
+    $('sb-freeze').addEventListener('click', function () { setFrozen(!isFrozen()); });
+
     // sensor cones
     window.SandboxCone.init({
       globe: globe, controls: controls, container: $('globe'),
@@ -1175,31 +1292,115 @@
         return null;
       },
       // The drag is the module's; the panel has to follow it rather than lead.
-      onChange: function () { markSel(); coneValues(); }
+      // It can drop a stare lock, so the chips are rebuilt too.
+      onChange: function () { conePanel(); }
     });
-    $('sb-cone-pick').addEventListener('change', function () {
-      window.SandboxCone.select(this.value);
-      conePanel();
-    });
-    [['sb-cone-half', 'half'], ['sb-cone-tilt', 'tilt'], ['sb-cone-az', 'az']]
-      .forEach(function (pair) {
-        $(pair[0]).addEventListener('input', function () {
-          window.SandboxCone.set(window.SandboxCone.selected(), pair[1], parseFloat(this.value));
-          coneValues();
+
+    var FIELDS = [['half', 0.5, 80], ['tilt', 0, 85], ['az', 0, 360]];
+
+    FIELDS.forEach(function (f) {
+      var name = f[0], lo = f[1], hi = f[2];
+      var slider = $('sb-cone-' + name), box = $('sb-cone-' + name + '-n');
+
+      slider.addEventListener('input', function () {
+        window.SandboxCone.set(sel(), name, parseFloat(this.value));
+        conePanel();
+      });
+
+      // Typing commits on Enter or on leaving the field, never per keystroke:
+      // "4" on the way to "45" would otherwise snap the cone to 4 degrees.
+      var commit = function () {
+        var v = parseFloat(box.value);
+        if (!isFinite(v)) { coneValues(); return; }
+        window.SandboxCone.set(sel(), name, Math.min(hi, Math.max(lo, v)));
+        conePanel();
+      };
+      box.addEventListener('change', commit);
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { commit(); box.blur(); } });
+
+      box.closest('.sb-cone-f').querySelectorAll('.sb-num button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var c = sel();
+          if (!c) return;
+          var step = b.classList.contains('up') ? nudge : -nudge;
+          // Bearing wraps; the other two stop at their ends.
+          var v = name === 'az' ? c.az + step : Math.min(hi, Math.max(lo, c[name] + step));
+          window.SandboxCone.set(c, name, v);
+          conePanel();
         });
       });
-    $('sb-cone-nadir').addEventListener('click', function () {
-      window.SandboxCone.set(window.SandboxCone.selected(), 'tilt', 0);
-      coneValues();
     });
+
+    $('sb-cone-step').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-step]');
+      if (!b) return;
+      nudge = parseFloat(b.dataset.step);
+      [...this.querySelectorAll('button')].forEach(function (x) { x.classList.toggle('on', x === b); });
+      // The number fields' own arrow keys should move by the same amount.
+      ['half', 'tilt', 'az'].forEach(function (n) { $('sb-cone-' + n + '-n').step = nudge; });
+    });
+
+    $('sb-cone-fit').addEventListener('click', function () {
+      var c = sel(), want = parseFloat($('sb-cone-swath').value);
+      if (!c) return;
+      if (!(want > 0)) { coneMsg('Give the width you want the patch to be, in kilometres.'); return; }
+      var r = window.SandboxCone.fitSpan(c, want);
+      conePanel();
+      if (!r) { coneMsg('That cone could not be fitted.'); return; }
+      if (r.hit === 'max') {
+        coneMsg('Even at 80\u00b0 the patch only reaches ' + Math.round(r.got).toLocaleString() +
+                ' km across from this altitude.');
+      } else if (r.hit === 'min') {
+        coneMsg('Even at 0.5\u00b0 the patch is ' + Math.round(r.got).toLocaleString() + ' km across.');
+      } else {
+        coneMsg(Math.round(r.got).toLocaleString() + ' km across at ' + r.half.toFixed(3) +
+                '\u00b0 half-angle.', true);
+      }
+    });
+
+    $('sb-cone-aim').addEventListener('click', function () { doAim($('sb-cone-stare').checked); });
+    $('sb-cone-stare').addEventListener('change', function () {
+      var c = sel();
+      if (!c) return;
+      if (!this.checked) { window.SandboxCone.clearStare(c); conePanel(); coneMsg('Lock released.', true); return; }
+      doAim(true);
+    });
+
+    $('sb-cone-centre').addEventListener('click', function () {
+      var pov = globe.pointOfView();
+      $('sb-cone-tlat').value = pov.lat.toFixed(4);
+      $('sb-cone-tlon').value = wrapLon(pov.lng).toFixed(4);
+      coneMsg('Took the point under the crosshair. Press \u201caim there\u201d to use it.', true);
+    });
+
+    $('sb-cone-nadir').addEventListener('click', function () {
+      var c = sel();
+      if (!c) return;
+      window.SandboxCone.clearStare(c);
+      window.SandboxCone.set(c, 'tilt', 0);
+      conePanel();
+    });
+
+    $('sb-cone-copy').addEventListener('click', function () {
+      var c = sel();
+      if (!c) return;
+      var list = window.SandboxCone.list(), n = 0;
+      list.forEach(function (k) { if (k !== c) { window.SandboxCone.set(k, 'half', c.half); n++; } });
+      conePanel();
+      coneMsg(n ? 'Gave ' + n + ' other cone' + (n === 1 ? '' : 's') + ' a ' + c.half.toFixed(2) +
+                  '\u00b0 half-angle.' : 'This is the only cone on the globe.', !!n);
+    });
+
     $('sb-cone-off').addEventListener('click', function () {
-      var c = window.SandboxCone.selected();
+      var c = sel();
       if (!c) return;
       window.SandboxCone.drop(c.uid);
       renderPlaced();
       conePanel();
     });
+
     conePanel();
+    renderClock();
 
     // TLE-Maker
     var maker = $('sb-maker');
@@ -1260,6 +1461,9 @@
     cat: function () { return cat; },
     placed: function () { return placed; },
     cones: function () { return window.SandboxCone.list(); },
+    frozen: isFrozen,
+    freeze: function (on) { setFrozen(!!on); return isFrozen(); },
+    frozenAt: function () { return frozenAt; },
     cone: function (uid) { return window.SandboxCone.find(uid); },
     addCone: function (uid) {
       for (var i = 0; i < placed.length; i++) {

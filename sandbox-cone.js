@@ -221,6 +221,16 @@
     var k = G.getCoords(p.lat, p.lon, p.alt / EARTH_KM);
     var S = new THREE.Vector3(k.x, k.y, k.z);
     var nadir = f.u.clone().negate();
+
+    // A cone locked onto a ground point re-solves its own aim here, because
+    // this is the one place that runs again every time the satellite moves —
+    // which is the entire point of the lock.
+    if (c.stare) {
+      var sol = solveAim(S, f, nadir, c.stare.lat, c.stare.lng);
+      c.stareOk = sol.ok;
+      if (sol.ok) { c.tilt = sol.tilt; c.az = sol.az; }
+    }
+
     var b = CG.axisFrom({ e: f.e, n: f.n, u: nadir }, c.tilt, c.az);
     var axis = new THREE.Vector3(b.x, b.y, b.z).normalize();
 
@@ -242,6 +252,24 @@
     c.ball.position.y = -c.len * HANDLE_AT;
 
     footprint(c, graze);
+  }
+
+  // Point the boresight at a place on the ground: the exact inverse of the
+  // forward aim, so "aim there" and the drag cannot disagree about what a
+  // tilt and a bearing mean.
+  function solveAim(S, frame, nadir, lat, lng) {
+    var k = G.getCoords(lat, lng, 0);
+    var T = new THREE.Vector3(k.x, k.y, k.z);
+    // Line of sight: the satellite has to be above the horizon AT the target.
+    if (T.dot(S) <= GLOBE_R * GLOBE_R) return { ok: false, why: 'horizon' };
+    var d = T.sub(S);
+    if (!(d.lengthSq() > 1e-12)) return { ok: false, why: 'degenerate' };
+    d.normalize();
+    var tilt = Math.acos(clamp(d.dot(nadir), -1, 1)) / DEG;
+    if (tilt > MAX_TILT) return { ok: false, why: 'limit' };
+    var north = d.dot(frame.n), east = d.dot(frame.e);
+    return { ok: true, tilt: tilt,
+             az: Math.hypot(north, east) < 1e-9 ? 0 : (Math.atan2(east, north) / DEG + 360) % 360 };
   }
 
   var _d = new THREE.Vector3(), _t = new THREE.Vector3(), _sum = new THREE.Vector3();
@@ -297,7 +325,7 @@
     // absent patch from an undefined one.
     if (!shown) {
       c.stats = { miss: true, clipped: true, areaKm2: 0, acrossKm: 0,
-                  lat: null, lng: null, rangeKm: null };
+                  lat: null, lng: null, elevationDeg: null, rangeKm: null };
       return;
     }
 
@@ -331,12 +359,19 @@
     }
 
     var g = G.toGeoCoords({ x: mid3.x, y: mid3.y, z: mid3.z });
+    // How high the spacecraft rides above the horizon as seen from the middle
+    // of the patch — the figure that says whether the look is a glance or a
+    // stare, which the off-nadir angle alone does not.
+    var look = c.S.clone().sub(mid3);
+    var elev = look.lengthSq() > 1e-12
+      ? Math.asin(clamp(look.normalize().dot(mid.clone().normalize()), -1, 1)) / DEG : 90;
     return {
       miss: false,
       clipped: c.hit === null,
       areaKm2: sr * EARTH_KM * EARTH_KM,
       acrossKm: widest * EARTH_KM,
       lat: g.lat, lng: g.lng,
+      elevationDeg: elev,
       rangeKm: c.hit !== null ? c.hit * (EARTH_KM / GLOBE_R) : null
     };
   }
@@ -415,6 +450,7 @@
       target = o.clone().addScaledVector(d, -b);     // pointer outside: the ray's nearest point
     }
     drag.last.copy(target);
+    c.stare = null;                       // a hand on the centreline outranks a lock
     var a = target.sub(c.S).normalize();
     var down = a.dot(c.nadir), north = a.dot(c.frame.n), east = a.dot(c.frame.e);
     c.tilt = clamp(Math.acos(clamp(down, -1, 1)) / DEG, 0, MAX_TILT);
@@ -532,14 +568,65 @@
   function set(c, field, value) {
     if (!c) return;
     if (field === 'half') c.half = clamp(value, MIN_HALF, MAX_HALF);
-    if (field === 'tilt') c.tilt = clamp(value, 0, MAX_TILT);
-    if (field === 'az')   c.az   = ((value % 360) + 360) % 360;
+    // Setting an angle by hand is manual control, so it drops the lock; the
+    // width is not an aim and leaves it alone.
+    if (field === 'tilt') { c.tilt = clamp(value, 0, MAX_TILT); c.stare = null; }
+    if (field === 'az')   { c.az = ((value % 360) + 360) % 360; c.stare = null; }
     refresh(c);
+  }
+
+  // Aim one cone at a place on the ground, once.
+  function aimAt(c, lat, lng) {
+    var p = c && lookup(c.uid);
+    if (!p) return { ok: false, why: 'gone' };
+    var f = sceneFrame(p.lat, p.lon);
+    var k = G.getCoords(p.lat, p.lon, p.alt / EARTH_KM);
+    var sol = solveAim(new THREE.Vector3(k.x, k.y, k.z), f, f.u.clone().negate(), lat, lng);
+    if (sol.ok) { c.tilt = sol.tilt; c.az = sol.az; refresh(c); }
+    return sol;
+  }
+
+  // Hold the boresight on a place on the ground as the satellite travels.
+  function setStare(c, lat, lng) {
+    if (!c) return { ok: false, why: 'gone' };
+    var first = aimAt(c, lat, lng);
+    if (!first.ok) return first;
+    c.stare = { lat: lat, lng: lng };
+    c.stareOk = true;
+    refresh(c);
+    return first;
+  }
+
+  function clearStare(c) { if (c) { c.stare = null; c.stareOk = false; } }
+
+  // Widen or narrow until the patch is the asked-for size across.  Solved
+  // against the page's own measurement rather than a closed form, so the
+  // figure the panel reports back is the figure it actually achieved — and
+  // it stays right for a tilted cone, where no tidy formula holds.  The
+  // span cannot shrink as the cone widens (a wider cone sees a superset of
+  // the ground), so a bisection is sound.
+  function fitSpan(c, targetKm) {
+    var p = c && lookup(c.uid);
+    if (!p || !(targetKm > 0)) return null;
+    var span = function (h) {
+      c.half = h;
+      aim(c, p);
+      return c.stats.miss ? 0 : c.stats.acrossKm;     // a miss covers nothing
+    };
+    if (span(MIN_HALF) >= targetKm) return { half: c.half, got: c.stats.acrossKm, hit: 'min' };
+    if (span(MAX_HALF) <= targetKm) return { half: c.half, got: c.stats.acrossKm, hit: 'max' };
+    var lo = MIN_HALF, hi = MAX_HALF;
+    for (var i = 0; i < 30; i++) {
+      var mid = (lo + hi) / 2;
+      if (span(mid) < targetKm) lo = mid; else hi = mid;
+    }
+    span((lo + hi) / 2);
+    return { half: c.half, got: c.stats.acrossKm, hit: null };
   }
 
   global.SandboxCone = {
     init: init, sync: sync, add: add, drop: drop, set: set, refresh: refresh,
-    find: find,
+    find: find, aimAt: aimAt, setStare: setStare, clearStare: clearStare, fitSpan: fitSpan,
     list:     function () { return cones.slice(); },
     selected: function () { return selected; },
     select:   function (uid) { var c = find(uid); if (c) selected = c; return c; },

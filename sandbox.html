@@ -146,6 +146,44 @@
     .sb-placed button.cone.on { border-color: var(--accent); color: #061017; background: var(--accent); }
     .sb-placed li.sel { background: rgba(103,200,255,.16); box-shadow: inset 2px 0 0 var(--accent); }
 
+    /* ── freeze ──────────────────────────────────────────────────────
+       Reddish, because it is the one control on the page that stops the
+       clock: everything else here is a view, this one changes what the
+       numbers mean. */
+    .sb-btn.freeze {
+      margin-top: 8px; color: #ffd7cc;
+      background: rgba(255,107,107,.13); border-color: rgba(255,107,107,.55);
+      letter-spacing: .07em;
+    }
+    .sb-btn.freeze:hover:not(:disabled) { background: rgba(255,107,107,.26); border-color: #ff6b6b; }
+    .sb-btn.freeze.on {
+      color: #2a0b0b; background: #ff8a72; border-color: #ff8a72;
+      box-shadow: 0 0 14px rgba(255,107,107,.4);
+    }
+    .sb-btn.freeze.on:hover { background: #ffa38f; }
+    .sb-btn.freeze:disabled { opacity: .35; }
+    .sb-held {
+      margin: 6px 0 0; font-family: var(--mono); font-size: 9.6px;
+      color: #ff9f8a; letter-spacing: .03em;
+    }
+    .sb-held.idle { color: var(--dim); }
+
+    /* The badge on the globe, for when the panel is scrolled away. */
+    .sb-frozen {
+      z-index: 24; display: flex; align-items: flex-start; justify-content: center;
+      pointer-events: none;
+      /* Clear of the back link, which sits top-left of the same box and
+         outranks this in z-order: centred at 12px the chip lost its first
+         letters behind it on a narrow globe. */
+      padding-top: 52px;
+    }
+    .sb-frozen span {
+      font-family: var(--mono); font-size: 10.4px; font-weight: 600; letter-spacing: .1em;
+      color: #ffd7cc; background: rgba(60,12,12,.82); border: 1px solid rgba(255,107,107,.6);
+      border-radius: 999px; padding: 5px 13px; backdrop-filter: blur(6px);
+    }
+    .sb-frozen b { color: #fff; font-weight: 600; letter-spacing: .04em; }
+
     /* ── sensor cones, in the left panel ────────────────────────────── */
     .sb-cone-f { margin-top: 10px; }
     .sb-cone-f label {
@@ -173,7 +211,6 @@
       background: #eaf6ff; box-shadow: 0 0 6px rgba(103,200,255,.55);
     }
     .sb-cone-f input[type=range]:focus { outline: none; }
-    #sb-cone-pick { padding: 7px 9px; font-size: 11.5px; }
     .sb-cone-btns { display: flex; gap: 7px; margin-top: 11px; }
     .sb-cone-btns .sb-btn { width: auto; flex: 1; font-size: 11px; padding: 8px 6px; }
     .sb-cone-read {
@@ -184,6 +221,74 @@
     .sb-cone-read b { color: var(--text); font-weight: 600; }
     .sb-cone-read .k { color: var(--dim); }
     .sb-cone-read .warn { color: #ffb43d; }
+
+    /* Which cone the panel edits.  Chips rather than a dropdown: the colours
+       are the only thing tying a row of numbers to a shape on the globe. */
+    .sb-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+    .sb-chip {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      font: inherit; font-size: 10.6px; padding: 5px 9px; border-radius: 999px;
+      color: var(--dim); background: transparent; border: 1px solid var(--line);
+      max-width: 100%;
+    }
+    .sb-chip i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+    .sb-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-chip:hover { border-color: var(--accent); color: var(--text); }
+    .sb-chip.on { color: #061017; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .sb-chip.lock::after { content: "\25c9"; font-size: 9px; opacity: .8; }
+
+    /* Nudge size.  A cone is set to a hundredth of a degree or swung by five;
+       one slider cannot do both, so the step is picked rather than guessed. */
+    .sb-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sb-step > span { font-size: 9.2px; color: var(--dim); letter-spacing: .06em; }
+    .sb-step-btns { display: flex; gap: 3px; }
+    .sb-step-btns button {
+      font: inherit; font-family: var(--mono); font-size: 9.4px; cursor: pointer;
+      padding: 3px 6px; border-radius: 5px; color: var(--dim);
+      background: transparent; border: 1px solid var(--line);
+    }
+    .sb-step-btns button:hover { border-color: var(--accent); color: var(--text); }
+    .sb-step-btns button.on { color: #061017; background: var(--accent); border-color: var(--accent); }
+
+    .sb-num { display: flex; align-items: stretch; gap: 5px; margin: 3px 0 1px; }
+    .sb-num button {
+      flex: 0 0 auto; width: 26px; cursor: pointer; font: inherit; font-size: 14px; line-height: 1;
+      color: var(--accent); background: rgba(103,200,255,.1);
+      border: 1px solid var(--line); border-radius: 6px; padding: 0;
+    }
+    .sb-num button:hover { border-color: var(--accent); background: rgba(103,200,255,.24); }
+    .sb-num input {
+      flex: 1; min-width: 0; padding: 5px 7px; font-family: var(--mono); font-size: 12px;
+      text-align: right; color: var(--text); background: rgba(8,18,30,.75);
+      border: 1px solid var(--line); border-radius: 6px;
+    }
+    .sb-num input:focus { outline: none; border-color: var(--accent); }
+    .sb-num input::-webkit-outer-spin-button,
+    .sb-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .sb-num input { -moz-appearance: textfield; }
+    .sb-num .u { align-self: center; font-family: var(--mono); font-size: 11px; color: var(--dim); width: 9px; }
+    .sb-cone-f label .rng { font-family: var(--mono); font-size: 9px; color: var(--dim); font-weight: 400; }
+
+    .sb-solve {
+      margin-top: 13px; padding-top: 11px; border-top: 1px dashed rgba(110,200,255,.18);
+    }
+    .sb-solve h3 {
+      margin: 0 0 8px; font-size: 9.4px; font-weight: 600; letter-spacing: .08em;
+      color: var(--accent); text-transform: uppercase;
+    }
+    .sb-solve-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .sb-solve-row > label { flex: 0 0 74px; font-size: 10px; color: var(--dim); }
+    .sb-solve-row .sb-input { padding: 5px 7px; font-size: 11.4px; min-width: 0; }
+    .sb-solve-row .sb-btn { width: auto; flex: 0 0 auto; font-size: 10.6px; padding: 6px 10px; }
+    .sb-check {
+      display: flex; align-items: flex-start; gap: 7px; margin-top: 3px; cursor: pointer;
+      font-size: 10.2px; color: var(--dim); line-height: 1.45;
+    }
+    .sb-check input { margin: 1px 0 0; accent-color: var(--accent); flex: 0 0 auto; }
+    .sb-check:hover { color: var(--text); }
+    .sb-cone-msg { margin: 7px 0 0; font-family: var(--mono); font-size: 9.6px; line-height: 1.6; min-height: 1px; }
+    .sb-cone-msg.good { color: #67e8a4; }
+    .sb-cone-msg.bad  { color: #ffb43d; }
 
     /* ── zoom read-out, bottom-right of the globe ───────────────────── */
     .sb-zoom {
@@ -370,10 +475,118 @@
         <p id="sb-count" class="sb-note">Loading catalogue…</p>
         <div style="margin-top:10px">
           <button id="sb-place" class="sb-btn" type="button" disabled>Place it on the globe</button>
+          <button id="sb-freeze" class="sb-btn freeze" type="button" disabled>&#9208; FREEZE</button>
+          <p id="sb-held" class="sb-held idle">Running live.</p>
         </div>
       </section>
 
-      <!-- ── 2. go to a place ── -->
+      <!-- ── 2. cone fine control ── -->
+      <section class="sb-sec">
+        <h2>Cone fine control</h2>
+        <p class="sb-hint">Give anything on the globe a cone with its <b>&#9698;</b>
+           button under <b>On the globe</b>. Freeze the clock first and you can set
+           several of them up without the satellites drifting out from under you.</p>
+
+        <p id="sb-cone-none" class="sb-empty">No cone yet.</p>
+
+        <div id="sb-cone-ui" hidden>
+          <div id="sb-cone-chips" class="sb-chips"></div>
+
+          <div class="sb-step">
+            <span>NUDGE BY</span>
+            <div class="sb-step-btns" id="sb-cone-step">
+              <button type="button" data-step="0.01">0.01&#176;</button>
+              <button type="button" data-step="0.1">0.1&#176;</button>
+              <button type="button" data-step="1" class="on">1&#176;</button>
+              <button type="button" data-step="5">5&#176;</button>
+            </div>
+          </div>
+
+          <div class="sb-cone-f" data-f="half">
+            <label for="sb-cone-half-n">HALF-ANGLE <span class="rng">0.5 &ndash; 80&#176;</span></label>
+            <div class="sb-num">
+              <button type="button" class="dn" title="Narrower">&minus;</button>
+              <input id="sb-cone-half-n" type="number" min="0.5" max="80" step="1"
+                     inputmode="decimal" aria-label="Half-angle in degrees">
+              <span class="u">&#176;</span>
+              <button type="button" class="up" title="Wider">+</button>
+            </div>
+            <input id="sb-cone-half" type="range" min="0.5" max="80" step="0.1" value="20"
+                   aria-label="Half-angle slider">
+          </div>
+
+          <div class="sb-cone-f" data-f="tilt">
+            <label for="sb-cone-tilt-n">OFF NADIR <span class="rng">0 &ndash; 85&#176;</span></label>
+            <div class="sb-num">
+              <button type="button" class="dn" title="Towards straight down">&minus;</button>
+              <input id="sb-cone-tilt-n" type="number" min="0" max="85" step="1"
+                     inputmode="decimal" aria-label="Off-nadir angle in degrees">
+              <span class="u">&#176;</span>
+              <button type="button" class="up" title="Further off nadir">+</button>
+            </div>
+            <input id="sb-cone-tilt" type="range" min="0" max="85" step="0.1" value="0"
+                   aria-label="Off-nadir slider">
+          </div>
+
+          <div class="sb-cone-f" data-f="az">
+            <label for="sb-cone-az-n">BEARING OF LEAN <span class="rng">0 = north, clockwise</span></label>
+            <div class="sb-num">
+              <button type="button" class="dn" title="Anticlockwise">&minus;</button>
+              <input id="sb-cone-az-n" type="number" min="0" max="360" step="1"
+                     inputmode="decimal" aria-label="Bearing of lean in degrees">
+              <span class="u">&#176;</span>
+              <button type="button" class="up" title="Clockwise">+</button>
+            </div>
+            <input id="sb-cone-az" type="range" min="0" max="359.9" step="0.1" value="0"
+                   aria-label="Bearing slider">
+          </div>
+
+          <div class="sb-solve">
+            <h3>Or say what you want on the ground</h3>
+
+            <div class="sb-solve-row">
+              <label for="sb-cone-swath">Swath across</label>
+              <input id="sb-cone-swath" class="sb-input" type="number" min="1" step="1"
+                     placeholder="km" inputmode="decimal">
+              <button id="sb-cone-fit" class="sb-btn ghost" type="button"
+                      title="Widen or narrow the cone until the patch is this far across">Fit</button>
+            </div>
+
+            <div class="sb-solve-row">
+              <label for="sb-cone-tlat">Aim at</label>
+              <input id="sb-cone-tlat" class="sb-input" type="number" step="0.0001"
+                     placeholder="lat" inputmode="decimal" aria-label="Target latitude">
+              <input id="sb-cone-tlon" class="sb-input" type="number" step="0.0001"
+                     placeholder="lon" inputmode="decimal" aria-label="Target longitude">
+            </div>
+
+            <div class="sb-cone-btns">
+              <button id="sb-cone-aim" class="sb-btn ghost" type="button">Aim there</button>
+              <button id="sb-cone-centre" class="sb-btn ghost" type="button"
+                      title="Take the point the crosshair is on">Use map centre</button>
+            </div>
+
+            <label class="sb-check" for="sb-cone-stare">
+              <input id="sb-cone-stare" type="checkbox">
+              <span>Hold the boresight on that point as the satellite travels &mdash;
+                    the cone re-aims itself every second.</span>
+            </label>
+          </div>
+
+          <div class="sb-cone-btns">
+            <button id="sb-cone-nadir" class="sb-btn ghost" type="button"
+                    title="Point it straight down again">Straight down</button>
+            <button id="sb-cone-copy" class="sb-btn ghost" type="button"
+                    title="Give every other cone this half-angle">Width to all</button>
+            <button id="sb-cone-off" class="sb-btn ghost" type="button">Take it off</button>
+          </div>
+
+          <p id="sb-cone-read" class="sb-cone-read"></p>
+          <p id="sb-cone-msg" class="sb-cone-msg"></p>
+        </div>
+      </section>
+
+      <!-- ── 3. go to a place ── -->
       <section class="sb-sec">
         <h2>Go to a location</h2>
         <p class="sb-hint">Four decimal places — about 11 m on the ground.
@@ -398,7 +611,7 @@
         <p id="sb-ll-msg" class="sb-note"></p>
       </section>
 
-      <!-- ── 3. TLE-Maker ── -->
+      <!-- ── 4. TLE-Maker ── -->
       <section class="sb-sec">
         <h2>TLE-Maker</h2>
         <p class="sb-hint">Build a hypothetical object element by element, then
@@ -406,46 +619,13 @@
         <button id="sb-open-maker" class="sb-btn ghost" type="button">Open TLE-Maker ▸</button>
       </section>
 
-      <!-- ── 4. what is on the globe ── -->
+      <!-- ── 5. what is on the globe ── -->
       <section class="sb-sec">
         <h2>On the globe</h2>
         <ul id="sb-placed" class="sb-placed"></ul>
         <p id="sb-placed-empty" class="sb-empty">Nothing placed yet.</p>
         <div style="margin-top:9px">
           <button id="sb-clear" class="sb-btn ghost" type="button" disabled>Remove all</button>
-        </div>
-      </section>
-
-      <!-- ── 5. sensor cones ── -->
-      <section class="sb-sec">
-        <h2>Sensor cone</h2>
-        <p class="sb-hint">Give anything on the globe a cone with its
-          <b>◢</b> button. It opens from the spacecraft towards the ground;
-          take hold of the dashed centreline and swing it, and the patch it
-          covers moves with it.</p>
-        <p id="sb-cone-none" class="sb-empty">No cone yet.</p>
-        <div id="sb-cone-ui" hidden>
-          <select id="sb-cone-pick" class="sb-input" aria-label="Which cone these controls edit"></select>
-
-          <div class="sb-cone-f">
-            <label for="sb-cone-half">HALF-ANGLE <b id="sb-cone-half-v">20.0°</b></label>
-            <input id="sb-cone-half" type="range" min="0.5" max="80" step="0.5" value="20">
-          </div>
-          <div class="sb-cone-f">
-            <label for="sb-cone-tilt">OFF NADIR <b id="sb-cone-tilt-v">0.0°</b></label>
-            <input id="sb-cone-tilt" type="range" min="0" max="85" step="0.5" value="0">
-          </div>
-          <div class="sb-cone-f">
-            <label for="sb-cone-az">BEARING OF LEAN <b id="sb-cone-az-v">000°</b></label>
-            <input id="sb-cone-az" type="range" min="0" max="359" step="1" value="0">
-          </div>
-
-          <div class="sb-cone-btns">
-            <button id="sb-cone-nadir" class="sb-btn ghost" type="button"
-                    title="Point it straight down again">Straight down</button>
-            <button id="sb-cone-off" class="sb-btn ghost" type="button">Take it off</button>
-          </div>
-          <p id="sb-cone-read" class="sb-cone-read"></p>
         </div>
       </section>
 
@@ -474,6 +654,10 @@
       </g>
       <circle class="pip" cx="27" cy="27" r="3.4"/>
     </svg>
+  </div>
+
+  <div class="sb-frozen" id="sb-frozen" aria-live="polite" hidden>
+    <span>&#9208; FROZEN &#183; <b id="sb-frozen-t">&mdash;</b></span>
   </div>
 
   <div class="sb-loading" id="sb-loading"><span>Loading catalogue…</span></div>
@@ -618,8 +802,8 @@
   <script src="https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js"></script>
   <script src="tle-loader.js?v=12"></script>
   <script src="cone-geometry.js?v=1"></script>
-  <script src="sandbox-cone.js?v=3"></script>
-  <script src="sandbox.js?v=8"></script>
+  <script src="sandbox-cone.js?v=4"></script>
+  <script src="sandbox.js?v=10"></script>
   <script src="nazar-bgm.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
