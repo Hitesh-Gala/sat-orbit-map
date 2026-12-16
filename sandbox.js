@@ -47,6 +47,27 @@
   var ALT_MAX_KM = (D_MAX - GLOBE_R) * (EARTH_KM / GLOBE_R);   // ~70,080
   var LEVELS = 17;                     // 0..16, each one halving the height
 
+  // Marker size at depth.  A blob is 1.5 units across \u2014 95 km \u2014 which reads
+  // well against a whole globe and swallows a city at zoom 8.  Worse, the
+  // camera passes THROUGH a LEO satellite's own altitude around zoom 7, so a
+  // world-sized marker does not merely grow, it engulfs the view.  Past
+  // BLOB_FROM the marker therefore stops being a thing in the world and
+  // becomes a mark on the glass: scaled to a fixed size on screen, so the
+  // ground magnifies under it while it does not magnify with it.  It is never
+  // scaled UP, so every view above BLOB_FROM is left exactly as it was.
+  var BLOB_R    = 1.5;                 // core radius in units, as drawn far out
+  var BLOB_HALO = 3.1;                 // and the halo round it
+  // The ramp leads in half a level early so that level 5 ITSELF is already
+  // smaller.  A ramp that begins exactly at 5 is by definition doing nothing
+  // at 5, which is the level the obstruction was reported at; starting at 4.5
+  // costs a barely visible 17% there and caps the marker near 23 px instead
+  // of letting it peak at 36.
+  var BLOB_FROM = 4.5;                 // zoom level the shrink leads in at
+  var BLOB_FULL = 6.5;                 // and is fully in by
+  var BLOB_PX   = 6;                   // on-screen core radius once it is, in pixels
+  var BLOB_DIM  = 0.78;                // core opacity there (1 at rest)
+  var HALO_REST = 0.22, HALO_DIM = 0.1;
+
   var TILE_ON_KM = 1200;               // above this the base texture is fine
   var TILE_MAX   = 180;                // draw budget; z drops rather than exceed it
   var TILE_CACHE_MAX = 320;            // ~80 MB of video memory held at most
@@ -446,6 +467,8 @@
   }
 
   // ── the zoom read-out, and taming the drag at depth ────────────────────
+  var viewLevel = 0;        // continuous zoom level, read by the blob scaler
+
   function onView() {
     var pov = globe.pointOfView();
     var altKm = pov.altitude * EARTH_KM;
@@ -472,6 +495,7 @@
     }
 
     var exact = levelForAlt(altKm);
+    viewLevel = exact;
     var sl = $('sb-zslider');
     sliderBusy = true;
     sl.value = exact;
@@ -775,14 +799,50 @@
 
   function makeMesh(colour) {
     var g = new THREE.Group();
-    g.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.5, 14, 14),
-      new THREE.MeshBasicMaterial({ color: colour })
-    ));
-    g.add(new THREE.Mesh(                       // halo, so it reads at distance
-      new THREE.SphereGeometry(3.1, 14, 14),
-      new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.22 })
-    ));
+    // transparent from the start even at full opacity: flipping the flag at
+    // run time recompiles the shader, and this one is animated every frame.
+    var core = new THREE.Mesh(
+      new THREE.SphereGeometry(BLOB_R, 14, 14),
+      new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 1 })
+    );
+    var halo = new THREE.Mesh(                  // halo, so it reads at distance
+      new THREE.SphereGeometry(BLOB_HALO, 14, 14),
+      new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: HALO_REST })
+    );
+    g.add(core, halo);
+
+    // Scales the two meshes rather than their group, so globe.gl keeps sole
+    // ownership of the group's transform.  Hung on BOTH of them because the
+    // renderer sorts the transparent pass and either may be reached first;
+    // whichever it is does the work for the pair, and three.js rebuilds a
+    // model-view matrix from matrixWorld after onBeforeRender, so a scale set
+    // here lands on this frame.
+    var wp = new THREE.Vector3();
+    var fit = function (renderer, scene, cam) {
+      var t = clamp((viewLevel - BLOB_FROM) / (BLOB_FULL - BLOB_FROM), 0, 1);
+      var k = 1;
+      if (t > 0) {
+        core.getWorldPosition(wp);
+        // World radius that subtends BLOB_PX pixels at this distance, from
+        // the camera's own field of view and the canvas's real height, so it
+        // comes out the same size on any screen.
+        var h = renderer.domElement.clientHeight || 800;
+        var want = cam.position.distanceTo(wp) *
+                   Math.tan(cam.fov * Math.PI / 360) * 2 * BLOB_PX / h;
+        // Geometric, not linear: a scale is multiplicative, and easing it
+        // linearly towards a target that is itself collapsing as the camera
+        // closes made the marker SWELL through 5.5-6 before dropping. k**t
+        // is 1 at t=0 and the full target at t=1, and falls monotonically
+        // on screen in between, which is what reads as graceful.
+        k = Math.pow(Math.min(1, want / BLOB_R), t);
+      }
+      core.scale.setScalar(k); core.updateMatrixWorld();
+      halo.scale.setScalar(k); halo.updateMatrixWorld();
+      core.material.opacity = 1 + (BLOB_DIM - 1) * t;
+      halo.material.opacity = HALO_REST + (HALO_DIM - HALO_REST) * t;
+    };
+    core.onBeforeRender = fit;
+    halo.onBeforeRender = fit;
     return g;
   }
 
