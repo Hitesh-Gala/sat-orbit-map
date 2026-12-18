@@ -6,6 +6,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>NAZAR · 2026 Wrap-Up</title>
+  <!-- The archive and its wrap-up are password protected: the page stays hidden
+       until the password is entered (nazar-gate.js).  The wrap-up carries the tag
+       too - gating only the archive would leave it open to anyone typing the URL. -->
+  <script src="nazar-gate.js?v=5" data-section="newsarchive"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Caveat:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -187,6 +191,14 @@
     .wmodal-prose p { font-size: 15.4px; line-height: 1.72; color: var(--ink2); margin: 0 0 15px; }
     .wmodal-prose p:last-child { margin-bottom: 0; }
     .wmodal-prose strong { color: var(--ink); font-weight: 700; }
+    /* Section rules inside a month: the ecosystem blocks under the narrative. */
+    .wsec { font-family: var(--mono); font-size: 10.8px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--ink3); font-weight: 700;
+      margin: 28px 0 14px; padding-top: 15px; border-top: 1px solid var(--rule);
+      display: flex; align-items: center; gap: 9px; }
+    .wsec::before { content: ''; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .wsec-in::before    { background: var(--c-india); }
+    .wsec-world::before { background: var(--c-usa); }
 
     /* Date chips: these are what carry the chronology through the prose. */
     .dchip { font-family: var(--mono); font-size: .86em; font-weight: 700; letter-spacing: .02em;
@@ -313,8 +325,8 @@
     <div class="wrap-foot" id="wrap-foot"></div>
   </div>
 
-  <script src="wrap-2026-data.js?v=1"></script>
-  <script src="wrap-2026.js?v=2"></script>
+  <script src="wrap-2026-data.js?v=2"></script>
+  <script src="wrap-2026.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
 </body>

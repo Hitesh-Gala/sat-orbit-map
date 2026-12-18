@@ -23,6 +23,7 @@
   var SECTIONS = {
     spacestuff: { key: 'nazar.spacestuff', icon: '🛰', title: 'Space Stuff', sub: 'Facts, figures, trackers & tools — password protected' },
     launchsites: { key: 'nazar.launchsites', icon: '🚀', title: 'Global Launch Sites', sub: 'The launch atlas, its 2D map, gallery and rocket models — password protected' },
+    newsarchive: { key: 'nazar.newsarchive', icon: '📰', title: 'Ticker Tape Archive', sub: 'The headline record and the 2026 wrap-up — password protected' },
   };
 
   function sha256(text) {

@@ -50,7 +50,10 @@
         return '<a class="ref" href="' + u + '" target="_blank" rel="noopener noreferrer" data-u="' +
                u.replace(/"/g, '&quot;') + '">' + t + '</a>';
       })
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      // Single asterisks are used throughout the copy for emphasis and for
+      // mission names; without this they printed as literal asterisks.
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
   }
 
   function renderNums() {
@@ -96,6 +99,15 @@
     }).join('');
   }
 
+  // An optional block under the month's narrative.  The launch story and the
+  // business story are different registers - one is a record of what flew, the
+  // other of who paid for what - so they are set apart rather than run together.
+  function sec(title, paras, kind) {
+    if (!paras || !paras.length) return '';
+    return '<div class="wsec wsec-' + kind + '">' + title + '</div>' +
+           paras.map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('');
+  }
+
   function monthModal(i) {
     var m = D.MONTHS[i], s = m.s, chips = '';
     for (var k = 1; k <= 6; k++) {
@@ -109,7 +121,9 @@
       title: m.kicker,
       head: '<div class="mstats"><span class="mstat tot">' + s[0] + ' <b>launches</b></span>' + chips +
             (s[7] ? '<span class="mstat bad">' + s[7] + ' <b>failed</b></span>' : '') + '</div>',
-      body: m.body.map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join(''),
+      body: m.body.map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('') +
+            sec('India \u00b7 the ecosystem that month', m.ind, 'in') +
+            sec('Elsewhere in the private sector', m.world, 'world'),
       nav: i
     };
   }

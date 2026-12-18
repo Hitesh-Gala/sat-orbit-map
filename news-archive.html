@@ -7,6 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>NAZAR · News Archive</title>
+  <!-- The archive and its wrap-up are password protected: the page stays hidden
+       until the password is entered (nazar-gate.js).  The wrap-up carries the tag
+       too - gating only the archive would leave it open to anyone typing the URL. -->
+  <script src="nazar-gate.js?v=5" data-section="newsarchive"></script>
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
