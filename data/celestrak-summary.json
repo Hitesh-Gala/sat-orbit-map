@@ -1,13 +1,13 @@
 {
  "source": "CelesTrak",
- "retrieved": "2026-12-18T13:05:47Z",
+ "retrieved": "2026-12-19T12:35:52Z",
  "satcat": {
   "label": "Active payloads",
-  "count": 20741,
+  "count": 20739,
   "topOwners": [
    [
     "US",
-    14118
+    14116
    ],
    [
     "PRC",
@@ -30,8 +30,8 @@
  },
  "tle": {
   "label": "Active TLE sets",
-  "count": 15753,
-  "latestEpoch": "2026-12-20T11:45:19Z",
+  "count": 15751,
+  "latestEpoch": "2026-12-20T20:15:33Z",
   "oldestEpoch": "2026-11-26T11:15:10Z",
   "note": "GROUP=active TLE catalogue (gp.php)."
  },
@@ -39,10 +39,10 @@
   "label": "SOCRATES close approaches",
   "count": 10,
   "window": {
-   "from": "2026-12-17T19:46:52Z",
-   "to": "2026-12-23T11:07:45Z"
+   "from": "2026-12-18T09:00:24Z",
+   "to": "2026-12-22T02:29:20Z"
   },
-  "generated": "2026-12-18T11:34:58Z",
+  "generated": "2026-12-19T10:58:22Z",
   "note": "Top pairs by max collision probability (SOCRATES)."
  }
 }
