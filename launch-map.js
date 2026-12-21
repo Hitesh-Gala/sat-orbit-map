@@ -87,7 +87,13 @@
   //
   // Built once and shared. 274 markers each holding their own geometry and
   // material is 548 GPU objects that never change; cloning a mesh reuses both.
-  var ARROW_HEAD_R = 0.30;
+  // Measured rather than guessed: at 0.30 the head drew 2 px across at the
+  // opening view, which is too small to tell two fanned arrows apart - the
+  // splay was there and could not be seen. 0.42 puts it near 3 px far out
+  // and ~19 px (2% of the viewport) at the deepest zoom, which is visible
+  // without sitting on the site. The old cone was 105 km wide and drew 5.5 px
+  // there, so this is still well under half of what was called ungainly.
+  var ARROW_HEAD_R = 0.42;
   var _geoHead = null, _geoShaft = null, _mats = {};
 
   function arrowGeometry() {
@@ -95,11 +101,14 @@
     // ConeGeometry points at +Y. The marker's +Y is radially outward, so the
     // head is flipped to aim back down at the ground and lifted until its tip
     // sits exactly on the surface - the tip is the marker's actual position.
-    _geoHead = new THREE.ConeGeometry(ARROW_HEAD_R, 0.95, 14);
+    _geoHead = new THREE.ConeGeometry(ARROW_HEAD_R, 1.15, 14);
     _geoHead.rotateX(Math.PI);
-    _geoHead.translate(0, 0.475, 0);
-    _geoShaft = new THREE.CylinderGeometry(0.055, 0.055, 1.75, 8);
-    _geoShaft.translate(0, 1.825, 0);
+    _geoHead.translate(0, 0.575, 0);
+    // The shaft is what makes a fanned cluster legible: the head of a leaning
+    // arrow barely moves (it sits at the tip end, which is the pivot), so it
+    // is the length of the shaft that turns a lean into a visible direction.
+    _geoShaft = new THREE.CylinderGeometry(0.07, 0.07, 2.10, 8);
+    _geoShaft.translate(0, 2.20, 0);
   }
 
   function arrowMaterial(col) {
@@ -120,7 +129,16 @@
   // between: markers shrink in world terms as you close in, while a distant
   // globe still reads as a globe with dots on it rather than a sphere of pins.
   var SIZE_REF = 240;      // camera-to-surface distance at the default view
-  var SIZE_POW = 0.65;
+  // The exponent decides what happens to the marker ON SCREEN as you close
+  // in. Apparent size goes as dist^(SIZE_POW - 1), so below 1.0 the marker
+  // GROWS across the view as you zoom: at 0.65 the arrowhead went from 0.3%
+  // of the viewport at the default view to 7.6% at the deepest zoom, sitting
+  // on top of the place it was supposed to be pointing at. Above 1.0 it
+  // shrinks away to nothing instead. 0.80 leaves a marker that is still
+  // clearly there at depth - roughly 2% of the view - while the ground under
+  // it opens up. The ramp pivots on SIZE_REF, so whatever the exponent, the
+  // default view is unchanged.
+  var SIZE_POW = 0.80;
   // The floor decides how far a zoom can pull two markers apart. At 0.12 the
   // head is ~2.3 km across, which parts the two Lucknow sites; the old 52 km
   // cone needed them 105 km apart. Lower still buys nothing - 69 pairs sit at
@@ -132,9 +150,108 @@
   // marking. DIST_MIN is the matching half of it: clamping dist at 1 unit
   // (64 km) stopped the formula shrinking anything below that altitude, so
   // the floor was doing all the work for the last four levels.
-  var SIZE_MIN = 0.0015, SIZE_MAX = 1.45;
+  // The floor has to sit below whatever the formula asks for at the closest
+  // the camera can get, or it quietly takes over and undoes the exponent:
+  // at 0.0015 the last few levels were all floor, which is the behaviour
+  // the exponent was changed to fix.
+  var SIZE_MIN = 0.0002, SIZE_MAX = 1.45;
   var DIST_MIN = 0.01;
   var _wp = new THREE.Vector3();
+
+  // ── which way is up, and which way does this one lean ──────────────────
+  // globe.gl is told objectFacesSurface(false), so it positions the marker
+  // group and leaves its orientation alone - the group's axes stay the
+  // WORLD's. An arrow built along +Y therefore pointed at the north pole
+  // from wherever it stood: 270 of the 274 markers were more than 20 degrees
+  // off their own local vertical, the median was 59 degrees and the worst
+  // was 168, which is upside down through the planet. The old cone was 105 km
+  // wide and hid it; a thin arrow cannot. Worse, two neighbours came out as
+  // two PARALLEL strokes lying across the ground rather than two pins
+  // standing at two points, which is most of why they read as one marker.
+  //
+  // So each marker's orientation is set here rather than left to globe.gl.
+  // It goes on the MESHES, not the group, for the same reason the scale
+  // does: the group's transform belongs to globe.gl.
+  var UP_Y = new THREE.Vector3(0, 1, 0);
+  var _r = new THREE.Vector3(), _t1 = new THREE.Vector3(), _t2 = new THREE.Vector3();
+  var _lean = new THREE.Vector3(), _axis = new THREE.Vector3();
+  var _qUp = new THREE.Quaternion(), _qFan = new THREE.Quaternion();
+
+  function orientationFor(d) {
+    var c = globe.getCoords(d.lat, d.lon, 0);
+    _r.set(c.x, c.y, c.z).normalize();
+    _qUp.setFromUnitVectors(UP_Y, _r);            // stand it on its own site
+    if (!d._tilt) return _qUp.clone();
+
+    // A tangent frame at the site. Which one is east and which north does
+    // not matter - the fan only needs the members of a cluster to lean in
+    // DIFFERENT directions, consistently.
+    _t1.crossVectors(UP_Y, _r);
+    if (_t1.lengthSq() < 1e-8) _t1.set(1, 0, 0);  // at the poles, pick any
+    _t1.normalize();
+    _t2.crossVectors(_r, _t1).normalize();
+    _lean.copy(_t2).multiplyScalar(Math.cos(d._az))
+         .addScaledVector(_t1, Math.sin(d._az)).normalize();
+    _axis.crossVectors(_r, _lean).normalize();
+    _qFan.setFromAxisAngle(_axis, d._tilt);
+    return _qFan.multiply(_qUp).clone();
+  }
+
+  // Markers that sit within FAN_KM of each other are drawn leaning apart,
+  // each on its own bearing, so a cluster reads as several places rather
+  // than one. The tip does not move - the rotation is about the marker's
+  // own tip, which IS the site - so nothing is displaced to achieve it and
+  // the hover target stays over the real coordinates. This is the honest
+  // version of the old "~2 km nudge", which moved the data to fix a drawing
+  // problem and was far too small to work anyway.
+  //
+  // 60 km because that is about what the arrowhead spans at the default
+  // view: closer than that and two markers genuinely overlap on screen.
+  var FAN_KM = 60, FAN_TILT = 0.70;   // ~40 degrees
+
+  function assignFans(list) {
+    var i, j, n = list.length, parent = [];
+    for (i = 0; i < n; i++) { parent.push(i); list[i]._az = 0; list[i]._tilt = 0; }
+    function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    var dLat = FAN_KM / 111.0;
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        if (Math.abs(list[i].lat - list[j].lat) > dLat) continue;
+        if (haversine(list[i], list[j]) > FAN_KM) continue;
+        var a = find(i), b = find(j);
+        if (a !== b) parent[a] = b;
+      }
+    }
+    var cl = {};
+    for (i = 0; i < n; i++) {
+      var k = find(i);
+      (cl[k] || (cl[k] = [])).push(i);
+    }
+    var fanned = 0, clusters = 0;
+    Object.keys(cl).forEach(function (k) {
+      var m = cl[k];
+      if (m.length < 2) return;
+      clusters++;
+      // Sorting by name keeps the assignment stable across reloads, so a
+      // given station always leans the same way and the picture does not
+      // reshuffle itself between visits.
+      m.sort(function (x, y) { return list[x].n < list[y].n ? -1 : 1; });
+      for (i = 0; i < m.length; i++) {
+        list[m[i]]._az = (i / m.length) * Math.PI * 2;
+        list[m[i]]._tilt = FAN_TILT;
+        fanned++;
+      }
+    });
+    return { clusters: clusters, fanned: fanned };
+  }
+
+  function haversine(a, b) {
+    var R = 6371, p1 = a.lat * Math.PI / 180, p2 = b.lat * Math.PI / 180;
+    var dp = p2 - p1, dl = (b.lon - a.lon) * Math.PI / 180;
+    var x = Math.sin(dp / 2) * Math.sin(dp / 2) +
+            Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)));
+  }
 
   function coneMesh(d) {
     arrowGeometry();
@@ -145,6 +262,10 @@
     var shaft = new THREE.Mesh(_geoShaft, mat);
     g.add(head);
     g.add(shaft);
+
+    var q = orientationFor(d);
+    head.quaternion.copy(q);
+    shaft.quaternion.copy(q);
 
     // The handler goes on the MESHES, not on the group. three.js calls
     // onBeforeRender only on renderable objects, and a Group is a transform
@@ -532,6 +653,13 @@
     });
   }
 
+  // --- what the crosshair is pointing at --------------------------------------
+  // The camera's longitude accumulates as the globe is spun, so after a few
+  // turns pointOfView reports 437 degrees rather than 77.
+  function wrapLon(v) { return ((((v + 180) % 360) + 360) % 360) - 180; }
+  function fmtLat(v) { return Math.abs(v).toFixed(3) + '\u00b0' + (v < 0 ? 'S' : 'N'); }
+  function fmtLon(v) { var w = wrapLon(v); return Math.abs(w).toFixed(3) + '\u00b0' + (w < 0 ? 'W' : 'E'); }
+
   // --- zoom ------------------------------------------------------------------
   function clampL(v) { return v < 0 ? 0 : v > LEVELS - 1 ? LEVELS - 1 : v; }
   function altForLevel(L) { return ALT_MAX_KM / Math.pow(2, clampL(L)); }
@@ -559,6 +687,8 @@
     }
     // Political mode wants no imagery, but it still wants the near plane
     // walked down - clipping is a camera fault, not a texture one.
+    var ce = document.getElementById('lm-centre');
+    if (ce) ce.textContent = fmtLat(pov.lat) + '  ' + fmtLon(pov.lng);
     if (tiles) { if (political) tiles.tuneCamera(altKm); else tiles.update(pov, altKm); }
     var ie = document.getElementById('lm-zimg');
     if (ie && tiles) ie.textContent = political ? 'political' : (tiles.label || 'base texture');
@@ -600,6 +730,13 @@
     // Dolly in proportion to how close the camera already is, or the last few
     // levels take dozens of wheel clicks to cross.
     controls.zoomSpeed = 1.0;
+    // Every other globe on the site damps its controls; this one did not, so
+    // a drag stopped dead on mouse-up and each wheel click was a jump. The
+    // factor matches the rest of the site (sandbox 0.12, the others 0.10).
+    // globe.gl calls controls.update() in its own render loop, which is what
+    // damping needs in order to settle.
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.11;
 
     if (window.NazarTiles) {
       tiles = window.NazarTiles.attach(globe, {
@@ -610,13 +747,19 @@
       controls.addEventListener('change', onView);
     }
 
+    // Lean co-located markers apart before any of them is built: coneMesh
+    // reads the fan off the datum.
+    var fan = assignFans(sites);
+
     buildLegend();
     buildStyleButtons();
     setupFlythrough();
     setupSearch();
     setupZoom();
     onView();
-    document.getElementById('lm-status').textContent = sites.length + ' sites plotted';
+    document.getElementById('lm-status').textContent =
+      sites.length + ' sites plotted' +
+      (fan.clusters ? ' \u00b7 ' + fan.fanned + ' in ' + fan.clusters + ' clusters, fanned apart' : '');
     document.querySelector('.lm-toggle').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (b) setStyleMain(b.dataset.globe);
     });
@@ -631,6 +774,8 @@
       picked: function () { return picked; },
       active: function () { return active; },
       tiles: function () { return tiles; },
+      fans: function () { return sites.map(function (d) {
+        return { n: d.n, az: d._az, tilt: d._tilt }; }); },
       level: function () { return levelForAlt(globe.pointOfView().altitude * EARTH_KM); },
       goToLevel: goToLevel
     };
