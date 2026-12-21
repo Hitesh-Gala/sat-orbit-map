@@ -510,5 +510,72 @@ def main():
         print("   ", k, v)
 
 
+def notes_only():
+    """Rewrite the prose of an existing data/compendium.json, in place.
+
+    The remarks change far more often than the catalogue does -- a news pass
+    rewrites paragraphs for weeks after the orbital facts have settled -- and
+    the full build needs CelesTrak, which 403s repeat callers from one IP for
+    hours at a time.  Refetching 3.9 MB of SATCAT to change a sentence is both
+    the slow path and the one that fails when it is least convenient.
+
+    This is sound only because the note is a pure function of the satellite's
+    NAME: classify(), the curated file and compendium_notes.SATS are all keyed
+    on it, and `r` is assembled from those three and nothing else.  Every
+    other field is left exactly as the last full build wrote it, so this can
+    never invent orbital data.  It re-derives `r` and `rk` through the same
+    expressions main() uses, not a second copy of the rules.
+
+    Run a full build when the catalogue itself needs to move.
+    """
+    dest = os.path.join(ROOT, "data", "compendium.json")
+    doc = json.load(io.open(dest, encoding="utf-8"))
+
+    curated = {}
+    cur_path = os.path.join(HERE, "compendium_curated.json")
+    if os.path.exists(cur_path):
+        for rec in json.load(io.open(cur_path, encoding="utf-8")):
+            if rec.get("notes"):
+                curated[namekey(rec.get("name", ""))] = rec
+
+    changed = 0
+    for rec in doc["sats"]:
+        name = rec.get("n") or ""
+        spec = classify(name)
+        cur = curated.get(namekey(name))
+        series = ((spec or {}).get("series") or (cur or {}).get("series")
+                  or fallback_series(name))
+        r = (N.SATS.get(name.upper())
+             or (cur or {}).get("notes")
+             or (spec or {}).get("note")
+             or "")
+        if not r:
+            if rec.get("fo"):
+                r = ("<span class='flag flag-for'>FOREIGN</span>Launched by China for "
+                     + rec["fo"] + " from " + rec.get("ls", "") + ".")
+            else:
+                r = ("No public technical detail has been released for this satellite, and no "
+                     "series attribution is established in the open sources. Orbit, launch date "
+                     "and the COSPAR launch id are the available evidence \u2014 which is itself "
+                     "worth noting: an unexplained payload in a well-understood orbit is a "
+                     "data point, not a gap.")
+        rk = hashlib.sha1(r.encode("utf-8")).hexdigest()[:8]
+        r += reading_list(series)
+        if r != rec.get("r") or rk != rec.get("rk"):
+            changed += 1
+        rec["r"], rec["rk"] = r, rk
+
+    doc["built"] = date.today().isoformat()
+    tmp = dest + ".tmp"
+    with io.open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, dest)
+    print("rewrote notes in {} ({:,} satellites, {:,} changed, {:,} bytes)".format(
+        dest, len(doc["sats"]), changed, os.path.getsize(dest)))
+
+
 if __name__ == "__main__":
-    main()
+    if "--notes-only" in sys.argv[1:]:
+        notes_only()
+    else:
+        main()

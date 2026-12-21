@@ -165,7 +165,7 @@ SERIES = [
         "data shared internationally through the CBERS agreement.")),
 
     dict(pattern=r"^(HUANJING|HJ)[\s-]", series="Huanjing (Environment)", func="ENV", note=(
-        CIV + "<i>Huanjing</i> (环境, 'environment') — environmental protection and disaster-"
+        CIV + "<i>Huanjing</i> (环境, 'environment') — environmental protection and disaster- "
         "monitoring satellites carrying multispectral, hyperspectral, infrared and in the later "
         "pairs SAR instruments.")),
 
@@ -283,8 +283,8 @@ SERIES = [
     dict(pattern=r"^(DAMPE|HXMT|INSIGHT|EINSTEIN|SVOM|TAIJI|QUESS|MICIUS|MOZI|XUNTIAN)",
          series="Science mission", func="SCI", note=(
         CIV + "A dedicated science spacecraft rather than an applications satellite. China's "
-        "science line includes dark-matter particle detection (DAMPE), X-ray astronomy (Insight-"
-        "HXMT, Einstein Probe), gamma-ray burst work with France (SVOM) and the Micius quantum-"
+        "science line includes dark-matter particle detection (DAMPE), X-ray astronomy (Insight- "
+        "HXMT, Einstein Probe), gamma-ray burst work with France (SVOM) and the Micius quantum- "
         "communications experiment, which demonstrated satellite-relayed quantum key distribution "
         "for the first time.")),
 
@@ -360,7 +360,7 @@ SERIES = [
         "the first time a Chinese commercial space company was sanctioned over a conflict.")),
 
     dict(pattern=r"^HEAD", series="HEAD Aerospace", func="COM", note=(
-        COM_ + "HEAD Aerospace's constellation, carrying AIS ship-tracking and ADS-B aircraft-"
+        COM_ + "HEAD Aerospace's constellation, carrying AIS ship-tracking and ADS-B aircraft- "
         "tracking receivers alongside IoT relay — maritime and air domain awareness sold as a "
         "commercial data product.")),
 
@@ -388,11 +388,77 @@ SERIES = [
 # These override the series note.  Kept for the satellites that are
 # individually significant, individually reported, or individually odd.
 # ---------------------------------------------------------------------------
+def A(url, text):
+    """One external link, in the form the page expects.
+
+    Every remark that makes a claim should be followable, so these are
+    frequent; written out by hand the target/rel pair was getting dropped,
+    and a link that navigates the reader out of the catalogue and loses
+    their place is worse than no link.
+    """
+    return "<a href='%s' target='_blank' rel='noopener'>%s</a>" % (url, text)
+
+
+# ---------------------------------------------------------------------------
+# Shared prose for satellites that launched together.  A group launched on one
+# rocket into one orbit has one public record, and repeating it per tail number
+# would be three or six copies of the same paragraph that then drift apart when
+# one of them is corrected.  The per-satellite line goes in the entry; this
+# holds what they genuinely share.
+
+_SJ30 = ("Launched 19-Nov-2025 from Jiuquan on a Long March 2C, as a set of three built by "
+         "CASC's Shanghai Academy of Spaceflight Technology. "
+         + A('https://www.chinadaily.com.cn/a/202511/19/WS691d5186a310d6866eb2a49f.html',
+             'Chinese state media') +
+         " described the mission only as space-environment survey and technology demonstration, "
+         "which is the standard formula and settles nothing. Integrity ISR noted that the three "
+         "sit <b>nearly co-planar with a large number of Starlink satellites</b>; that is an "
+         "observation about geometry, not evidence of intent, and no purpose has been established.")
+
+_SY27 = ("One of <b>six Shiyan-27 satellites launched together on 18-Apr-2025</b> from Taiyuan on a "
+         "Long March 6A — the vehicle's first flight using wall-mounted multi-satellite "
+         "deployment, with the payloads arranged around a central structure rather than stacked. "
+         "They fly at roughly 1,000 km and 99.7°, grouped closely together. Chinese statements "
+         "describe only space-environment study and technology testing. Integrity ISR observed that "
+         "the group's orbits sit about 1° in RAAN from <b>Shiyan-6 03</b>, close enough that the "
+         "older satellite could image them — a plausible inspection-target arrangement, but an "
+         "inference from geometry rather than anything announced. Whether the six are intended to "
+         "fly in formation is <b>not established</b>.")
+
+_SY32 = ("One of three Shiyan-32 satellites launched 08-Nov-2025 on a <b>Long March 11 from a sea "
+         "platform</b> off Haiyang, into a low 432×450 km orbit at 53° — an inclination "
+         "and altitude unlike the sun-synchronous orbits most of the Shiyan series uses "
+         "(" + A('https://space.skyrocket.de/doc_sdat/sy-32.htm', "Gunter's Space Page") + "). "
+         "Official description: experiments in space-based technologies.")
+
+_TP = ("Part of China's <b>Tianping</b> (天平, ‘balance’) series, which is one of the "
+       "few PLA-adjacent programmes whose purpose Chinese sources state plainly: <b>calibration of "
+       "ground-based radar and radar cross-section measurement</b>, with secondary use for "
+       "ground-based optical imaging tests, low-orbit space-environment monitoring and the "
+       "correction of orbit-prediction models "
+       "(" + A('https://news.cgtn.com/news/2024-10-22/China-launches-Tianping-3-satellite-1xTRMyygN5C/p.html',
+               'CGTN on the Tianping-3 launch') + "). "
+       "A calibration sphere of known radar signature is how a radar network is made accurate, so "
+       "these are infrastructure for the <b>space surveillance system itself</b> rather than "
+       "sensors pointed at the ground. NAZAR classifies them RPO on orbital behaviour; the stated "
+       "mission is the better guide here.")
+
+_PRCTS = ("One flight of China's <b>reusable experimental spacecraft</b> — the uncrewed spaceplane "
+          "widely referred to as <i>Shenlong</i>, launched from Jiuquan on a Long March 2F and landed "
+          "horizontally at a runway site. Beijing publishes no specifications, no imagery and no "
+          "mission description beyond ‘technology verification’; everything known about the "
+          "flights comes from tracking and from Western defence reporting "
+          "(" + A('https://en.wikipedia.org/wiki/Chinese_reusable_experimental_spacecraft',
+                  'overview of the programme') + "). "
+          "The catalogue carries the flights under placeholder names because China has never "
+          "released one.")
+
+
 SATS = {
     # ---- TJS, one by one where open sources say something specific -------
     "TJS-1": MIL + "First of the cover-name series, October 2015, to GEO. Retrospectively read as "
              "the start of the Huoyan-1 missile early-warning line rather than a communications "
-             "test.",
+             "test. Grouped with <b>TJS-4 and TJS-9</b> as the suspected <b>Qianshao-3</b> signals-intelligence class — an open-source grouping, not a Chinese designation (<a href='https://en.wikipedia.org/wiki/Tongxin_Jishu_Shiyan' target='_blank' rel='noopener'>Tongxin Jishu Shiyan</a>, <a href='https://space.skyrocket.de/doc_sdat/tjs-1.htm' target='_blank' rel='noopener'>Gunter’s Space Page</a>). See TJS-9 for what its station-keeping shows.",
     "TJS-2": MIL + "January 2017. Widely assessed as the first <b>Qianshao-3</b> class SIGINT "
              "platform — a geostationary electronic-intelligence collector, the role the US fills "
              "with its Advanced Orion/Mentor spacecraft.",
@@ -412,7 +478,7 @@ SATS = {
     "TJS-14": MIL + "Launched 23-Jan-2025 and stationed at <b>18.4°E</b> — a slot over Africa, well "
               "west of China. McDowell's 2026 survey records it as possibly a <b>Huoyan</b> "
               "early-warning satellite; a westward slot suits watching launch areas that are not on "
-              "China's own doorstep.",
+              "China's own doorstep. <b>TJS-22 and TJS-26A were given the same official mission description</b> as this satellite, yet their orbits have nothing obvious in common with it — TJS-26A sits in an inclined geosynchronous orbit at about 7°. In this series the stated purpose does not track the hardware, which is the main reason the individual entries record behaviour rather than repeating the announcement.",
     "TJS-20": MIL + "23-Oct-2025, on a <b>Long March 5</b> from Wenchang. The heavy-lift "
               "vehicle is the tell: McDowell assesses the CZ-5-launched TJS satellites as likely "
               "SIGINT, possibly replacing the Qianshao-3 class with a larger-aperture successor. A "
@@ -475,7 +541,7 @@ SATS = {
     "SHIJIAN-17 (SJ-17)": DUAL + "Shijian-17, 2016, to GEO. One of the first Chinese spacecraft observed making "
              "deliberate close approaches to other satellites in the geostationary belt, tracked by "
              "commercial SSA operators. Officially an electric-propulsion and space-debris "
-             "observation technology test.",
+             "observation technology test. One of the Chinese GEO spacecraft whose manoeuvring drew sustained US attention; <a href='https://spacenews.com/an-in-orbit-game-of-cat-and-mouse-close-approaches-prompt-calls-for-communications-and-norms/' target='_blank' rel='noopener'>SpaceNews on the close-approach pattern in the belt</a> and the <a href='https://aerospace.csis.org/space-threat-assessment-2025/' target='_blank' rel='noopener'>CSIS Space Threat Assessment</a> both set it in that context.",
     "SHIJIAN-20 (SJ-20)": DUAL + "Shijian-20 — the DFH-5 heavy GEO bus demonstrator, China's largest "
              "communications platform, flown to prove the bus that later commercial and government "
              "payloads would use.",
@@ -487,7 +553,7 @@ SATS = {
              "counterspace capability, and it is cited as such in every serious assessment since. "
              "It has a second act: from mid-2025 it was the <b>target</b> of Shijian-25's "
              "servicing rendezvous, docked for several months and separating on 29-Nov-2025, "
-             "in what is assessed \u2014 not confirmed \u2014 to have been a GEO refuelling.",
+             "in what is assessed \u2014 not confirmed \u2014 to have been a GEO refuelling. Further reading on the 2022 tow: <a href='https://space4peace.org/chinas-shijian-21-towed-dead-satellite-to-a-high-graveyard-orbit/' target='_blank' rel='noopener'>a contemporaneous account of the BeiDou-2 G2 relocation</a>, and <a href='https://space.skyrocket.de/doc_sdat/sj-21.htm' target='_blank' rel='noopener'>Gunter’s Space Page on the spacecraft</a>. The Secure World Foundation’s <a href='https://swfound.org/counterspace/' target='_blank' rel='noopener'>annual counterspace assessment</a> is the standing reference for how this and comparable operations are read.",
     # Found by scripts/audit_compendium_notes.py --news, which is the point of
     # that script: the orbit was in our own data all along (MOL, 1,985-39,904 km)
     # and still read as an unremarkable Shijian.
@@ -550,6 +616,271 @@ SATS = {
              "nothing, no imagery of the intercept itself has been released, and no independent "
              "source has confirmed that anything was struck.",
 
+    # ---- added by the December 2026 news pass -----------------------------
+    # Every entry below was written from reporting published after the
+    # catalogue facts, and every URL in it was fetched and checked.  NSSDCA
+    # deep links and ISR University issue pages are deliberately absent: the
+    # first answers HTTP 200 with a page titled 'Errors and Messages', and
+    # the second 404s, so both are cited in prose instead.
+    "SHIJIAN-24 (SJ-24)": DUAL + "Launched 18-Nov-2026 (22:51 UTC; 19-Nov Beijing time) from <b>Taiyuan</b> on a Long "
+                 "March 2D into a sun-synchronous orbit of roughly 640–650 km at 97.8°. China named the "
+                 "satellite and said it reached its preset orbit, and has disclosed <b>nothing else</b> — "
+                 "no mission, no manufacturer, no imagery (<a href='https://interestingengineering.com/space/china-shijian-24-mystery-satellite-launch' "
+                 "target='_blank' rel='noopener'>Interesting Engineering</a>). Commentators note that a "
+                 "sun-synchronous orbit suits work needing consistent lighting, which is true of optical "
+                 "imaging and of a great deal else; treat it as <b>undeclared</b> rather than as inferred "
+                 "imaging.",
+    "SHIJIAN-26 (SJ-26)": DUAL + "Launched 29-May-2025 from Jiuquan on a Long March 4B into a ~700 km sun-synchronous "
+                 "orbit. Unusually for this series the <b>developers are named</b>: Harbin Institute of "
+                 "Technology, CAST's Aerospace Dongfanghong, and the Chinese Academy of Sciences' "
+                 "Changchun Institute of Optics, Fine Mechanics and Physics — an optics institute, which "
+                 "is the most substantive public clue to the payload (<a href='https://www.chinadaily.com.cn/a/202505/29/WS6837ee66a310a04af22c23c7.html' "
+                 "target='_blank' rel='noopener'>China Daily</a>). CASC describes it as remote sensing for "
+                 "land survey and environmental protection; <a href='https://spacenews.com/china-launches-classified-shijan-26-satellite-with-long-march-4b-rocket/' "
+                 "target='_blank' rel='noopener'>SpaceNews</a> calls it secretive. Both can be true, and "
+                 "the catalogue records the stated purpose without endorsing it as the whole of it.",
+    "SHIJIAN-28 (SJ-28)": DUAL + "Launched 30-Nov-2025 from <b>Wenchang</b> on a Long March 7A to geostationary orbit, "
+                 "where it sits near 35,788 km at about 4.1° inclination. Neither CASC nor state media "
+                 "gave any description of the payload at all, which is rare even for a classified Chinese "
+                 "launch; <a href='https://space.skyrocket.de/doc_sdat/sj-28.htm' target='_blank' "
+                 "rel='noopener'>Gunter's Space Page</a> guesses an experimental communications satellite "
+                 "and says so as a guess. The launch is notable on its own terms: CASC used a <b>new "
+                 "mobile launch platform</b> for the first time and cut the campaign from 35 days to 19 "
+                 "(<a href='https://spacenews.com/china-launches-classified-shijian-28-spacecraft-reusable-zhuque-3-rocket-faces-delay/' "
+                 "target='_blank' rel='noopener'>SpaceNews</a>). It followed within days of the "
+                 "Shijian-21/25 separation, and <b>no link between them has been established</b>.",
+    "SHIJIAN-19 (SJ-19)": CIV + "<b>China's first reusable satellite</b>, as distinct from the recoverable FSW capsules "
+                 "that preceded it. Launched 27-Sep-2024 from Jiuquan on a Long March 2D and recovered at "
+                 "the Dongfeng site in Inner Mongolia at 10:39 Beijing time on <b>11-Oct-2024</b> after "
+                 "about two weeks in orbit (<a href='https://spacenews.com/shijian-19-reusable-satellite-lands-after-2-weeks-in-space/' "
+                 "target='_blank' rel='noopener'>SpaceNews</a>). CNSA said it met its targets for "
+                 "reusability, payload ratio and re-entry; the capsule was recovered for study and "
+                 "possible refurbishment. Pre-flight descriptions put it at up to <b>15 flights</b> and "
+                 "about 500 kg of recoverable payload (<a href='https://space.skyrocket.de/doc_sdat/sj-19.htm' "
+                 "target='_blank' rel='noopener'>Gunter's Space Page</a>). It carried space-breeding "
+                 "experiments, technology validation payloads and several international payloads. The "
+                 "mission had slipped from a planned 2019.",
+    "SHIJIAN-30A (SJ-30A)": DUAL + _SJ30,
+    "SHIJIAN-30B (SJ-30B)": DUAL + _SJ30,
+    "SHIJIAN-30C (SJ-30C)": DUAL + _SJ30,
+    "TJS-9": MIL + "Launched 29-Dec-2021 from Xichang on a Long March 3B, on a CAST DFH-4-family bus. "
+                 "Grouped with TJS-1 and TJS-4 as the suspected <b>Qianshao-3</b> signals-intelligence "
+                 "class (<a href='https://en.wikipedia.org/wiki/Tongxin_Jishu_Shiyan' target='_blank' "
+                 "rel='noopener'>Tongxin Jishu Shiyan</a>). The SIGINT label is an <b>open-source guess "
+                 "that the catalogues themselves mark as a guess</b>, and nothing has confirmed it. What "
+                 "can be measured is behaviour: KeepTrack found its element sets over 89 days held a "
+                 "semi-major axis band <b>under 3 km wide</b>, which is deliberate, regular "
+                 "station-keeping rather than drift (<a href='https://keeptrack.space/satellite-of-the-day/sotd-2026-11-21' "
+                 "target='_blank' rel='noopener'>KeepTrack, 21-Nov-2026</a>) — a satellite being actively "
+                 "flown, and held precisely where its operator wants it.",
+    "TJS-13": MIL + "Launched 03-Dec-2024 and <b>the first TJS satellite not placed in geostationary "
+                 "orbit</b>: a Molniya-type ellipse of roughly 1,688×38,676 km at 63.4°, per US Space "
+                 "Force tracking (<a href='https://spacenews.com/china-expands-secretive-satellite-series-with-launch-of-tjs-15/' "
+                 "target='_blank' rel='noopener'>SpaceNews</a>). COMSPOC reports that TJS-13 "
+                 "<b>synchronised that orbit with Shiyan-10 01 and 02</b>, aligning inclination and "
+                 "argument of perigee (<a href='https://comspoc.com/videos/tjs-13-sy-10-01-02' "
+                 "target='_blank' rel='noopener'>COMSPOC analysis of TJS-13 and SY-10</a>), and Integrity "
+                 "ISR notes SY-10 01 manoeuvred unusually in the week before TJS-13 launched. A 63.4° "
+                 "Molniya orbit loiters over high northern latitudes, which fits <b>missile early "
+                 "warning</b> — the leading open-source assessment — with Arctic communications as the "
+                 "alternative. Neither is confirmed.",
+    "TJS-16": MIL + "Launched 29-Mar-2025 to geostationary orbit. Grouped with TJS-17 and TJS-19 by a "
+                 "behaviour all three share: Integrity ISR reports they have <b>not performed north–south "
+                 "station-keeping</b>, so their inclinations are growing under solar and lunar "
+                 "perturbation rather than being corrected. North–south control is the expensive half of "
+                 "holding a GEO slot, and declining to spend it is a choice about mission life or about "
+                 "what the satellite needs to do — it is not a malfunction. See <a href='https://www.integrityisr.com/' "
+                 "target='_blank' rel='noopener'>Integrity ISR</a>; the underlying newsletter issues are "
+                 "not durably linkable.",
+    "TJS-17": MIL + "Launched 10-Apr-2025 to geostationary orbit. Like TJS-16 and TJS-19 it is reported by "
+                 "Integrity ISR to be flying <b>without north–south station-keeping</b>, letting its "
+                 "inclination grow rather than correcting it. Chinese statements describe the TJS series "
+                 "only in communications-technology terms; the programme is widely read as military, and "
+                 "Beijing announces airspace closures the day before each launch and says little "
+                 "afterwards (<a href='https://en.wikipedia.org/wiki/Tongxin_Jishu_Shiyan' target='_blank' "
+                 "rel='noopener'>Tongxin Jishu Shiyan</a>).",
+    "TJS-19": MIL + "Launched 12-May-2025 to geostationary orbit. The best-documented TJS satellite in the "
+                 "open record, because two independent analyses caught it moving. KeepTrack described it "
+                 "on 07-Oct-2026 holding a near-circular GEO orbit of 35,761×35,814 km with its "
+                 "inclination <b>drifting uncorrected</b> toward 3.10° (<a href='https://keeptrack.space/satellite-of-the-day/sotd-2026-10-07' "
+                 "target='_blank' rel='noopener'>KeepTrack, 07-Oct-2026</a>). Days later an automated "
+                 "KeepTrack conjunction notice recorded a <b>departure</b>: a 7.21 m/s manoeuvre detected "
+                 "10-Oct-2026, leaving 141.3°E drifting <b>east at 2.54° per day</b> (<a href='https://keeptrack.space/ktoc-notice/kt-20261010-63924-dep-tjs-19-departure' "
+                 "target='_blank' rel='noopener'>KTOC notice KT-20261010-63924-DEP</a>). Integrity ISR "
+                 "independently reported the satellite lowered about 197 km, below the geostationary belt, "
+                 "starting the same eastward drift. <b>Two caveats.</b> The KeepTrack notice is "
+                 "machine-generated and marked awaiting confirmation. And the 07-Oct piece's own figures "
+                 "do not reconcile — a stated 0.68°/year rate against a 0.16° change implies about three "
+                 "months, not a year — so the <i>direction</i> of the inclination finding is sound and the "
+                 "rate should not be quoted as precise.",
+    "TJS-22": MIL + "Launched 09-Dec-2025 on a Long March 3B and parked in the geostationary belt near "
+                 "<b>66.5°E</b>, over the Indian Ocean (<a href='https://www.orbitalfocus.uk/Diaries/Launches/GeoSS/geo-PRCloc.php' "
+                 "target='_blank' rel='noopener'>Orbital Focus's register of Chinese GEO positions</a>). "
+                 "Published inclination figures disagree between 1.1° and 1.5°, which for a satellite "
+                 "under active station-keeping is the kind of spread different element-set ages produce. "
+                 "Official description matches the rest of the series: communications technology "
+                 "verification, with no detail.",
+    "TJS-24": MIL + "Launched 26-May-2026 from <b>Wenchang</b> on a Long March 7A. CASC said it would verify "
+                 "<b>multi-band, high-speed satellite communications</b> — more specific than most TJS "
+                 "statements, though still not a mission. It was first tracked in a steep transfer orbit "
+                 "(roughly 177 km perigee by 35,858 km apogee, e≈0.73) and subsequently circularised; "
+                 "trackers now list it near 35,787 km at 0.1–0.2° inclination (<a href='https://keeptrack.space/satellite/69235' "
+                 "target='_blank' rel='noopener'>KeepTrack live element sets</a>), i.e. <b>tightly "
+                 "station-kept</b>, unlike TJS-16/17/19.",
+    "TJS-26A": MIL + "Launched 23-Jun-2026 and reported on station in geosynchronous orbit at <b>107.5°E</b> "
+                 "by 12-Jul-2026. What makes it worth a separate note is the inclination: Integrity ISR "
+                 "records it placed in an <b>inclined orbit at about 7°</b>, which would be the highest of "
+                 "any TJS satellite other than the Molniya-orbit ones. An inclined geosynchronous orbit "
+                 "traces a daily figure-of-eight rather than hanging over one spot, giving coverage to "
+                 "higher latitudes at the cost of a fixed look angle. Its official description matches "
+                 "TJS-14 and TJS-22, but their orbits have nothing obvious in common — which is a reminder "
+                 "that the stated purpose in this series does not track the hardware.",
+    "YAOGAN-41": MIL + "Launched 15-Dec-2023 from Wenchang on a <b>Long March 5</b> — China's heavy lifter — "
+                 "under an <b>18.5 m payload fairing</b>, against the 12.3 m used previously. That fairing "
+                 "is the hard evidence: it was built for an unusually large spacecraft, estimated at "
+                 "around 10 tonnes (<a href='https://spacenews.com/china-launches-large-classified-optical-satellite-towards-geostationary-orbit/' "
+                 "target='_blank' rel='noopener'>SpaceNews</a>). Xinhua called it an optical "
+                 "remote-sensing satellite for land survey and disaster reduction and released no images. "
+                 "CSIS assesses that a geostationary optical satellite of this size could reach around "
+                 "<b>2.5 m resolution</b> and watch the entire Indo-Pacific continuously — persistent "
+                 "wide-area surveillance being something no low-orbit imager can do (<a href='https://www.csis.org/analysis/no-place-hide-look-chinas-geosynchronous-surveillance-capabilities' "
+                 "target='_blank' rel='noopener'>CSIS, No Place to Hide</a>). Some analysts argue the "
+                 "optical description is itself cover for a large SIGINT antenna. <b>Every capability "
+                 "figure here is an outside estimate</b>; China has published no specifications.",
+    "YAOGAN-47": MIL + "Launched 09-Dec-2025 from Jiuquan on a Long March 4B; about 1,500 kg. Chinese state "
+                 "media give the standard civil remote-sensing description. It earns a note because of a "
+                 "single contested claim: the <i>South China Morning Post</i>, citing <i>China Science "
+                 "Daily</i>, reported a <b>two-metre optical aperture</b> — approaching the 2.4 m of "
+                 "Hubble and of the US KH-11 — while stating plainly that it <b>could not verify that the "
+                 "aperture is actually aboard Yaogan-47</b> (<a href='https://www.scmp.com/news/china/science/article/3340036/could-chinas-yaogan-47-satellite-have-lens-wide-hubble-telescope' "
+                 "target='_blank' rel='noopener'>SCMP, framed as a question</a>). The headline is a "
+                 "question and the catalogue keeps it as one: <b>an unverified secondary report of a "
+                 "component</b>, recorded because the claim is circulating, not because it is established.",
+    "YAOGAN-50 03": MIL + "Launched 23-Oct-2026 from Taiyuan on a modified Long March 6A (<a href='https://en.people.cn/n3/2026/1024/c90000-20511935.html' "
+                 "target='_blank' rel='noopener'>People's Daily</a>). Xinhua gives land survey and "
+                 "disaster relief; launch databases file the mission as military remote sensing of unknown "
+                 "purpose, which KeepTrack notes is <b>their classification and not a Chinese "
+                 "designation</b>. Its orbit is the interesting part: noticeably <b>eccentric at 920×981 "
+                 "km</b> where 01 and 02 fly nearly circular 952×953 km orbits (<a href='https://keeptrack.space/deep-dive/yaogan-50' "
+                 "target='_blank' rel='noopener'>KeepTrack's deep dive on the series</a>). Note the series "
+                 "is <b>launched one at a time</b> — unlike the Yaogan-40 and -49 triplets, it is not a "
+                 "formation.",
+    "YAOGAN-50 04": MIL + "Launched 27-Nov-2026, the fourth of the series and, like the others, a <b>single "
+                 "satellite rather than a triplet</b> (<a href='https://keeptrack.space/deep-dive/yaogan-50' "
+                 "target='_blank' rel='noopener'>KeepTrack's deep dive on Yaogan-50</a>). The series "
+                 "carries the standard civil remote-sensing description from Chinese state media and a "
+                 "military classification in Western launch databases; the catalogue records both and "
+                 "settles neither. Its sibling <b>Yaogan-50 02 broke up in orbit in September 2026</b> — "
+                 "see that entry, and NAZAR's Debris Tracker.",
+    "YAOGAN-50 05": MIL + "Launched <b>19-Dec-2026</b> Beijing time from Taiyuan — two days before this catalogue "
+                 "was last built, and the most recent Chinese payload it carries (<a href='https://thedefensepost.com/2026/12/19/china-launches-fifth-yaogan-50-satellite-from-taiyuan/' "
+                 "target='_blank' rel='noopener'>The Defense Post</a>). Fifth of the series, launched "
+                 "singly like the rest. Nothing is yet known of its orbit or behaviour beyond the launch "
+                 "itself; the entry exists so that the row is not left reading as though the series "
+                 "stopped at 03.",
+    "TIANHUI 7": DUAL + "Launched 30-Dec-2025 from Jiuquan on a Long March 4B — the 622nd Long March flight, and "
+                 "the mission that <b>closed out China's record launch year</b> alongside Shijian-29. "
+                 "Built by CAST, about 1,000 kg, in a sun-synchronous orbit near 515 km. Stated purpose is "
+                 "geographic mapping, land-resource survey and scientific experiment (<a href='https://news.cgtn.com/news/2025-12-30/China-launches-new-mapping-satellite-1JwqSgvtG7u/p.html' "
+                 "target='_blank' rel='noopener'>CGTN</a>). The Tianhui series is China's dedicated "
+                 "<b>photogrammetric mapping</b> line, and precise mapping is inherently dual-use: the "
+                 "same stereo geodesy that makes a civil terrain model makes targeting coordinates. No "
+                 "instrument list has been published.",
+    "SHIYAN-27 OBJECT A": DUAL + _SY27,
+    "SHIYAN-27 OBJECT B": DUAL + _SY27,
+    "SHIYAN-27 OBJECT C": DUAL + _SY27,
+    "SHIYAN-27 OBJECT D": DUAL + _SY27,
+    "SHIYAN-27 OBJECT E": DUAL + _SY27,
+    "SHIYAN-27 OBJECT F": DUAL + _SY27,
+    "SHIYAN-30 01": MIL + "First of a pair launched 29-Sep-2025 from <b>Xichang</b>. Chinese reporting describes "
+                 "the Shiyan-30 satellites as testing Earth-observation technologies (<a href='https://news.cgtn.com/news/2026-03-13/China-successfully-launches-Shiyan-30-satellites-03-and-04-1LtDuMgjLk4/p.html' "
+                 "target='_blank' rel='noopener'>CGTN on the 03/04 launch</a>). Tracking analysts note "
+                 "that they occupy orbits <b>similar to the Yaogan-30 groups</b>, which are widely "
+                 "assessed as signals intelligence, and have speculated about a follow-on SIGINT role. "
+                 "That is an inference from orbital similarity and <b>not an official statement</b>.",
+    "SHIYAN-30 02": MIL + "Second of a pair launched 29-Sep-2025 from <b>Xichang</b>. Chinese reporting describes "
+                 "the Shiyan-30 satellites as testing Earth-observation technologies (<a href='https://news.cgtn.com/news/2026-03-13/China-successfully-launches-Shiyan-30-satellites-03-and-04-1LtDuMgjLk4/p.html' "
+                 "target='_blank' rel='noopener'>CGTN on the 03/04 launch</a>). Tracking analysts note "
+                 "that they occupy orbits <b>similar to the Yaogan-30 groups</b>, which are widely "
+                 "assessed as signals intelligence, and have speculated about a follow-on SIGINT role. "
+                 "That is an inference from orbital similarity and <b>not an official statement</b>.",
+    "SHIYAN-30 03": MIL + "Launched 12-Mar-2026 from Xichang on a Long March 2D with 04, six months after the first "
+                 "pair. Chinese reporting describes the Shiyan-30 satellites as testing Earth-observation "
+                 "technologies (<a href='https://news.cgtn.com/news/2026-03-13/China-successfully-launches-Shiyan-30-satellites-03-and-04-1LtDuMgjLk4/p.html' "
+                 "target='_blank' rel='noopener'>CGTN on the 03/04 launch</a>). Tracking analysts note "
+                 "that they occupy orbits <b>similar to the Yaogan-30 groups</b>, which are widely "
+                 "assessed as signals intelligence, and have speculated about a follow-on SIGINT role. "
+                 "That is an inference from orbital similarity and <b>not an official statement</b>.",
+    "SHIYAN-30 04": MIL + "Launched 12-Mar-2026 from Xichang on a Long March 2D with 03. Chinese reporting "
+                 "describes the Shiyan-30 satellites as testing Earth-observation technologies (<a href='https://news.cgtn.com/news/2026-03-13/China-successfully-launches-Shiyan-30-satellites-03-and-04-1LtDuMgjLk4/p.html' "
+                 "target='_blank' rel='noopener'>CGTN on the 03/04 launch</a>). Tracking analysts note "
+                 "that they occupy orbits <b>similar to the Yaogan-30 groups</b>, which are widely "
+                 "assessed as signals intelligence, and have speculated about a follow-on SIGINT role. "
+                 "That is an inference from orbital similarity and <b>not an official statement</b>.",
+    "SHIYAN-31": DUAL + "Launched 13-Oct-2025 on a Long March 2D. Its one concrete public detail is the payload: "
+                 "a <b>GC-2 camera developed by XIOPM</b>, the Chinese Academy of Sciences' Xi'an "
+                 "Institute of Optics and Precision Mechanics (<a href='https://space.skyrocket.de/doc_sdat/sy-31.htm' "
+                 "target='_blank' rel='noopener'>Gunter's Space Page</a>) — which makes this an optical "
+                 "mission rather than the unspecified ‘space environment’ the series label implies. "
+                 "<b>Sources disagree on the launch site</b>, Xichang against Jiuquan; the catalogue's own "
+                 "launch-site field is the better authority and the disagreement is noted rather than "
+                 "resolved here.",
+    "SHIYAN-32 01": DUAL + _SY32 + " <b>This satellite has not manoeuvred since reaching orbit and may have failed</b> — an open-source assessment from orbital behaviour, not an announcement. ",
+    "SHIYAN-32 02": DUAL + _SY32 + " <b>LeoLabs recorded this satellite releasing a sub-satellite on 17-Dec-2025</b>, which is a specific, dated, independently observed event of the kind the series' own description would never have told you about. ",
+    "SHIYAN-32 03": DUAL + _SY32,
+    "SHIYAN-12 01 (SY-12 01)": MIL + "One of a pair launched together to <b>geostationary orbit</b> on 23-Dec-2021, officially "
+                 "for space-environment detection and testing. Within weeks they were at the centre of the "
+                 "most closely watched US–China encounter in GEO: the American inspection satellite <b>USA "
+                 "270</b> closed on the pair, and the two Shiyan-12s <b>manoeuvred apart in opposite "
+                 "directions</b>, with one moving to put the US satellite between itself and the Sun — a "
+                 "sunlit viewing geometry, which is what an imaging satellite wants (<a href='https://spacenews.com/an-in-orbit-game-of-cat-and-mouse-close-approaches-prompt-calls-for-communications-and-norms/' "
+                 "target='_blank' rel='noopener'>SpaceNews on the encounter</a>). Reported closest "
+                 "approach figures vary from about 40 to 73 km and the <b>month is given as January or "
+                 "February 2022</b> depending on the account. Afterwards the two separated and have since "
+                 "patrolled a wide span of the belt. Nothing here is forbidden by space law, which is much "
+                 "of why the episode is cited in the norms debate.",
+    "SHIYAN-12 02 (SY-12 02)": MIL + "One of a pair launched together to <b>geostationary orbit</b> on 23-Dec-2021, officially "
+                 "for space-environment detection and testing. Within weeks they were at the centre of the "
+                 "most closely watched US–China encounter in GEO: the American inspection satellite <b>USA "
+                 "270</b> closed on the pair, and the two Shiyan-12s <b>manoeuvred apart in opposite "
+                 "directions</b>, with one moving to put the US satellite between itself and the Sun — a "
+                 "sunlit viewing geometry, which is what an imaging satellite wants (<a href='https://spacenews.com/an-in-orbit-game-of-cat-and-mouse-close-approaches-prompt-calls-for-communications-and-norms/' "
+                 "target='_blank' rel='noopener'>SpaceNews on the encounter</a>). Reported closest "
+                 "approach figures vary from about 40 to 73 km and the <b>month is given as January or "
+                 "February 2022</b> depending on the account. Afterwards the two separated and have since "
+                 "patrolled a wide span of the belt. Nothing here is forbidden by space law, which is much "
+                 "of why the episode is cited in the norms debate. This is the satellite reported to have "
+                 "taken the sunlit vantage on USA 270.",
+    "SHIYAN-10 01 (SY-10 01)": MIL + "Flies a <b>Molniya-type orbit</b>, unusual for the Shiyan series. COMSPOC reports that "
+                 "<b>TJS-13, launched 03-Dec-2024, synchronised its own Molniya orbit with this pair</b>, "
+                 "matching inclination and argument of perigee (<a href='https://comspoc.com/videos/tjs-13-sy-10-01-02' "
+                 "target='_blank' rel='noopener'>COMSPOC on TJS-13 and SY-10 01/02</a>) — two spacecraft "
+                 "from different cover-name programmes deliberately flown into the same loiter geometry "
+                 "over the northern hemisphere. Integrity ISR additionally records SY-10 01 manoeuvring "
+                 "unusually between 20–27-Nov-2024, in the week before TJS-13 launched. The purpose is not "
+                 "established; missile early warning is the leading open-source reading.",
+    "SHIYAN-10 02 (SY-10 02)": MIL + "Flies a <b>Molniya-type orbit</b>, unusual for the Shiyan series. COMSPOC reports that "
+                 "<b>TJS-13, launched 03-Dec-2024, synchronised its own Molniya orbit with this pair</b>, "
+                 "matching inclination and argument of perigee (<a href='https://comspoc.com/videos/tjs-13-sy-10-01-02' "
+                 "target='_blank' rel='noopener'>COMSPOC on TJS-13 and SY-10 01/02</a>) — two spacecraft "
+                 "from different cover-name programmes deliberately flown into the same loiter geometry "
+                 "over the northern hemisphere. Integrity ISR additionally records SY-10 01 manoeuvring "
+                 "unusually between 20–27-Nov-2024, in the week before TJS-13 launched. The purpose is not "
+                 "established; missile early warning is the leading open-source reading.",
+    "TIANPING 1A": DUAL + _TP,
+    "TIANPING 1B": DUAL + _TP,
+    "TIANPING 2A": DUAL + _TP,
+    "TIANPING 2B": DUAL + _TP,
+    "TIANPING 2C": DUAL + _TP,
+    "TIANPING 3A-01": DUAL + _TP,
+    "TIANPING 3B-01": DUAL + _TP,
+    "TIANPING 3B-02": DUAL + _TP,
+    "TIANPING-3A 02": DUAL + _TP,
+    "PRC TEST SPACECRAFT": MIL + _PRCTS + " <b>First flight, 04-Sep-2020</b>, and the shortest: two days in orbit before landing. It also released a small object before returning, the first hint that these flights deploy and retrieve subsatellites. ",
+    "PRC TEST SPACECRAFT 2": MIL + _PRCTS + " <b>Second flight, 04-Aug-2022.</b> Spent <b>276 days</b> in orbit, returning 08-May-2023, and manoeuvred repeatedly, releasing and re-approaching a companion object. ",
+    "PRC TEST SPACECRAFT 3": MIL + _PRCTS + " <b>Third flight, 14-Dec-2023</b>, returning in September 2024 after about nine months. ",
+    "PRC TEST SPACECRAFT 4": MIL + _PRCTS + " <b>Fourth flight, launched 07-Feb-2026 and, as of this catalogue build, still in orbit</b> — a US Defense Intelligence Agency report of 26-Oct-2026 assessed the mission as ongoing. It is the best-documented of the four, because the DIA published <b>a satellite photograph of the spaceplane in orbit with its payload bay doors open, docked to another spacecraft</b> (<a href='https://www.flightglobal.com/defence/2026/10/us-military-intelligence-agency-publishes-photo-of-chinese-spaceplane-in-orbit/' target='_blank' rel='noopener'>FlightGlobal on the DIA image</a>) — the first public image of the vehicle. LeoLabs tracked a new object near it in June 2026, and secondary accounts describe a re-rendezvous on 10-Sep-2026 and a recapture three days later; those last two should be treated as unconfirmed. ",
+
     # ---- historically important, kept even though gone -------------------
     "FENGYUN 1C": MIL + "<b>Destroyed on 11-Jan-2007</b> by a Chinese SC-19 direct-ascent "
                   "anti-satellite missile, at about 865 km — the single worst debris-generating "
@@ -571,7 +902,7 @@ SATS = {
                   "deliberately de-orbited under control in July 2019.",
     "YAOGAN-50 02": MIL + "Broke up in orbit in September 2026. CelesTrak published no fragment "
                  "element sets for the event, and the debris appears in NAZAR's Debris Tracker only "
-                 "through the Space-Track catalogue.",
+                 "through the Space-Track catalogue. The series is launched <b>one satellite at a time</b>, not as the triplets the Yaogan-40 and -49 groups use, and it now runs to 05 (19-Dec-2026). KeepTrack keeps a running analysis of the group’s orbits (<a href='https://keeptrack.space/deep-dive/yaogan-50' target='_blank' rel='noopener'>deep dive on Yaogan-50</a>).",
     "YUNHAI-1 02": DUAL + "<b>Struck by debris</b> in March 2021 — a fragment from a Russian Zenit-2 "
                    "upper stage launched in 1996 — in one of the very few confirmed, identified "
                    "satellite-debris collisions on record. The satellite survived and continued "
@@ -586,7 +917,7 @@ SATS = {
     "BEIDOU-2 G2": DUAL + "Failed after launch in 2009 and drifted uncontrolled through the "
                    "geostationary belt for over a decade — until <b>Shijian-21 docked with it in "
                    "January 2022</b> and towed it to a graveyard orbit. The clean-up target in the "
-                   "most-studied RPO operation China has conducted.",
+                   "most-studied RPO operation China has conducted. See the Shijian-21 entry for the tow itself, and <a href='https://space4peace.org/chinas-shijian-21-towed-dead-satellite-to-a-high-graveyard-orbit/' target='_blank' rel='noopener'>a contemporaneous account</a> of where it was moved to.",
 }
 
 # Flags for the status column, by what the catalogue can prove.
