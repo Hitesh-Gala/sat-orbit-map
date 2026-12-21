@@ -61,6 +61,24 @@
     .lm-sr .mt { display: block; color: var(--dim); font-size: 11.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lm-sr mark { background: rgba(255,207,92,.26); color: #ffe6a4; border-radius: 2px; }
     .lm-snone { padding: 7px 4px; color: var(--dim); font-size: 12.6px; }
+    .lm-zoom { display: flex; align-items: stretch; gap: 6px }
+    .lm-zoom button {
+      width: 34px; flex: none; font-size: 17px; line-height: 1;
+      background: #16202c; color: var(--text); border: 1px solid #2a3a4c;
+      border-radius: 7px; cursor: pointer;
+    }
+    .lm-zoom button:hover { background: #1d2a39; border-color: #3c5068 }
+    .lm-zread {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 1px; background: #121a24;
+      border: 1px solid #243242; border-radius: 7px; padding: 4px 0;
+    }
+    .lm-zread b { font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--accent) }
+    .lm-zread span { font: 11px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--dim) }
+    .lm-zimg { margin-top: 6px; font-size: 11px; color: var(--dim) }
+    .lm-zimg span { color: #9ec4e4 }
+    .lm-zcredit { margin-top: 3px; font-size: 10px; color: #5f7083; line-height: 1.35 }
+
     .lm-shint { font-size: 12.4px; color: var(--dim); line-height: 1.5; margin-top: 8px; }
 
     .lm-cat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -219,6 +237,18 @@
         <button type="button" class="active" data-globe="realistic">🌍 Realistic</button>
         <button type="button" data-globe="political">🗺 Political</button>
       </div>
+
+      <div class="label" style="margin: 12px 0 7px">Zoom</div>
+      <div class="lm-zoom" id="lm-zoom">
+        <button type="button" data-zoom="out" title="Zoom out">&minus;</button>
+        <div class="lm-zread">
+          <b id="lm-zl">0 / 16</b>
+          <span id="lm-zalt">&mdash;</span>
+        </div>
+        <button type="button" data-zoom="in" title="Zoom in">+</button>
+      </div>
+      <div class="lm-zimg">imagery: <span id="lm-zimg">base texture</span></div>
+      <div class="lm-zcredit" id="lm-zcredit"></div>
     </section>
 
     <section class="panel">
@@ -273,7 +303,8 @@
   <script src="https://unpkg.com/three@0.157.0/build/three.min.js"></script>
   <script src="https://unpkg.com/globe.gl@2.32.0/dist/globe.gl.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="launch-map.js?v=12"></script>
+  <script src="globe-tiles.js?v=2"></script>
+  <script src="launch-map.js?v=15"></script>
   <script src="nazar-bgm.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>

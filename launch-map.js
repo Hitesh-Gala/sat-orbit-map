@@ -125,7 +125,15 @@
   // head is ~2.3 km across, which parts the two Lucknow sites; the old 52 km
   // cone needed them 105 km apart. Lower still buys nothing - 69 pairs sit at
   // literally the same coordinates and no scaling can part those.
-  var SIZE_MIN = 0.12, SIZE_MAX = 1.45;
+  // The floor has to clear the deepest zoom, not just the middle of the
+  // range. At level 16 the camera is ~1.07 km up and about a kilometre of
+  // ground is in view, so a floor of 0.12 - a 4.6 km arrowhead - does not
+  // merely look large, it covers the whole screen and hides the thing it is
+  // marking. DIST_MIN is the matching half of it: clamping dist at 1 unit
+  // (64 km) stopped the formula shrinking anything below that altitude, so
+  // the floor was doing all the work for the last four levels.
+  var SIZE_MIN = 0.0015, SIZE_MAX = 1.45;
+  var DIST_MIN = 0.01;
   var _wp = new THREE.Vector3();
 
   function coneMesh(d) {
@@ -148,7 +156,7 @@
     function sizeTo(mesh) {
       mesh.onBeforeRender = function (renderer, scene, camera) {
         var dist = camera.position.distanceTo(g.getWorldPosition(_wp));
-        var k = Math.pow(Math.max(dist, 1) / SIZE_REF, SIZE_POW);
+        var k = Math.pow(Math.max(dist, DIST_MIN) / SIZE_REF, SIZE_POW);
         if (k < SIZE_MIN) k = SIZE_MIN; else if (k > SIZE_MAX) k = SIZE_MAX;
         // The search's pick is lifted out of its neighbours rather than
         // merely recoloured: on a crowded globe a colour change is invisible
@@ -222,7 +230,19 @@
   }
 
   // --- state ----------------------------------------------------------------
-  var globe, gGlobe, gModal, gContainer;
+  // Zoom levels. These are deliberately the SANDBOX's numbers - camera range
+  // 100.0168 to 1200 units, 17 levels each halving the eye height from about
+  // 70,000 km - so that "level 6" means the same thing on both pages. The
+  // globe already reached 64 km before any of this; what it could not do was
+  // show anything there, because one Blue Marble texture has no more detail
+  // to give. NazarTiles swaps in Esri imagery below ~1200 km, which is what
+  // makes closing in on two stations 7 km apart worth doing.
+  var EARTH_KM = 6371, GLOBE_R = 100;
+  var D_MIN = 100.0168, D_MAX = 1200;
+  var ALT_MAX_KM = (D_MAX - GLOBE_R) * (EARTH_KM / GLOBE_R);   // ~70,080
+  var LEVELS = 17;
+
+  var globe, gGlobe, gModal, gContainer, tiles = null;
   var countries = { features: [] }, sites = [], political = false;
   var active = {}; ORDER.forEach(function (k) { active[k] = true; });
   var picked = null;   // the site the search is pointing at, if any
@@ -232,6 +252,9 @@
     political = mode === 'political';
     if (political) globe.globeImageUrl(DARK).bumpImageUrl(null).polygonsData(countries.features);
     else globe.globeImageUrl(BLUE).bumpImageUrl(TOPO).polygonsData([]);
+    // Political mode is a diagram, not a photograph: imagery tiles under the
+    // country fills would be two answers to the same question at once.
+    if (tiles) { if (political) tiles.clear(); onView(); }
     document.querySelectorAll('.lm-toggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.globe === mode);
     });
@@ -509,12 +532,59 @@
     });
   }
 
+  // --- zoom ------------------------------------------------------------------
+  function clampL(v) { return v < 0 ? 0 : v > LEVELS - 1 ? LEVELS - 1 : v; }
+  function altForLevel(L) { return ALT_MAX_KM / Math.pow(2, clampL(L)); }
+  function levelForAlt(km) { return clampL(Math.log2(ALT_MAX_KM / Math.max(km, 0.2))); }
+
+  function goToLevel(L, ms) {
+    var pov = globe.pointOfView();
+    globe.pointOfView({ lat: pov.lat, lng: pov.lng,
+                        altitude: altForLevel(L) / EARTH_KM }, ms || 0);
+    // A transition drives the camera over several frames and OrbitControls
+    // only fires 'change' for its own input, so refresh the read-outs here.
+    if (ms) setTimeout(onView, ms + 30); else onView();
+  }
+
+  function onView() {
+    var pov = globe.pointOfView();
+    var altKm = pov.altitude * EARTH_KM;
+    var el = document.getElementById('lm-zl');
+    if (el) el.textContent = Math.round(levelForAlt(altKm)) + ' / ' + (LEVELS - 1);
+    var ae = document.getElementById('lm-zalt');
+    if (ae) {
+      ae.textContent = altKm < 10 ? altKm.toFixed(1) + ' km'
+                     : altKm < 999 ? Math.round(altKm) + ' km'
+                                   : Math.round(altKm).toLocaleString() + ' km';
+    }
+    // Political mode wants no imagery, but it still wants the near plane
+    // walked down - clipping is a camera fault, not a texture one.
+    if (tiles) { if (political) tiles.tuneCamera(altKm); else tiles.update(pov, altKm); }
+    var ie = document.getElementById('lm-zimg');
+    if (ie && tiles) ie.textContent = political ? 'political' : (tiles.label || 'base texture');
+  }
+
+  function setupZoom() {
+    var wrap = document.getElementById('lm-zoom');
+    if (!wrap) return;
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-zoom]');
+      if (!b) return;
+      goToLevel(Math.round(levelForAlt(globe.pointOfView().altitude * EARTH_KM)) +
+                (b.dataset.zoom === 'in' ? 1 : -1), 260);
+    });
+  }
+
   // --- boot -----------------------------------------------------------------
   function boot(data, geo, creds) {
     sites = data; countries = geo || { features: [] }; window.__globeCredits = creds || [];
     if (countries.features.length) computeChoropleth();
     var el = document.getElementById('globe');
-    globe = Globe()(el)
+    // logarithmicDepthBuffer can only be asked for when the renderer is
+    // built, and the 100.0168-to-1200 range needs it: without it the depth
+    // buffer has no precision left at the near end and the imagery z-fights
+    // with the globe itself.
+    globe = Globe({ rendererConfig: { logarithmicDepthBuffer: true, antialias: true } })(el)
       .backgroundImageUrl(NIGHT).globeImageUrl(BLUE).bumpImageUrl(TOPO)
       .showAtmosphere(true).atmosphereColor('#5aa9ff').atmosphereAltitude(0.16)
       .objectsData(sites).objectLat('lat').objectLng('lon').objectAltitude(0)
@@ -524,10 +594,28 @@
       .polygonLabel(function (f) { return '<div class="lm-country">' + esc(polyName(f)) + '</div>'; });
     globe.pointOfView({ lat: 25, lng: 10, altitude: 2.4 }, 0);
 
+    var controls = globe.controls();
+    controls.minDistance = D_MIN;
+    controls.maxDistance = D_MAX;
+    // Dolly in proportion to how close the camera already is, or the last few
+    // levels take dozens of wheel clicks to cross.
+    controls.zoomSpeed = 1.0;
+
+    if (window.NazarTiles) {
+      tiles = window.NazarTiles.attach(globe, {
+        onLabel: function (t) { tiles.label = t; }
+      });
+      var credit = document.getElementById('lm-zcredit');
+      if (credit) credit.textContent = window.NazarTiles.credit;
+      controls.addEventListener('change', onView);
+    }
+
     buildLegend();
     buildStyleButtons();
     setupFlythrough();
     setupSearch();
+    setupZoom();
+    onView();
     document.getElementById('lm-status').textContent = sites.length + ' sites plotted';
     document.querySelector('.lm-toggle').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (b) setStyleMain(b.dataset.globe);
@@ -541,7 +629,10 @@
       search: searchSites,
       goto: gotoSite,
       picked: function () { return picked; },
-      active: function () { return active; }
+      active: function () { return active; },
+      tiles: function () { return tiles; },
+      level: function () { return levelForAlt(globe.pointOfView().altitude * EARTH_KM); },
+      goToLevel: goToLevel
     };
   }
 
