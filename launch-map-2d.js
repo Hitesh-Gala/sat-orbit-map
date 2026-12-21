@@ -224,7 +224,12 @@
 
   // ---- boot -------------------------------------------------------------
   Promise.all([
-    fetch('data/launch-map.json').then(function (r) { return r.json(); }),
+    // ?v= because the data file has no other cache-buster: Pages serves it
+    // with a cache header, so without this a returning visitor keeps the
+    // copy they already have and never sees a marker that was added since.
+    // Bump it whenever data/launch-map.json changes. Same idiom as
+    // countries-110m.geojson.
+    fetch('data/launch-map.json?v=2').then(function (r) { return r.json(); }),
     fetch('data/countries-110m.geojson?v=2').then(function (r) { return r.json(); }).catch(function () { return null; }),
   ]).then(function (res) {
     SITES = res[0] || [];

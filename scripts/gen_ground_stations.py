@@ -500,6 +500,101 @@ NEW = [
       'Mars Mission - the first interplanetary mission run from an Arab ground '
       'station. Built in a decade from nothing, mostly by engineers trained abroad on '
       'the first satellites.', 10, '2006'),
+
+    # ==========================================================================
+    # EUROPE AND EAST ASIA - the national segments the layer had no marker for
+    #
+    # Found by asking which space-active countries carried no `ground` marker at
+    # all.  The United Kingdom was the clearest: it had a launch site, an agency,
+    # GNSS antennas and an observatory, and not one station - while running a
+    # military communications fleet from two of its own and hosting Europe's only
+    # commercial deep-space dish.  Luxembourg, Turkey, Finland, the Netherlands
+    # and Taiwan had nothing on the map of any kind.
+    # ==========================================================================
+    g('RAF Oakhanger', 51.112, -0.869, 'United Kingdom',
+      'Babcock / UK Space Command', TTC,
+      'The anchor station for Britain\u2019s Skynet military communications satellites, '
+      'and one of the oldest sites of its kind still working - it has been flying '
+      'Skynet since the first generation went up in 1969. The site is now split into '
+      'separate designations, one of them a terminal run on behalf of NATO. Airbus '
+      'held the service contract from 2003; Babcock took it over in 2024.', 135, '1967',
+      None, 'Several, including a NATO terminal', 'SHF, UHF'),
+
+    g('MOD Colerne', 51.439, -2.283, 'United Kingdom',
+      'Babcock / UK Space Command', TTC,
+      'The second Skynet station, and the prime support site for the Skynet 5 '
+      'spacecraft - 5A over the Indian Ocean, 5B and 5C over the Atlantic - with '
+      'Oakhanger working as the remote. Two stations several hundred kilometres '
+      'apart is the point: a fleet that carries a nation\u2019s military traffic cannot '
+      'be reachable from only one place.', 180, None,
+      'Azimghur Barracks, a British Army site, shares the former airfield.'),
+
+    g('Goonhilly Earth Station', 50.048, -5.182, 'United Kingdom',
+      'Goonhilly Earth Station Ltd', DEEP,
+      'The Cornish site that took the first live transatlantic television by satellite '
+      'in 1962. Its GHY-6 dish, a 32 m antenna built in 1985, was rebuilt with ESA '
+      'oversight and GBP 8.4m of public money into what is billed as the world\u2019s first '
+      'commercially run deep-space station, in service since 2021. It has tracked '
+      'Artemis I, Mars Express and the HAKUTO-R lunar lander, and worked alongside '
+      'ESA\u2019s Kourou antenna for Chandrayaan-3.', 110, '1962',
+      None, 'GHY-6, 32 m, plus a commercial teleport', 'S, X'),
+
+    g('SES Satellite Operations Centre, Betzdorf', 49.694, 6.330, 'Luxembourg',
+      'SES', GEO,
+      'Flies one of the largest commercial fleets in orbit from the grounds of a '
+      'country house, which is how SES began in 1985 with a single Astra satellite '
+      'and an argument that a small state could hold an orbital slot. The operations '
+      'centre is built to control up to a hundred spacecraft, and unusually it runs '
+      'two different kinds at once - the geostationary Astra fleet and the O3b '
+      'satellites in medium orbit, which never stop moving across the sky.', 280, '1985',
+      None, 'A large antenna field', 'C, Ku, Ka'),
+
+    g('T\u00fcrksat G\u00f6lba\u015f\u0131 Station', 39.790, 32.800, 'Turkey', 'T\u00fcrksat A.\u015e.', GEO,
+      'Turkey\u2019s satellite control centre, south of Ankara, flying the T\u00fcrksat '
+      'communications fleet along with a broadcast teleport, a communications '
+      'monitoring centre and a cryptography centre on the same ground. Capacity was '
+      'the constraint for years - the site could work no more than three satellites '
+      'at a time - and a backup able to take over control was built at Kahramankazan, '
+      'far enough away to survive whatever closes the main site.', 980, '1994',
+      None, None, 'C, Ku'),
+
+    g('Sodankyl\u00e4 Satellite Station', 67.368, 26.633, 'Finland',
+      'Finnish Meteorological Institute - Arctic Space Centre', POLAR,
+      'Finland\u2019s national satellite data centre, 100 km north of the Arctic Circle, '
+      'where a polar-orbiting satellite comes into view on almost every pass. Two '
+      '7.3 m high-rate systems and a 3.7 m dish added in 2021 pull down weather and '
+      'Earth-observation data, and the site hosts one of the Copernicus Sentinel '
+      'collaborative ground stations. It also sells passes commercially, which is how '
+      'a national met service ends up in the ground-segment business.', 180, None,
+      None, '2 \u00d7 7.3 m, 1 \u00d7 3.7 m', 'S, X'),
+
+    g('Burum Earth Station', 53.272, 6.228, 'Netherlands', 'Inmarsat / Viasat', GEO,
+      'A land earth station in Friesland that has carried Inmarsat traffic for more '
+      'than thirty years. Its work is distress and safety: the station is part of the '
+      'chain behind the maritime and aeronautical safety services that around 160,000 '
+      'ships and 13,000 aircraft depend on, which is a different kind of ground '
+      'station from one that flies a spacecraft - here the satellite is the telephone '
+      'exchange and the station is the switchboard.', 2, None,
+      None, 'A large antenna field', 'L, C'),
+
+    g('TASA Satellite Operations Control Centre, Hsinchu', 24.785, 121.003, 'Taiwan',
+      'Taiwan Space Agency (TASA)', GEO,
+      'Taiwan\u2019s satellite operations centre, at the agency\u2019s headquarters in the '
+      'Hsinchu science park. It has flown the FORMOSAT series since the 1990s, and '
+      'runs the FORMOSAT-7 constellation on XPSOC, a multi-satellite control system '
+      'written in Taiwan rather than bought in - a deliberate choice for a space '
+      'programme that cannot take continuity of foreign supply for granted. The '
+      'agency was the National Space Organization (NSPO) until it was renamed '
+      'in 2023.', 30, '1991',
+      'The Taiwan Space Agency\u2019s headquarters.'),
+
+    g('Chungli Ground Station', 24.968, 121.195, 'Taiwan',
+      'Taiwan Space Agency (TASA)', TTC,
+      'The domestic antenna that talks to Taiwan\u2019s satellites, worked alongside '
+      'overseas passes bought from the polar networks - FORMOSAT-5 was first heard '
+      'from Svalbard and then acquired here. A single home station is a real limit on '
+      'how often a low-orbiting satellite can be reached, which is why even a '
+      'self-reliant programme rents time at high latitudes.', 150, None),
 ]
 
 # Antenna sites that were filed under `facility`. Everything in the atlas with

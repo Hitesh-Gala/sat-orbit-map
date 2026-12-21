@@ -93,22 +93,50 @@
   // and ~19 px (2% of the viewport) at the deepest zoom, which is visible
   // without sitting on the site. The old cone was 105 km wide and drew 5.5 px
   // there, so this is still well under half of what was called ungainly.
-  var ARROW_HEAD_R = 0.42;
-  var _geoHead = null, _geoShaft = null, _mats = {};
+  // A head is read as bulky by its ASPECT, not its length: at radius 0.42 over
+  // a height of 1.15 the cone was wider than half its length and sat on the
+  // site like a blob. Narrowing it and lengthening it at the same time keeps
+  // the mark just as easy to see while turning it into a dart - 0.30 over
+  // 1.55 is 2.6 : 1 where the old one was 1.4 : 1 - so it reads as something
+  // pointing at the place rather than something covering it.
+  var ARROW_HEAD_R = 0.30, ARROW_HEAD_H = 1.55;
+  var ARM_LEN = 3.50;                       // tip to the end of the shaft
+  var _geoHead = null, _geoShaft = null, _geoHit = null, _geoTint = null, _mats = {};
 
   function arrowGeometry() {
     if (_geoHead) return;
     // ConeGeometry points at +Y. The marker's +Y is radially outward, so the
     // head is flipped to aim back down at the ground and lifted until its tip
     // sits exactly on the surface - the tip is the marker's actual position.
-    _geoHead = new THREE.ConeGeometry(ARROW_HEAD_R, 1.15, 14);
+    _geoHead = new THREE.ConeGeometry(ARROW_HEAD_R, ARROW_HEAD_H, 14);
     _geoHead.rotateX(Math.PI);
-    _geoHead.translate(0, 0.575, 0);
+    _geoHead.translate(0, ARROW_HEAD_H / 2, 0);
     // The shaft is what makes a fanned cluster legible: the head of a leaning
     // arrow barely moves (it sits at the tip end, which is the pivot), so it
     // is the length of the shaft that turns a lean into a visible direction.
-    _geoShaft = new THREE.CylinderGeometry(0.07, 0.07, 2.10, 8);
-    _geoShaft.translate(0, 2.20, 0);
+    _geoShaft = new THREE.CylinderGeometry(0.055, 0.055, 1.95, 8);
+    _geoShaft.translate(0, ARROW_HEAD_H + 0.975, 0);
+    _geoHit = new THREE.SphereGeometry(1, 10, 7);
+    // A unit disc lying in the ground plane: CircleGeometry is built in XY
+    // with its normal along +Z, so it is tipped onto its back to put the
+    // normal along +Y, which is what the site's own quaternion then maps to
+    // the local vertical.
+    _geoTint = new THREE.CircleGeometry(1, 44);
+    _geoTint.rotateX(-Math.PI / 2);
+  }
+
+  // The marker is a few pixels across, and a few pixels is not a target a
+  // hand can hit - which is why hovering a site to read what it does was
+  // mostly luck. Every marker therefore carries an invisible sphere that is
+  // held at a constant HIT_PX on screen whatever the zoom, so the thing you
+  // aim at stays the same size even as the arrow shrinks. It writes no
+  // colour and no depth, so it can never be seen and can never occlude;
+  // the raycaster does not care about either, which is the whole trick.
+  var HIT_PX = 26;
+  var _hitMat = null;
+  function hitMaterial() {
+    if (!_hitMat) _hitMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    return _hitMat;
   }
 
   function arrowMaterial(col) {
@@ -177,11 +205,17 @@
   var _lean = new THREE.Vector3(), _axis = new THREE.Vector3();
   var _qUp = new THREE.Quaternion(), _qFan = new THREE.Quaternion();
 
+  // Returns the whole local frame, because three different parts of the
+  // marker want different pieces of it: the arrow wants the leaning
+  // quaternion, the ground tint wants the upright one (a tint that leaned
+  // with its arrow would not be lying on the ground), and the hit sphere
+  // wants the direction the arrow actually points so it can sit on it.
   function orientationFor(d) {
     var c = globe.getCoords(d.lat, d.lon, 0);
     _r.set(c.x, c.y, c.z).normalize();
     _qUp.setFromUnitVectors(UP_Y, _r);            // stand it on its own site
-    if (!d._tilt) return _qUp.clone();
+    var up = _qUp.clone(), rad = _r.clone();
+    if (!d._tilt) return { lean: up, up: up, axis: rad.clone(), radial: rad };
 
     // A tangent frame at the site. Which one is east and which north does
     // not matter - the fan only needs the members of a cluster to lean in
@@ -194,7 +228,8 @@
          .addScaledVector(_t1, Math.sin(d._az)).normalize();
     _axis.crossVectors(_r, _lean).normalize();
     _qFan.setFromAxisAngle(_axis, d._tilt);
-    return _qFan.multiply(_qUp).clone();
+    var lean = _qFan.multiply(_qUp).clone();
+    return { lean: lean, up: up, axis: UP_Y.clone().applyQuaternion(lean), radial: rad };
   }
 
   // Markers that sit within FAN_KM of each other are drawn leaning apart,
@@ -208,6 +243,13 @@
   // 60 km because that is about what the arrowhead spans at the default
   // view: closer than that and two markers genuinely overlap on screen.
   var FAN_KM = 60, FAN_TILT = 0.70;   // ~40 degrees
+
+  // The ground tint: when it starts, when it is fully up, how strong it ever
+  // gets, how much of the viewport it spans and how far it floats above the
+  // surface. TINT_MAX is deliberately low - it is there to say "here", not to
+  // colour the ground, and anything heavier fights the imagery underneath it.
+  var TINT_ON = 10, TINT_FULL = 11.6, TINT_MAX = 0.17;
+  var TINT_FRAC = 0.13, TINT_LIFT = 0.005;   // 0.005 units = 318 m
 
   function assignFans(list) {
     var i, j, n = list.length, parent = [];
@@ -263,9 +305,30 @@
     g.add(head);
     g.add(shaft);
 
-    var q = orientationFor(d);
-    head.quaternion.copy(q);
-    shaft.quaternion.copy(q);
+    var fr = orientationFor(d);
+    head.quaternion.copy(fr.lean);
+    shaft.quaternion.copy(fr.lean);
+
+    // The target the pointer actually has to find. It rides at the middle of
+    // the arrow rather than on the site, so that in a fanned cluster each
+    // member's target leans away with its own shaft and the neighbours stay
+    // separately reachable - aiming at the arrow you can see is what picks it.
+    var hit = new THREE.Mesh(_geoHit, hitMaterial());
+    g.add(hit);
+
+    // The ground tint. Past TINT_ON it lights the patch the marker is
+    // pointing at, which is what keeps the place findable once the arrow is
+    // too small and too close to the camera to do the job on its own. It is
+    // lifted TINT_LIFT above the surface because the Esri imagery tiles sit
+    // at 0.00002 earth radii (127 m) and a patch at ground level is UNDER
+    // them; polygonOffset settles the remaining z-fighting.
+    var tint = new THREE.Mesh(_geoTint, new THREE.MeshBasicMaterial({
+      color: col, transparent: true, opacity: 0, depthWrite: false,
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4
+    }));
+    tint.quaternion.copy(fr.up);
+    tint.position.copy(fr.radial).multiplyScalar(TINT_LIFT);
+    g.add(tint);
 
     // The handler goes on the MESHES, not on the group. three.js calls
     // onBeforeRender only on renderable objects, and a Group is a transform
@@ -289,6 +352,35 @@
           mesh.material = mat;
         }
         mesh.scale.setScalar(k);
+
+        // Both extras hang off the head's handler rather than carrying their
+        // own. They need the same distance, and driving them from one place
+        // means they can never disagree about which frame they are in.
+        if (mesh !== head) return;
+        var h = (renderer.domElement && renderer.domElement.clientHeight) || 600;
+        var tan = Math.tan(camera.fov * Math.PI / 360);
+
+        // Constant on screen: the world size subtending p pixels of a viewport
+        // h pixels tall, at this distance, is p * 2 * tan(fov/2) * dist / h.
+        var arm = ARM_LEN * k;
+        var rHit = HIT_PX * tan * dist / h;       // radius, so no factor of 2
+        if (rHit < arm * 0.5) rHit = arm * 0.5;   // never smaller than the arrow
+        hit.scale.setScalar(rHit);
+        hit.position.copy(fr.axis).multiplyScalar(arm * 0.45);
+
+        // The tint fades in over a level and a half rather than switching on,
+        // because a patch of light appearing whole under the cursor reads as
+        // a fault. Scale 0 rather than visible=false: an invisible mesh stops
+        // running onBeforeRender, so it could never turn itself back on - and
+        // at zero scale its bounding sphere is a point, so it also drops out
+        // of the raycast, which is what keeps it from catching the pointer
+        // while it is not there to be seen.
+        var altKm = dist * (EARTH_KM / GLOBE_R);
+        var lvl = Math.log2(ALT_MAX_KM / Math.max(altKm, 0.2));
+        var f = (lvl - TINT_ON) / (TINT_FULL - TINT_ON);
+        f = f < 0 ? 0 : f > 1 ? 1 : f;
+        tint.material.opacity = TINT_MAX * f;
+        tint.scale.setScalar(f > 0 ? TINT_FRAC * tan * dist : 0);
       };
     }
     sizeTo(head);
@@ -782,7 +874,12 @@
   }
 
   Promise.all([
-    fetch('data/launch-map.json').then(function (r) { return r.json(); }),
+    // ?v= because the data file has no other cache-buster: Pages serves it
+    // with a cache header, so without this a returning visitor keeps the
+    // copy they already have and never sees a marker that was added since.
+    // Bump it whenever data/launch-map.json changes. Same idiom as
+    // countries-110m.geojson.
+    fetch('data/launch-map.json?v=2').then(function (r) { return r.json(); }),
     fetch('data/countries-110m.geojson?v=2').then(function (r) { return r.json(); }).catch(function () { return { features: [] }; }),
     fetch('data/globes/credits.json').then(function (r) { return r.json(); }).catch(function () { return []; }),
   ]).then(function (res) { boot(res[0], res[1], res[2]); })
