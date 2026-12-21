@@ -17,12 +17,13 @@
     launch:      { label: 'Launch site',            color: '#ff7a3c', icon: '🚀' },
     agency:      { label: 'Space agency HQ',        color: '#67c8ff', icon: '🏛' },
     training:    { label: 'Astronaut training',     color: '#ff6f9c', icon: '🧑‍🚀' },
-    facility:    { label: 'Mission control / DSN',  color: '#ffcf5c', icon: '📡' },
+    ground:      { label: 'Ground station',         color: '#ffcf5c', icon: '📡' },
+    facility:    { label: 'Mission control / R&D',  color: '#4a90e2', icon: '🏢' },
     gnss:        { label: 'GNSS ground station',    color: '#58d68d', icon: '🛰' },
     observatory: { label: 'Observatory',            color: '#c9a0ff', icon: '🔭' },
     icbm:        { label: 'ICBM / missile test',    color: '#ff4d4d', icon: '⚠️' },
   };
-  var ORDER = ['launch', 'agency', 'training', 'facility', 'gnss', 'observatory', 'icbm'];
+  var ORDER = ['launch', 'ground', 'agency', 'training', 'facility', 'gnss', 'observatory', 'icbm'];
   var PAL = ['#2e4a6b', '#3a5a54', '#5a4a6b', '#6b5a3a', '#3a6b5a', '#6b3a4a', '#43536b', '#5a6b3a'];
 
   // Pop-up globe styles. `layer` selects a data-driven look; otherwise textured.
@@ -53,7 +54,12 @@
     var t = CAT[d.t] || CAT.facility, rows = [];
     rows.push(row('Altitude', d.el != null ? fmt(d.el) + ' m' : '—'));
     if (d.ar != null) rows.push(row('Area', fmt(d.ar) + ' km²'));
-    if (d.t === 'launch' && d.la != null) rows.push(row('Launches', '≈ ' + fmt(d.la) + ' <span style="color:#7d93ab">(approx.)</span>'));
+    // Ground stations carry the two facts that decide what a site can work with.
+    if (d.ant) rows.push(row('Antennas', esc(d.ant)));
+    if (d.bd) rows.push(row('Bands', esc(d.bd)));
+    // The figure is The Space Devs' catalogued count for that location, not an
+    // all-time total - the old suborbital ranges flew far more than it shows.
+    if (d.t === 'launch' && d.la != null) rows.push(row('Launches', fmt(d.la) + ' <span style="color:#7d93ab">(Launch Library)</span>'));
     if (d.t === 'icbm' && d.la != null) rows.push(row('Test launches', '≈ ' + fmt(d.la)));
     if (d.est) rows.push(row('Established', d.est));
     if (d.op) rows.push(row('Operator', esc(d.op)));
@@ -258,7 +264,7 @@
     document.getElementById('lm-fly-gm').href =
       'https://www.google.com/maps/search/?api=1&query=' + d.lat + ',' + d.lon;
     document.getElementById('lm-fly').hidden = false;
-    var z = (d.t === 'agency' || d.t === 'gnss' || d.t === 'training') ? 14 : 13;
+    var z = (d.t === 'agency' || d.t === 'gnss' || d.t === 'training' || d.t === 'ground') ? 14 : 13;
     setTimeout(function () {
       var el = document.getElementById('lm-fly-map');
       if (typeof L === 'undefined') { el.innerHTML = '<div class="lm-fly-fallback">Map library didn’t load — use the buttons below to view the site.</div>'; return; }

@@ -11,12 +11,13 @@
     launch:      { label: 'Launch site',            color: '#ff7a3c', icon: '🚀' },
     agency:      { label: 'Space agency HQ',        color: '#67c8ff', icon: '🏛' },
     training:    { label: 'Astronaut training',     color: '#ff6f9c', icon: '🧑‍🚀' },
-    facility:    { label: 'Mission control / DSN',  color: '#ffcf5c', icon: '📡' },
+    ground:      { label: 'Ground station',         color: '#ffcf5c', icon: '📡' },
+    facility:    { label: 'Mission control / R&D',  color: '#4a90e2', icon: '🏢' },
     gnss:        { label: 'GNSS ground station',    color: '#58d68d', icon: '🛰' },
     observatory: { label: 'Observatory',            color: '#c9a0ff', icon: '🔭' },
     icbm:        { label: 'ICBM / missile test',    color: '#ff4d4d', icon: '⚠️' },
   };
-  var ORDER = ['launch', 'agency', 'training', 'facility', 'gnss', 'observatory', 'icbm'];
+  var ORDER = ['launch', 'ground', 'agency', 'training', 'facility', 'gnss', 'observatory', 'icbm'];
   var SVGNS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) {
@@ -105,7 +106,9 @@
     var row = function (k, v) { return '<div><span>' + k + '</span><b>' + v + '</b></div>'; };
     rows += row('Altitude', d.el != null ? fmt(d.el) + ' m' : '—');
     if (d.ar != null) rows += row('Area', fmt(d.ar) + ' km²');
-    if (d.t === 'launch' && d.la != null) rows += row('Launches', '≈ ' + fmt(d.la));
+    if (d.ant) rows += row('Antennas', esc(d.ant));
+    if (d.bd) rows += row('Bands', esc(d.bd));
+    if (d.t === 'launch' && d.la != null) rows += row('Launches', fmt(d.la) + ' <span style="color:#7d93ab">(Launch Library)</span>');
     if (d.t === 'icbm' && d.la != null) rows += row('Test launches', '≈ ' + fmt(d.la));
     if (d.est) rows += row('Established', esc(d.est));
     if (d.op) rows += row('Operator', esc(d.op));
