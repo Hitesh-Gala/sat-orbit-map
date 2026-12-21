@@ -337,20 +337,37 @@
   // too, which is what makes "emposat" or "norway" useful queries.
   var SEARCH_MAX = 24;
 
+  // Nobody types Troms\u00f8, Cuiab\u00e1 or O\u2019Higgins with the right character,
+  // so both sides of the comparison are folded to plain ASCII first. The fold is
+  // deliberately **one character in, one character out**: markHit() highlights
+  // the matched run by index in the original name, and a fold that changed the
+  // length (the obvious NFD-and-strip-marks one does) would slice it in the
+  // wrong place. \u00f8, \u00e6 and \u00df have no NFD decomposition at all and are mapped by hand.
+  var FOLD_ODD = { '\u00f8': 'o', '\u00d8': 'o', '\u00e6': 'a', '\u00c6': 'a', '\u00df': 's',
+                   '\u0111': 'd', '\u0110': 'd', '\u0142': 'l', '\u0141': 'l',
+                   '\u2018': "'", '\u2019': "'", '\u02bc': "'", '\u201c': '"', '\u201d': '"' };
+  function fold(t) {
+    return String(t == null ? '' : t).replace(/[^\x00-\x7F]/g, function (c) {
+      if (FOLD_ODD[c]) return FOLD_ODD[c];
+      var base = c.normalize ? c.normalize('NFD').charAt(0) : c;
+      return base.charCodeAt(0) < 128 ? base : c;
+    }).toLowerCase();
+  }
+
   function scoreSite(d, q) {
-    var n = d.n.toLowerCase();
+    var n = fold(d.n);
     if (n === q) return 0;
     if (n.indexOf(q) === 0) return 1;
     // a word inside the name, e.g. "dhawan" in "Satish Dhawan Space Centre"
     if (n.indexOf(' ' + q) >= 0 || n.indexOf('(' + q) >= 0) return 2;
     if (n.indexOf(q) >= 0) return 3;
-    if ((d.cty || '').toLowerCase().indexOf(q) >= 0) return 4;
-    if ((d.op || '').toLowerCase().indexOf(q) >= 0) return 5;
+    if (fold(d.cty).indexOf(q) >= 0) return 4;
+    if (fold(d.op).indexOf(q) >= 0) return 5;
     return -1;
   }
 
   function searchSites(q) {
-    q = (q || '').trim().toLowerCase();
+    q = fold((q || '').trim());
     if (q.length < 2) return [];
     var hits = [];
     sites.forEach(function (d) {
@@ -366,7 +383,7 @@
   // Mark the matched run in the name so a hit in a long station name is
   // visible without reading the whole row.
   function markHit(name, q) {
-    var i = name.toLowerCase().indexOf(q);
+    var i = fold(name).indexOf(q);
     if (i < 0) return esc(name);
     return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + q.length)) +
            '</mark>' + esc(name.slice(i + q.length));
@@ -374,7 +391,7 @@
 
   function renderResults(q) {
     var box = document.getElementById('lm-sres');
-    var qq = (q || '').trim().toLowerCase();
+    var qq = fold((q || '').trim());
     document.getElementById('lm-qclear').hidden = !qq;
     if (qq.length < 2) { box.innerHTML = ''; return; }
     var hits = searchSites(qq);
