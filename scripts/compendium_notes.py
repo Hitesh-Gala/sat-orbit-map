@@ -450,7 +450,7 @@ SATS = {
                    "specifications.",
     "GAOFEN-6": CIV + "June 2018. Wide-field agricultural monitoring, paired in orbit with "
                 "Gaofen-1 to tighten the revisit.",
-    "GAOFEN-7": CIV + "November 2019. Stereo mapping to 1:10,000 scale with a laser altimeter for "
+    "GAOFEN-7 01": CIV + "November 2019. Stereo mapping to 1:10,000 scale with a laser altimeter for "
                 "height control. <b>The last Gaofen with openly published technical detail</b>.",
     "GAOFEN-8": DUAL + "June 2015 — and the point the series goes dark. No resolution, no "
                 "instrument description and no imagery have been released for Gaofen-8 or for any "
@@ -484,14 +484,71 @@ SATS = {
              "the geostationary belt into a graveyard orbit several hundred kilometres above, then "
              "returned. Presented as debris mitigation, and it genuinely is one — but a vehicle "
              "that can grapple and move another country's satellite without consent is a "
-             "counterspace capability, and it is cited as such in every serious assessment since.",
+             "counterspace capability, and it is cited as such in every serious assessment since. "
+             "It has a second act: from mid-2025 it was the <b>target</b> of Shijian-25's "
+             "servicing rendezvous, docked for several months and separating on 29-Nov-2025, "
+             "in what is assessed \u2014 not confirmed \u2014 to have been a GEO refuelling.",
+    # Found by scripts/audit_compendium_notes.py --news, which is the point of
+    # that script: the orbit was in our own data all along (MOL, 1,985-39,904 km)
+    # and still read as an unremarkable Shijian.
+    "SHIJIAN-31 (SJ-31)": DUAL + "Launched 16-Jun-2026 into an orbit ComSpOC described as one it "
+             "had never seen before. It is a <b>Molniya-type ellipse with its apogee placed over "
+             "the equator</b> rather than over the northern hemisphere, which is what the shape is "
+             "normally for: at roughly 39,900 km the spacecraft is some 4,000 km above the "
+             "geostationary belt and moving slowly, so it drifts along the belt looking down at it. "
+             "Reporting puts the period near 12.5 hours and a full circuit of the belt at about "
+             "23 days, which would make it a <b>survey of every geostationary satellite there is</b>, "
+             "flown from a vantage no one has to station-keep for. Integrity ISR flagged the orbit "
+             "from Space-Track elements within ten days of launch; SpaceNews and <a href='https://keeptrack.space/space-brief/space-brief-2026-07-23' target='_blank' rel='noopener'>KeepTrack</a> "
+             "followed. CASC describes the satellite as space-environment research. The orbit is a "
+             "matter of public record and is not in dispute; what the spacecraft carries, and "
+             "whether it has closed on anything, is not known.",
+    "SHIJIAN-29A (SJ-29A)": DUAL + "One of a pair launched to GEO on 30-Dec-2025 and settled near "
+             "73\u00b0E. Their interest is less what they have done than who is watching: in March "
+             "2026 two US Space Force <b>GSSAP</b> inspectors, USA 324 and USA 325, took turns "
+             "station-keeping on the pair, one reportedly closing to about 63 km (<a href='https://spacenews.com/chinese-spacecraft-begin-rendezvous-and-proximity-operations-in-geostationary-orbit/' target='_blank' rel='noopener'>SpaceNews</a>). "
+             "The geostationary belt now has surveillance spacecraft watching surveillance "
+             "spacecraft, and this pair is one of the clearer examples.",
+    "SHIJIAN-29B (SJ-29B)": DUAL + "The second of the 30-Dec-2025 GEO pair near 73\u00b0E, shadowed with "
+             "its twin by US Space Force GSSAP inspectors in March 2026 (<a href='https://spacenews.com/chinese-spacecraft-begin-rendezvous-and-proximity-operations-in-geostationary-orbit/' target='_blank' rel='noopener'>SpaceNews</a>). See "
+             "Shijian-29A.",
     "SHIJIAN-23 (SJ-23)": DUAL + "Shijian-23, launched with two smaller companions. Subsequent manoeuvres in "
              "GEO have been followed closely by commercial trackers.",
     "SHIJIAN-25 (SJ-25)": DUAL + "Shijian-25, launched January 2025 to demonstrate <b>on-orbit refuelling and "
-             "life extension</b>. Through 2025 it was observed closing on Shijian-21 in GEO in a "
-             "long, carefully staged approach — the first Chinese satellite-servicing rendezvous "
-             "between two of its own spacecraft, and watched by Western trackers for exactly the "
-             "dual-use reason that refuelling hardware and grappling hardware are the same hardware.",
+             "life extension</b>. Through the first half of 2025 it was observed closing on "
+             "Shijian-21 in GEO in a long, carefully staged approach \u2014 the first Chinese "
+             "satellite-servicing rendezvous between two of its own spacecraft, and watched by "
+             "Western trackers for exactly the dual-use reason that refuelling hardware and "
+             "grappling hardware are the same hardware. Trackers assess that the two <b>docked</b> "
+             "in late June or early July 2025 and stayed mated for months, and COMSPOC observed "
+             "them <b>separating on 29-Nov-2025</b>, both manoeuvring under their own power "
+             "afterwards (<a href='https://spacenews.com/chinas-shijian-spacecraft-separate-after-pioneering-geosynchronous-orbit-refueling-tests/' target='_blank' rel='noopener'>SpaceNews</a>). That last detail is the substance of the claim: a "
+             "spacecraft that can still manoeuvre after months docked is consistent with having "
+             "been refuelled. No Chinese statement confirms a transfer took place, and the "
+             "inference rests on tracking data alone.",
+
+    # Shiyan-33 is the reason this page needed a per-satellite note at all: the
+    # series prose calls Shiyan "heterogeneous and poorly documented", which was
+    # still on screen for the one Shiyan that is the most reported Chinese space
+    # event of the year.
+    "SHIYAN-33": MIL + "Launched 27-Mar-2026 from Jiuquan on a Long March 2C and described by "
+             "Chinese state media as a space-environment experiment. In December 2026 <b>Reuters</b> "
+             "reported, citing anonymous sources, that Shiyan-33 had released a <b>kinetic "
+             "projectile at a missile launched from inside China</b> in late October \u2014 what "
+             "would be the first publicly known test of a <b>space-based missile interceptor</b> (<a href='https://www.twz.com/space/this-chinese-satellite-just-fired-a-space-based-anti-missile-interceptor-report' target='_blank' rel='noopener'>The War Zone's account of the Reuters report</a>). "
+             "Reuters could not establish whether it hit. Jonathan McDowell matched a missile "
+             "launch from <b>Taiyuan</b> at roughly 05:00 UTC on 31-Oct-2026 to a Shiyan-33 "
+             "overflight of the target area about fifteen minutes later; those overlapping ground "
+             "tracks are the only public circumstantial evidence, and the link is unconfirmed. "
+             "Adm. Samuel Paparo, commanding US forces in the Pacific, in <a href='https://www.twz.com/space/new-details-on-chinas-orbital-missile-interceptor-test-from-americas-top-pacific-general' target='_blank' rel='noopener'>later remarks</a> called it "
+             "the first Chinese use of a weapon from space and said the shot had been masked as a "
+             "surface-to-air launch. Earlier Chinese midcourse-defence tests are reported to have "
+             "flown the target from Taiyuan and the interceptor from Korla; what is said to be new "
+             "is that the interceptor came from orbit. Vantor (formerly Maxar) has published "
+             "imagery of the spacecraft, which is assessed as highly manoeuvrable. "
+             "<b>Treat the engagement as reported and uncorroborated</b>: Beijing has acknowledged "
+             "nothing, no imagery of the intercept itself has been released, and no independent "
+             "source has confirmed that anything was struck.",
 
     # ---- historically important, kept even though gone -------------------
     "FENGYUN 1C": MIL + "<b>Destroyed on 11-Jan-2007</b> by a Chinese SC-19 direct-ascent "

@@ -78,11 +78,51 @@
   }
 
   // Cone marker — apex points radially outward (objectFacesSurface(false)).
+  //
+  // The cone used to be a fixed 0.82 units across, which on a globe of radius
+  // 100 is about 52 km — so any two sites closer than ~104 km drew as one
+  // blob, and 149 of the 274 markers had at least one such neighbour. Zooming
+  // in did not help: a marker fixed in world units grows with the globe, so
+  // the gap and the markers enlarged together and never separated.
+  //
+  // Scaling with camera distance fixes that. The exponent is the whole point:
+  // at 1.0 the marker would hold an exactly constant pixel size, which keeps
+  // a far view as cluttered as it is now, and at 0 it is today's behaviour.
+  // 0.65 sits between — markers shrink in world terms as you close in, so
+  // neighbours pull apart, while a distant globe still reads as a globe with
+  // dots on it rather than a sphere of pins.
+  var SIZE_REF = 240;      // camera-to-surface distance at the default view
+  var SIZE_POW = 0.65;
+  // The floor is what decides how far a zoom can pull two markers apart: at
+  // 0.2 the cone is ~10 km across, so sites more than ~21 km apart separate
+  // cleanly, against ~105 km before. Lower buys little - 69 pairs sit at
+  // literally the same coordinates (Hartebeesthoek carries GPS and GLONASS
+  // antennas on one site) and no scaling can part those. Search is the
+  // answer there, which is why picking a result rings its marker.
+  var SIZE_MIN = 0.2, SIZE_MAX = 1.45;
+  var _wp = new THREE.Vector3();
+
   function coneMesh(d) {
     var col = (CAT[d.t] || CAT.facility).color;
     var geo = new THREE.ConeGeometry(0.82, 2.9, 18);
     var mat = new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 });
-    return new THREE.Mesh(geo, mat);
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.onBeforeRender = function (renderer, scene, camera) {
+      var dist = camera.position.distanceTo(mesh.getWorldPosition(_wp));
+      var k = Math.pow(Math.max(dist, 1) / SIZE_REF, SIZE_POW);
+      if (k < SIZE_MIN) k = SIZE_MIN; else if (k > SIZE_MAX) k = SIZE_MAX;
+      // A searched-for site is lifted out of its neighbours rather than merely
+      // recoloured: on a crowded globe a colour change is invisible until you
+      // have already found the thing it is marking.
+      if (d === picked) {
+        k *= 1.85;
+        mat.emissiveIntensity = 0.75 + 0.45 * Math.sin(Date.now() / 260);
+      } else if (mat.emissiveIntensity !== 0.45) {
+        mat.emissiveIntensity = 0.45;
+      }
+      mesh.scale.setScalar(k);
+    };
+    return mesh;
   }
 
   // --- point-in-polygon (for the choropleth) --------------------------------
@@ -129,6 +169,7 @@
   var globe, gGlobe, gModal, gContainer;
   var countries = { features: [] }, sites = [], political = false;
   var active = {}; ORDER.forEach(function (k) { active[k] = true; });
+  var picked = null;   // the site the search is pointing at, if any
   function visible() { return sites.filter(function (d) { return active[d.t]; }); }
 
   function setStyleMain(mode) {
@@ -288,6 +329,113 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) closeFlythrough(); });
   }
 
+
+  // --- search ---------------------------------------------------------------
+  // Ranked rather than alphabetical: a name that starts with the query is what
+  // the typist almost always means, so "tai" has to put Taiyuan above the
+  // stations whose notes merely mention it. Country and operator are searched
+  // too, which is what makes "emposat" or "norway" useful queries.
+  var SEARCH_MAX = 24;
+
+  function scoreSite(d, q) {
+    var n = d.n.toLowerCase();
+    if (n === q) return 0;
+    if (n.indexOf(q) === 0) return 1;
+    // a word inside the name, e.g. "dhawan" in "Satish Dhawan Space Centre"
+    if (n.indexOf(' ' + q) >= 0 || n.indexOf('(' + q) >= 0) return 2;
+    if (n.indexOf(q) >= 0) return 3;
+    if ((d.cty || '').toLowerCase().indexOf(q) >= 0) return 4;
+    if ((d.op || '').toLowerCase().indexOf(q) >= 0) return 5;
+    return -1;
+  }
+
+  function searchSites(q) {
+    q = (q || '').trim().toLowerCase();
+    if (q.length < 2) return [];
+    var hits = [];
+    sites.forEach(function (d) {
+      var sc = scoreSite(d, q);
+      if (sc >= 0) hits.push({ d: d, sc: sc });
+    });
+    hits.sort(function (a, b) {
+      return a.sc - b.sc || a.d.n.localeCompare(b.d.n);
+    });
+    return hits.map(function (h) { return h.d; });
+  }
+
+  // Mark the matched run in the name so a hit in a long station name is
+  // visible without reading the whole row.
+  function markHit(name, q) {
+    var i = name.toLowerCase().indexOf(q);
+    if (i < 0) return esc(name);
+    return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + q.length)) +
+           '</mark>' + esc(name.slice(i + q.length));
+  }
+
+  function renderResults(q) {
+    var box = document.getElementById('lm-sres');
+    var qq = (q || '').trim().toLowerCase();
+    document.getElementById('lm-qclear').hidden = !qq;
+    if (qq.length < 2) { box.innerHTML = ''; return; }
+    var hits = searchSites(qq);
+    if (!hits.length) {
+      box.innerHTML = '<div class="lm-snone">Nothing matches &ldquo;' + esc(q.trim()) + '&rdquo;.</div>';
+      return;
+    }
+    var shown = hits.slice(0, SEARCH_MAX);
+    box.innerHTML = shown.map(function (d) {
+      var c = CAT[d.t] || CAT.facility;
+      var meta = c.label + ' \u00b7 ' + esc(d.cty || '');
+      // Say so when a category is switched off, rather than flying to a marker
+      // that is not currently drawn and leaving the user looking at empty sea.
+      if (!active[d.t]) meta += ' \u00b7 hidden';
+      return '<button type="button" class="lm-sr" role="option" data-n="' + esc(d.n) + '">' +
+             '<span class="sw" style="background:' + c.color + ';color:' + c.color + '"></span>' +
+             '<span class="tx"><span class="nm">' + markHit(d.n, qq) + '</span>' +
+             '<span class="mt">' + meta + '</span></span></button>';
+    }).join('') +
+      (hits.length > shown.length
+        ? '<div class="lm-snone">&hellip; and ' + (hits.length - shown.length) + ' more \u2014 keep typing.</div>'
+        : '');
+  }
+
+  // Turn the globe to a site and ring it. The category is switched on first if
+  // it was off: flying to a hidden marker would otherwise land on blank ocean.
+  function gotoSite(d) {
+    if (!d) return;
+    if (!active[d.t]) {
+      active[d.t] = true;
+      var cb = document.querySelector('#lm-legend input[data-cat="' + d.t + '"]');
+      if (cb) cb.checked = true;
+      refreshMain();
+    }
+    picked = d;
+    globe.pointOfView({ lat: d.lat, lng: d.lon, altitude: 0.62 }, 900);
+    document.getElementById('lm-status').textContent =
+      d.n + ' \u2014 ' + (CAT[d.t] || CAT.facility).label.toLowerCase() +
+      (d.cty ? ', ' + d.cty : '') + '. Click the ringed marker for its details.';
+  }
+
+  function setupSearch() {
+    var input = document.getElementById('lm-q');
+    var box = document.getElementById('lm-sres');
+    input.addEventListener('input', function () { renderResults(input.value); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.lm-sr'); if (!b) return;
+      var d = sites.find(function (x) { return x.n === b.dataset.n; });
+      gotoSite(d);
+    });
+    // Enter on the box takes the top hit, so a known name needs no mouse.
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var hits = searchSites(input.value);
+      if (hits.length) { gotoSite(hits[0]); e.preventDefault(); }
+    });
+    document.getElementById('lm-qclear').addEventListener('click', function () {
+      input.value = ''; renderResults(''); picked = null; input.focus();
+    });
+  }
+
   // --- boot -----------------------------------------------------------------
   function boot(data, geo, creds) {
     sites = data; countries = geo || { features: [] }; window.__globeCredits = creds || [];
@@ -306,11 +454,22 @@
     buildLegend();
     buildStyleButtons();
     setupFlythrough();
+    setupSearch();
     document.getElementById('lm-status').textContent = sites.length + ' sites plotted';
     document.querySelector('.lm-toggle').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (b) setStyleMain(b.dataset.globe);
     });
     window.addEventListener('resize', function () { globe.width(el.clientWidth).height(el.clientHeight); });
+
+    window.__lm = {
+      globe: globe,
+      sites: function () { return sites; },
+      visible: visible,
+      search: searchSites,
+      goto: gotoSite,
+      picked: function () { return picked; },
+      active: function () { return active; }
+    };
   }
 
   Promise.all([
