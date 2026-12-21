@@ -77,52 +77,108 @@
     '</div>';
   }
 
-  // Cone marker — apex points radially outward (objectFacesSurface(false)).
+  // Arrow marker — a slim shaft with a head that points down at the site.
   //
-  // The cone used to be a fixed 0.82 units across, which on a globe of radius
-  // 100 is about 52 km — so any two sites closer than ~104 km drew as one
-  // blob, and 149 of the 274 markers had at least one such neighbour. Zooming
-  // in did not help: a marker fixed in world units grows with the globe, so
-  // the gap and the markers enlarged together and never separated.
+  // This replaced a solid cone 1.64 units across. On a globe of radius 100
+  // that is 105 km wide, which is simply bigger than the thing it marks: the
+  // two Lucknow sites are 6.9 km apart and drew as one lump. The arrow is
+  // 0.60 units across the head, and because the head tapers to a point at the
+  // surface the position it claims is a point rather than a blob.
   //
-  // Scaling with camera distance fixes that. The exponent is the whole point:
-  // at 1.0 the marker would hold an exactly constant pixel size, which keeps
-  // a far view as cluttered as it is now, and at 0 it is today's behaviour.
-  // 0.65 sits between — markers shrink in world terms as you close in, so
-  // neighbours pull apart, while a distant globe still reads as a globe with
-  // dots on it rather than a sphere of pins.
+  // Built once and shared. 274 markers each holding their own geometry and
+  // material is 548 GPU objects that never change; cloning a mesh reuses both.
+  var ARROW_HEAD_R = 0.30;
+  var _geoHead = null, _geoShaft = null, _mats = {};
+
+  function arrowGeometry() {
+    if (_geoHead) return;
+    // ConeGeometry points at +Y. The marker's +Y is radially outward, so the
+    // head is flipped to aim back down at the ground and lifted until its tip
+    // sits exactly on the surface - the tip is the marker's actual position.
+    _geoHead = new THREE.ConeGeometry(ARROW_HEAD_R, 0.95, 14);
+    _geoHead.rotateX(Math.PI);
+    _geoHead.translate(0, 0.475, 0);
+    _geoShaft = new THREE.CylinderGeometry(0.055, 0.055, 1.75, 8);
+    _geoShaft.translate(0, 1.825, 0);
+  }
+
+  function arrowMaterial(col) {
+    if (!_mats[col]) {
+      _mats[col] = new THREE.MeshLambertMaterial({
+        color: col, emissive: col, emissiveIntensity: 0.45
+      });
+    }
+    return _mats[col];
+  }
+
+  // The marker used to be a fixed size in world units, so it grew with the
+  // globe: the gap between two sites and the markers covering them enlarged
+  // together and zooming in never parted them. Scaling by camera distance is
+  // what makes a zoom useful. The exponent is the whole point - at 1.0 the
+  // marker would hold an exactly constant pixel size, which leaves a far view
+  // as cluttered as before, and at 0 it is the old behaviour. 0.65 sits
+  // between: markers shrink in world terms as you close in, while a distant
+  // globe still reads as a globe with dots on it rather than a sphere of pins.
   var SIZE_REF = 240;      // camera-to-surface distance at the default view
   var SIZE_POW = 0.65;
-  // The floor is what decides how far a zoom can pull two markers apart: at
-  // 0.2 the cone is ~10 km across, so sites more than ~21 km apart separate
-  // cleanly, against ~105 km before. Lower buys little - 69 pairs sit at
-  // literally the same coordinates (Hartebeesthoek carries GPS and GLONASS
-  // antennas on one site) and no scaling can part those. Search is the
-  // answer there, which is why picking a result rings its marker.
-  var SIZE_MIN = 0.2, SIZE_MAX = 1.45;
+  // The floor decides how far a zoom can pull two markers apart. At 0.12 the
+  // head is ~2.3 km across, which parts the two Lucknow sites; the old 52 km
+  // cone needed them 105 km apart. Lower still buys nothing - 69 pairs sit at
+  // literally the same coordinates and no scaling can part those.
+  var SIZE_MIN = 0.12, SIZE_MAX = 1.45;
   var _wp = new THREE.Vector3();
 
   function coneMesh(d) {
+    arrowGeometry();
     var col = (CAT[d.t] || CAT.facility).color;
-    var geo = new THREE.ConeGeometry(0.82, 2.9, 18);
-    var mat = new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.45 });
-    var mesh = new THREE.Mesh(geo, mat);
-    mesh.onBeforeRender = function (renderer, scene, camera) {
-      var dist = camera.position.distanceTo(mesh.getWorldPosition(_wp));
-      var k = Math.pow(Math.max(dist, 1) / SIZE_REF, SIZE_POW);
-      if (k < SIZE_MIN) k = SIZE_MIN; else if (k > SIZE_MAX) k = SIZE_MAX;
-      // A searched-for site is lifted out of its neighbours rather than merely
-      // recoloured: on a crowded globe a colour change is invisible until you
-      // have already found the thing it is marking.
-      if (d === picked) {
-        k *= 1.85;
-        mat.emissiveIntensity = 0.75 + 0.45 * Math.sin(Date.now() / 260);
-      } else if (mat.emissiveIntensity !== 0.45) {
-        mat.emissiveIntensity = 0.45;
-      }
-      mesh.scale.setScalar(k);
-    };
-    return mesh;
+    var mat = arrowMaterial(col);
+    var g = new THREE.Group();
+    var head = new THREE.Mesh(_geoHead, mat);
+    var shaft = new THREE.Mesh(_geoShaft, mat);
+    g.add(head);
+    g.add(shaft);
+
+    // The handler goes on the MESHES, not on the group. three.js calls
+    // onBeforeRender only on renderable objects, and a Group is a transform
+    // that is never drawn - hung on the group it simply never fires, and
+    // every marker silently stays at scale 1. Scaling each mesh works out
+    // the same, because both geometries are built about the group's origin,
+    // which is the arrow's tip: scaling them scales the arrow about the
+    // point it is marking rather than about its middle.
+    function sizeTo(mesh) {
+      mesh.onBeforeRender = function (renderer, scene, camera) {
+        var dist = camera.position.distanceTo(g.getWorldPosition(_wp));
+        var k = Math.pow(Math.max(dist, 1) / SIZE_REF, SIZE_POW);
+        if (k < SIZE_MIN) k = SIZE_MIN; else if (k > SIZE_MAX) k = SIZE_MAX;
+        // The search's pick is lifted out of its neighbours rather than
+        // merely recoloured: on a crowded globe a colour change is invisible
+        // until you have already found the thing it is marking.
+        if (d === picked) {
+          k *= 1.85;
+          mesh.material = pulseMaterial(col);
+        } else if (mesh.material !== mat) {
+          mesh.material = mat;
+        }
+        mesh.scale.setScalar(k);
+      };
+    }
+    sizeTo(head);
+    sizeTo(shaft);
+    return g;
+  }
+
+  // One material, handed to whichever marker is currently picked - only ever
+  // one at a time. The pulse cannot go on the shared per-colour material,
+  // because every marker of that colour would pulse along with it.
+  var _pulseMat = null;
+  function pulseMaterial(col) {
+    if (!_pulseMat) {
+      _pulseMat = new THREE.MeshLambertMaterial({ color: col, emissive: col });
+    }
+    _pulseMat.color.set(col);
+    _pulseMat.emissive.set(col);
+    _pulseMat.emissiveIntensity = 0.75 + 0.45 * Math.sin(Date.now() / 260);
+    return _pulseMat;
   }
 
   // --- point-in-polygon (for the choropleth) --------------------------------
@@ -228,7 +284,7 @@
   function ensureGlobe() {
     if (gGlobe) return;
     gGlobe = Globe()(gContainer)
-      .objectLat('lat').objectLng('lon').objectAltitude(0.012).objectFacesSurface(false)
+      .objectLat('lat').objectLng('lon').objectAltitude(0).objectFacesSurface(false)
       .objectThreeObject(coneMesh).objectLabel(tip).onObjectClick(openFlythrough)
       .polygonSideColor(function () { return 'rgba(0,0,0,0)'; }).polygonAltitude(0.006)
       .hexBinPointLat(function (d) { return d.lat; }).hexBinPointLng(function (d) { return d.lon; })
@@ -461,7 +517,7 @@
     globe = Globe()(el)
       .backgroundImageUrl(NIGHT).globeImageUrl(BLUE).bumpImageUrl(TOPO)
       .showAtmosphere(true).atmosphereColor('#5aa9ff').atmosphereAltitude(0.16)
-      .objectsData(sites).objectLat('lat').objectLng('lon').objectAltitude(0.012)
+      .objectsData(sites).objectLat('lat').objectLng('lon').objectAltitude(0)
       .objectFacesSurface(false).objectThreeObject(coneMesh).objectLabel(tip).onObjectClick(openFlythrough)
       .polygonsData([]).polygonCapColor(fillColor).polygonSideColor(function () { return 'rgba(0,0,0,0)'; })
       .polygonStrokeColor(function () { return 'rgba(190,210,230,0.35)'; }).polygonAltitude(0.006)
