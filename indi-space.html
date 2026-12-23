@@ -151,6 +151,23 @@
     .is-m-clash-row .why { margin-top: 6px; font-size: 16.5px; line-height: 1.55; color: #c2b09c; font-style: italic; }
     /* What the company's own website says today, kept apart from both the
        researched profile and the June slide. */
+    /* The 2026 record and the 2027 outlook. Two colours on purpose: amber for
+       what happened, violet for what is guessed, so a reader scrolling past
+       can tell at a glance which kind of claim they are looking at without
+       reading the heading. */
+    .is-m-y26 { border-left: 3px solid #e8b14a; padding-left: 14px; }
+    .is-m-y26 .is-m-h { color: #e8b14a; }
+    .is-m-y27 { border-left: 3px solid #a98bd8; padding-left: 14px; }
+    .is-m-y27 .is-m-h { color: #a98bd8; }
+    .is-m-y27 .y27-warn {
+      margin: 0 0 11px; padding: 8px 11px; border-radius: 7px;
+      background: rgba(169,139,216,.1); border: 1px solid rgba(169,139,216,.3);
+      font-size: 14.5px; line-height: 1.6; color: #c9b6e6;
+    }
+    .is-m-p.dim { color: var(--dim); font-size: 15px; }
+    .is-m-src.tight { margin-top: 10px; gap: 6px; }
+    .is-m-src.tight a { font-size: 13.5px; padding: 4px 9px; }
+
     .is-m-site { border-left: 3px solid #58d68d; padding-left: 14px; }
     .is-m-site .dw-when { margin-left: 8px; font-family: var(--mono); font-size: 14px; letter-spacing: .06em;
       text-transform: none; color: #8aa0b8; }
@@ -183,10 +200,10 @@
       <a class="is-sidebtn left" href="analogues.html" title="Map each company to the global firms doing the same work">
         <span class="ic">❉</span><span class="tx">Analogues</span></a>
       <h1 class="is-hero-title">India’s <b>Private Space</b> Ecosystem</h1>
-      <a class="is-sidebtn right" href="comparatives.html" title="Measured comparison - still being built">
-        <span class="ic">⚖</span><span class="tx">Comparatives</span></a>
+      <a class="is-sidebtn right" href="phoren.html" title="The foreign companies, on the same terms">
+        <span class="ic">🌏</span><span class="tx">Phoren</span></a>
     </div>
-    <p class="is-hero-sub">Founder stories and company vignettes — 105 firms turning an engineer’s idea, a student team that refused to disband, or a precision workshop into an industry. Tap any card for the story.</p>
+    <p class="is-hero-sub">Founder stories and company vignettes — 140 firms turning an engineer’s idea, a student team that refused to disband, or a precision workshop into an industry. Every dossier now carries what the company did in 2026 and an openly-labelled read on 2027. Tap any card for the story.</p>
     <div class="is-tricolor"></div>
   </header>
 
@@ -199,11 +216,13 @@
   <div class="is-empty" id="is-empty" hidden>No companies match your search.</div>
 
   <footer class="is-foot">
-    105 company vignettes: 36 compiled from <b>“People Behind India’s Private Space Industry”</b> (public-source research edition, research frozen 9&nbsp;Aug&nbsp;2026) and 69 more added from the <b>Indian NGEs DataWall</b> at IIC-10, 10–11&nbsp;June&nbsp;2026, where companies wrote their own slides. Fourteen of the original profiles carry that slide too — and where the two disagree, both readings are shown side by side rather than one being quietly overwritten. Each profile links to the company and its cited sources.
+    140 company dossiers: 36 compiled from <b>“People Behind India’s Private Space Industry”</b> (public-source research edition, research frozen 9&nbsp;Aug&nbsp;2026), 69 added from the <b>Indian NGEs DataWall</b> at IIC-10, 10–11&nbsp;June&nbsp;2026, where companies wrote their own slides, and 35 added in a December 2026 pass that swept the launch-adjacent and newly-funded tier the earlier two sources never reached. Fourteen of the original profiles carry a DataWall slide too — and where the two disagree, both readings are shown side by side rather than one quietly overwriting the other.
+    <br><br>
+    Every dossier now ends with two sections that are deliberately different <i>kinds</i> of claim. <b>In 2026</b> is a record, with links to follow; where nothing could be verified it says so rather than inventing a quiet year. <b>Outlook for 2027</b> is inference, labelled as such on every card, and each one prints the stated plan, contract or pattern it reasons from. Sixty-four carry a company-specific read; the rest carry a sector-level one, which is said plainly on the card.
   </footer>
 
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
-  <script src="indi-space.js?v=3"></script>
+  <script src="indi-space.js?v=4"></script>
 </body>
 </html>

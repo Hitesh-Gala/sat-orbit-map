@@ -272,8 +272,11 @@
   }
 
   Promise.all([
-    fetch('data/analogues.json').then(function (r) { return r.json(); }),
-    fetch('data/indi-space.json').then(function (r) { return r.json(); }),
+    // Both ?v= for the same reason as elsewhere on the site: these files carry
+    // no fingerprint in their names, so a returning visitor would otherwise be
+    // served whatever Pages cached for them. Bump on any change to either.
+    fetch('data/analogues.json?v=2').then(function (r) { return r.json(); }),
+    fetch('data/indi-space.json?v=2').then(function (r) { return r.json(); }),
     fetch('data/logos/_manifest.json').then(function (r) { return r.json(); }).catch(function () { return []; }),
   ]).then(function (res) {
     (res[2] || []).forEach(function (slug) { LOGOS[slug] = 1; });

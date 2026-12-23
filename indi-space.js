@@ -1,5 +1,5 @@
 // indi-space.js — NAZAR on India's private space ecosystem.
-// Loads data/indi-space.json (36 company vignettes parsed from the
+// Loads data/indi-space.json (140 company dossiers parsed from the
 // "People Behind India's Private Space Industry" volume) and renders a
 // filterable grid of cards, each opening a colourful, structured pop-up.
 (function () {
@@ -121,6 +121,38 @@
       h += '<div class="is-m-sec"><h3 class="is-m-h">📖 Origin story</h3>' +
         c.story.map(function (s, i) { return '<p class="is-m-p' + (i === 0 ? ' lead' : '') + '">' + esc(s) + '</p>'; }).join('') + '</div>';
     }
+    // What happened in 2026, and what 2027 is likely to hold. These are two
+    // different KINDS of claim and the page does not let them blur: the first
+    // is a record with links to follow, the second is inference. Every
+    // forecast therefore prints the ground it rests on, in the same block,
+    // and the heading says outlook rather than news. Where a company gave us
+    // nothing to go on, the section says so instead of being dropped - an
+    // absent section reads as an oversight, a stated absence reads as a fact
+    // about how little is public, which is itself worth knowing.
+    function linkRow(src) {
+      if (!src || !src.length) return '';
+      return '<div class="is-m-src tight">' + src.map(function (x) {
+        return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" title="' +
+               esc(x.text || '') + '">' + esc(x.text || host(x.url)) + ' \u2197</a>';
+      }).join('') + '</div>';
+    }
+    if (c.dev2026 && (c.dev2026.items || []).length) {
+      h += '<div class="is-m-sec is-m-y26"><h3 class="is-m-h">\ud83d\udcc5 In 2026</h3>' +
+        '<ul class="is-m-ach">' + c.dev2026.items.map(function (a) {
+          return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
+        (c.dev2026.note ? '<p class="is-m-p dim">' + esc(c.dev2026.note) + '</p>' : '') +
+        linkRow(c.dev2026.src) + '</div>';
+    }
+    if (c.pred2027 && (c.pred2027.items || []).length) {
+      h += '<div class="is-m-sec is-m-y27"><h3 class="is-m-h">\ud83d\udd2d Outlook for 2027</h3>' +
+        '<div class="y27-warn">A projection, not a record. Each line below is an inference from ' +
+        'what the company has said or done, and it is wrong as readily as it is right.</div>' +
+        '<ul class="is-m-ach">' + c.pred2027.items.map(function (a) {
+          return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
+        (c.pred2027.basis ? '<p class="is-m-p dim"><b class="dw-k">Rests on \u2014</b> ' +
+          esc(c.pred2027.basis) + '</p>' : '') + '</div>';
+    }
+
     // Where the DataWall slide and the research card disagree, both are shown
     // rather than one quietly overwriting the other.
     if (c.clashes && c.clashes.length) {
@@ -214,7 +246,11 @@
     searchEl.addEventListener('input', function () { query = searchEl.value.trim(); renderGrid(); });
   }
 
-  fetch('data/indi-space.json')
+  // ?v= because the data file has no other cache-buster: Pages serves it with
+  // a cache header, so without this a returning visitor keeps the copy they
+  // already have and never sees a company or a section added since. Bump it
+  // whenever data/indi-space.json changes. Same idiom as launch-map.json.
+  fetch('data/indi-space.json?v=2')
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(boot)
     .catch(function (err) {

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, viewport-fit=cover">
+  <title>NAZAR · Phoren</title>
+  <script>
+    /* Soft gate: reached only after the password on the main page. Direct hits bounce home. */
+    try { if (sessionStorage.getItem('nazar.indispace') !== '1') location.replace('index.html'); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=52">
+  <style>
+    body.page-indispace { overflow-y: auto; }
+    :root { --cat: #67c8ff; }
+    .is-cat-launch { --cat: #ff7a3c; } .is-cat-sat { --cat: #67c8ff; } .is-cat-eo { --cat: #58d68d; }
+    .is-cat-rf { --cat: #c9a0ff; } .is-cat-heavy { --cat: #ffcf5c; } .is-cat-ssa { --cat: #ff6f9c; }
+
+    .is-hero { max-width: 1120px; margin: 0 auto; padding: 74px 22px 6px; text-align: center; }
+    .is-hero-tag { font-family: var(--mono); font-size: 18px; letter-spacing: .22em; text-transform: uppercase; color: #ff9f6a; }
+    .is-hero-title { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(39px, 5vw, 66px); line-height: 1.08; margin: 12px 0 8px; color: #fff; letter-spacing: .01em; }
+    .is-hero-title b { background: linear-gradient(100deg, #ff9933, #f4f4f4 45%, #4caf50); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    /* The headline keeps the middle; the two analytical pages sit on either
+       side of it, dropping below the title on a narrow screen. */
+    .is-title-row { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .is-title-row .is-hero-title { flex: 0 1 auto; margin: 12px 0 8px; }
+    .is-sidebtn { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+      min-width: 132px; padding: 13px 16px; border-radius: 13px; text-decoration: none;
+      background: rgba(103,200,255,.07); border: 1px solid #2b4663; color: #cbd8e6;
+      transition: background .15s, border-color .15s, transform .15s; }
+    .is-sidebtn:hover { background: rgba(103,200,255,.16); border-color: var(--accent); color: #fff; transform: translateY(-2px); }
+    .is-sidebtn .ic { font-size: 23px; line-height: 1; color: #67c8ff; }
+    .is-sidebtn.right .ic { color: #ffcf5c; }
+    .is-sidebtn .tx { font-family: 'Orbitron', sans-serif; font-size: 15px; letter-spacing: .13em;
+      text-transform: uppercase; }
+    @media (max-width: 760px) { .is-sidebtn { min-width: 118px; padding: 10px 13px; } .is-title-row { gap: 10px; } }
+    /* On a desktop the three stay on one line: the hero widens and the
+       headline wraps inside itself rather than pushing the buttons away. */
+    @media (min-width: 1100px) {
+      .is-hero { max-width: 1400px; }
+      .is-title-row { flex-wrap: nowrap; gap: 26px; }
+      .is-title-row .is-hero-title { flex: 1 1 auto; min-width: 0; }
+    }
+    .is-hero-sub { max-width: 720px; margin: 0 auto; font-size: 22.5px; line-height: 1.7; color: #b7c6d8; }
+    .is-tricolor { width: 120px; height: 5px; margin: 16px auto 0; border-radius: 3px; background: linear-gradient(90deg, #ff9933 0 33%, #f4f4f4 33% 66%, #138808 66% 100%); box-shadow: 0 0 18px rgba(255,153,51,.35); }
+
+    .is-controls { max-width: 1120px; margin: 22px auto 8px; padding: 0 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+    .is-filters { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+    .is-chip {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+      background: rgba(103,200,255,0.06); border: 1px solid #23374d; border-radius: 999px;
+      color: #9fb2c6; font-family: var(--mono); font-size: 18px; padding: 6px 12px; transition: .12s;
+    }
+    .is-chip:hover { color: #eaf2fb; border-color: #35506f; }
+    .is-chip.active { color: #06101a; background: var(--chip, #67c8ff); border-color: var(--chip, #67c8ff); font-weight: 700; }
+    .is-chip .n { opacity: .7; }
+    .is-chip.active .n { opacity: .85; }
+    .is-search {
+      flex: 1 1 240px; max-width: 340px; padding: 9px 14px; border-radius: 999px; border: 1px solid #23374d;
+      background: #070d15; color: #eaf2fb; font-family: var(--mono); font-size: 19.5px; outline: none;
+    }
+    .is-search:focus { border-color: #ff9933; box-shadow: 0 0 0 2px rgba(255,153,51,.2); }
+
+    .is-grid {
+      max-width: 1180px; margin: 14px auto 10px; padding: 6px 22px 20px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 15px;
+    }
+    .is-card {
+      position: relative; text-align: left; cursor: pointer; overflow: hidden; display: flex; flex-direction: column;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)) , #0b1119;
+      border: 1px solid #1c2c40; border-top: 3px solid var(--cat); border-radius: 12px; padding: 15px 16px 14px;
+      transition: transform .14s, box-shadow .14s, border-color .14s;
+    }
+    .is-card::after { content: ''; position: absolute; inset: -1px -1px auto -1px; height: 60px; background: radial-gradient(120px 50px at 22% 0, var(--cat), transparent 70%); opacity: .13; pointer-events: none; }
+    .is-card:hover { transform: translateY(-3px); border-color: var(--cat); box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 22px -8px var(--cat); }
+    .is-card .num { position: absolute; top: 13px; right: 14px; font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 700; color: #33465c; }
+    .is-card .cat-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 14.2px; letter-spacing: .06em; text-transform: uppercase; color: var(--cat); border: 1px solid color-mix(in srgb, var(--cat) 45%, transparent); border-radius: 5px; padding: 2px 6px; margin-bottom: 9px; }
+    .is-card h3 { margin: 0 26px 3px 0; font-family: 'Orbitron', sans-serif; font-size: 23.2px; font-weight: 700; color: #eaf2fb; line-height: 1.2; }
+    .is-card .sector { font-family: var(--mono); font-size: 15.8px; color: #7d93ab; line-height: 1.4; margin-bottom: 9px; }
+    .is-card .hook { font-size: 18.8px; line-height: 1.55; color: #c3d2e2; flex: 1; }
+    .is-card .go { margin-top: 11px; font-family: var(--mono); font-size: 16.5px; color: var(--cat); letter-spacing: .04em; }
+
+    .is-empty { text-align: center; color: #7d93ab; font-family: var(--mono); font-size: 19.5px; padding: 30px; }
+    .is-foot { max-width: 900px; margin: 8px auto; padding: 16px 22px 40px; text-align: center; font-family: var(--mono); font-size: 16.5px; line-height: 1.7; color: #63788f; }
+    .is-foot b { color: #9fb2c6; }
+
+    /* ============ company modal ============ */
+    .is-modal { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-start; justify-content: center; padding: 3.5vh 16px; background: rgba(3,6,11,0.85); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .is-modal[hidden] { display: none; }
+    .is-modal-card { position: relative; width: min(1080px, 97vw); max-height: 93vh; overflow-y: auto; overflow-x: hidden; background: #080d15; border: 1px solid #24384f; border-radius: 16px; box-shadow: 0 30px 90px rgba(0,0,0,.75); }
+    .is-m-hero { position: relative; padding: 22px 24px 20px; border-radius: 16px 16px 0 0; overflow: hidden; border-bottom: 1px solid #1a2a3c;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--cat) 26%, #0b1119), #0b1119 70%); }
+    .is-m-hero::after { content: ''; position: absolute; right: -40px; top: -50px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, var(--cat), transparent); opacity: .18; }
+    .is-m-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; background: rgba(6,12,20,.6); color: #eaf2fb; border: 1px solid #35506f; font-size: 28.5px; line-height: 1; z-index: 3; }
+    .is-m-close:hover { background: rgba(20,36,58,.8); }
+    .is-m-kick { position: relative; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .is-m-num { font-family: 'Orbitron', sans-serif; font-size: 19.5px; font-weight: 800; color: var(--cat); letter-spacing: .06em; }
+    .is-m-cat { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: #cfe0f2; background: color-mix(in srgb, var(--cat) 34%, transparent); border: 1px solid color-mix(in srgb, var(--cat) 55%, transparent); border-radius: 5px; padding: 3px 8px; }
+    .is-m-name { position: relative; margin: 0; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(30px, 3.4vw, 42px); color: #fff; line-height: 1.14; padding-right: 40px; }
+    .is-m-sector { position: relative; font-family: var(--mono); font-size: 18.8px; color: #b7c6d8; margin-top: 7px; }
+    .is-m-web { position: relative; display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; text-decoration: none;
+      font-family: var(--mono); font-size: 18.8px; font-weight: 700; color: #06101a; background: var(--cat); border-radius: 8px; padding: 8px 14px; }
+    .is-m-web:hover { filter: brightness(1.08); }
+
+    .is-m-body { padding: 18px 24px 26px; }
+    .is-m-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .is-m-fact { background: rgba(103,200,255,0.05); border: 1px solid #1e3047; border-radius: 8px; padding: 7px 11px; max-width: 100%; }
+    .is-m-fact .k { display: block; font-family: var(--mono); font-size: 13.5px; letter-spacing: .07em; text-transform: uppercase; color: #6f88a1; }
+    .is-m-fact .v { display: block; font-family: var(--mono); font-size: 18px; color: #e6f0fb; margin-top: 2px; line-height: 1.35; }
+    .is-m-sec { margin-top: 22px; }
+    .is-m-h { display: flex; align-items: center; gap: 8px; font-family: 'Orbitron', sans-serif; font-size: 19.5px; letter-spacing: .04em; color: var(--cat); text-transform: uppercase; margin: 0 0 10px; }
+    .is-m-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 40%, transparent), transparent); }
+    .is-m-ach { list-style: none; margin: 0; padding: 0; }
+    .is-m-ach li { position: relative; padding: 0 0 0 26px; margin-bottom: 10px; font-size: 20.2px; line-height: 1.6; color: #cbd8e6; }
+    .is-m-ach li::before { content: '▹'; position: absolute; left: 4px; top: 0; color: var(--cat); font-size: 21px; }
+    .is-m-p { font-size: 20.5px; line-height: 1.72; color: #c3d2e2; margin: 0 0 12px; }
+    .is-m-p.lead::first-letter { font-family: 'Orbitron', sans-serif; font-size: 2.4em; float: left; line-height: .82; padding: 4px 10px 0 0; color: var(--cat); }
+    .is-m-quote { position: relative; margin: 18px 0; padding: 16px 18px 16px 46px; border-radius: 0 12px 12px 0; border-left: 3px solid var(--cat); background: color-mix(in srgb, var(--cat) 8%, transparent); }
+    .is-m-quote::before { content: '\201C'; position: absolute; left: 12px; top: 2px; font-family: Georgia, serif; font-size: 66px; color: var(--cat); opacity: .6; }
+    .is-m-quote .q { font-size: 22.5px; line-height: 1.55; color: #eef4fb; font-style: italic; }
+    .is-m-quote .by { display: block; margin-top: 8px; font-family: var(--mono); font-size: 16.5px; color: #93a7bd; font-style: normal; }
+    .is-m-note { margin-top: 16px; border: 1px dashed #3a4a5f; border-radius: 10px; padding: 11px 14px; background: rgba(255,207,92,0.05); }
+    .is-m-note .k { font-family: 'Orbitron', sans-serif; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: #ffcf5c; margin-bottom: 5px; }
+    .is-m-note .v { font-size: 18.8px; line-height: 1.6; color: #b7c6d8; }
+    /* ---- IIC-10 DataWall additions ---------------------------------- */
+    /* What the company itself put on its slide, kept visibly separate from the
+       researched profile above it. */
+    .is-m-dw { border-left: 3px solid var(--cat); padding-left: 14px; }
+    .is-m-dw .dw-when { margin-left: 8px; font-family: var(--mono); font-size: 14px; letter-spacing: .06em;
+      text-transform: none; color: #8aa0b8; }
+    .is-m-dw .dw-sub { margin: 16px 0 7px; font-family: 'Orbitron', sans-serif; font-size: 14.5px;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--cat); }
+    .is-m-dw .dw-k { color: var(--cat); font-weight: 600; }
+    .is-m-dw .dw-contact { margin-top: 14px; font-family: var(--mono); font-size: 15.5px; line-height: 1.7;
+      color: #93a7bd; overflow-wrap: anywhere; }
+    .is-m-dw .dw-contact a { color: var(--cat); text-decoration: none; }
+    /* A clash is never silently resolved: both readings sit side by side. */
+    .is-m-clash { margin-top: 22px; border: 1px solid #a8632b; border-radius: 12px; padding: 13px 15px;
+      background: rgba(255,138,46,0.09); }
+    .is-m-clash .is-m-h.warn { color: #ffae5c; margin-bottom: 4px; }
+    .is-m-clash-row { margin-top: 12px; padding-top: 11px; border-top: 1px dashed rgba(255,174,92,.35); }
+    .is-m-clash-row:first-of-type { border-top: 0; padding-top: 2px; }
+    .is-m-clash-row .f { font-family: 'Orbitron', sans-serif; font-size: 16px; letter-spacing: .06em;
+      color: #ffd9b0; margin-bottom: 6px; }
+    .is-m-clash-row .s { font-size: 18px; line-height: 1.55; color: #e7eef7; margin-bottom: 4px; }
+    .is-m-clash-row .s .lab { display: inline-block; min-width: 132px; font-family: var(--mono); font-size: 14.5px;
+      letter-spacing: .08em; text-transform: uppercase; color: #ffae5c; }
+    .is-m-clash-row .s.alt .lab { color: #67c8ff; }
+    .is-m-clash-row .why { margin-top: 6px; font-size: 16.5px; line-height: 1.55; color: #c2b09c; font-style: italic; }
+    /* What the company's own website says today, kept apart from both the
+       researched profile and the June slide. */
+    /* The 2026 record and the 2027 outlook. Two colours on purpose: amber for
+       what happened, violet for what is guessed, so a reader scrolling past
+       can tell at a glance which kind of claim they are looking at without
+       reading the heading. */
+    .is-m-y26 { border-left: 3px solid #e8b14a; padding-left: 14px; }
+    .is-m-y26 .is-m-h { color: #e8b14a; }
+    .is-m-y27 { border-left: 3px solid #a98bd8; padding-left: 14px; }
+    .is-m-y27 .is-m-h { color: #a98bd8; }
+    .is-m-y27 .y27-warn {
+      margin: 0 0 11px; padding: 8px 11px; border-radius: 7px;
+      background: rgba(169,139,216,.1); border: 1px solid rgba(169,139,216,.3);
+      font-size: 14.5px; line-height: 1.6; color: #c9b6e6;
+    }
+    .is-m-p.dim { color: var(--dim); font-size: 15px; }
+    .is-m-src.tight { margin-top: 10px; gap: 6px; }
+    .is-m-src.tight a { font-size: 13.5px; padding: 4px 9px; }
+
+    .is-m-site { border-left: 3px solid #58d68d; padding-left: 14px; }
+    .is-m-site .dw-when { margin-left: 8px; font-family: var(--mono); font-size: 14px; letter-spacing: .06em;
+      text-transform: none; color: #8aa0b8; }
+    .is-m-site .dw-contact { margin-top: 12px; font-family: var(--mono); font-size: 15.5px; }
+    .is-m-site .dw-contact a { color: #58d68d; text-decoration: none; }
+    /* The Indian tricolour stripe makes no sense on this page; a neutral
+       spectrum stands in for it without implying any one country. */
+    .is-worldstripe { height: 4px; border-radius: 3px; margin: 16px auto 0; max-width: 560px;
+      background: linear-gradient(90deg,#ff7a3c,#ffcf5c,#58d68d,#67c8ff,#c9a0ff,#ff6f9c); opacity: .75; }
+
+    .is-card .country { font-family: var(--mono); font-size: 14.5px; letter-spacing: .04em;
+      color: #8aa0b8; margin: 2px 0 6px; }
+    .is-card .country .in-ind { color: #ff9f43; }
+    .is-m-country { font-family: var(--mono); font-size: 16px; letter-spacing: .05em;
+      color: #9fb2c6; margin-bottom: 4px; }
+
+    .is-m-india { border-left: 3px solid #ff9f43; padding-left: 14px; }
+    .is-m-india .is-m-h { color: #ff9f43; }
+    .is-m-india .ind-depth { display: inline-block; margin: 0 0 11px; padding: 5px 11px;
+      border-radius: 999px; font-family: var(--mono); font-size: 13.5px; letter-spacing: .04em; }
+    .is-m-india .ind-depth.deep { background: rgba(255,159,67,.14); border: 1px solid rgba(255,159,67,.45); color: #ffc489; }
+    .is-m-india .ind-depth.light { background: rgba(159,178,198,.1); border: 1px solid rgba(159,178,198,.3); color: #b7c6d8; }
+
+    .is-m-src { display: flex; flex-wrap: wrap; gap: 7px; }
+    .is-m-src a { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; text-decoration: none; font-family: var(--mono); font-size: 16.5px; color: #b7c6d8; background: rgba(103,200,255,0.05); border: 1px solid #23374d; border-radius: 7px; padding: 6px 10px; }
+    .is-m-src a:hover { color: #eaf2fb; border-color: var(--cat); }
+    .is-m-src a .n { color: var(--cat); font-weight: 700; }
+    .is-m-src a .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
+    @media (max-width: 560px) {
+      .is-hero { padding-top: 64px; }
+      .is-m-body { padding: 16px 16px 22px; }
+      .is-m-hero { padding: 20px 18px 18px; }
+    }
+  </style>
+</head>
+<body class="page-indispace page-phoren">
+  <a class="top-logo" href="index.html" title="NAZAR — back to the live globe">
+    <img src="data/nazar-logo.svg?v=5" alt="NAZAR">
+  </a>
+  <a class="top-nazar-btn" href="index.html" title="Back to the NAZAR main view">
+    <span class="ico">◯</span><span class="lbl">NAZAR</span>
+  </a>
+
+  <header class="is-hero">
+    <div class="is-hero-tag">NAZAR · The Foreign Space Companies</div>
+    <div class="is-title-row">
+      <a class="is-sidebtn left" href="indi-space.html" title="Back to the Indian companies">
+        <span class="ic">ॐ</span><span class="tx">Indi-Space</span></a>
+      <h1 class="is-hero-title">The <b>Phoren</b> Companies</h1>
+      <a class="is-sidebtn right" href="analogues.html" title="Map each Indian company to the global firms doing the same work">
+        <span class="ic">❉</span><span class="tx">Analogues</span></a>
+    </div>
+    <p class="is-hero-sub">The same six segments, the same card, the same dossier — pointed at everyone else. 180 companies from thirty-odd countries, read on exactly the terms the Indian ones are. Fifteen of them have an Indian office, joint venture or partnership, and those are set out in full.</p>
+    <div class="is-worldstripe"></div>
+  </header>
+
+  <div class="is-controls">
+    <div class="is-filters" id="is-filters"></div>
+    <input type="search" id="is-search" class="is-search" placeholder="🔍 Search company, country or segment…" autocomplete="off" spellcheck="false">
+  </div>
+
+  <main class="is-grid" id="is-grid" aria-live="polite"></main>
+  <div class="is-empty" id="is-empty" hidden>No companies match your search.</div>
+
+  <footer class="is-foot">
+    <b>Phoren</b> is how “foreign” is said in Indian English, and the page is named for the habit it is written against — treating anything from abroad as automatically the better article. So it is deliberately the same machine as <a href="indi-space.html">Indi-Space</a>: same six segments, same card, same dossier, same 2026-record-then-2027-outlook. Read side by side, the two compare like with like.
+    <br><br>
+    180 companies. 138 come from the <b>NAZAR analogues register</b>, which already pairs Indian firms with the international ones doing the same work; 42 more are the primes, national launch providers and large operators that no Indian company is an analogue for. Fourteen carry a full written dossier and the rest are accurate placements from the register rather than researched profiles — each says which it is. Fifteen have an Indian office, joint venture or partnership, flagged with the <b>In India</b> filter and explained at length on the card.
+  </footer>
+
+  <script src="site-analytics.js?v=7"></script>
+  <script src="mobile-menu.js?v=28"></script>
+  <script src="phoren.js?v=1"></script>
+</body>
+</html>

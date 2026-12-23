@@ -1109,1442 +1109,1442 @@
  ],
  "links": [
   {
-   "i": "01",
+   "i": "3",
    "g": "regrow",
    "note": ""
   },
   {
-   "i": "01",
+   "i": "3",
    "g": "esri",
    "note": ""
   },
   {
-   "i": "01",
+   "i": "3",
    "g": "descartes",
    "note": ""
   },
   {
-   "i": "02",
+   "i": "5",
    "g": "relativity",
    "note": "Both print their engines whole: Agnikul’s Agnilet and Relativity’s Aeon are single-piece 3D-printed designs."
   },
   {
-   "i": "02",
+   "i": "5",
    "g": "rocketlab",
    "note": ""
   },
   {
-   "i": "02",
+   "i": "5",
    "g": "orbex",
    "note": ""
   },
   {
-   "i": "03",
+   "i": "8",
    "g": "thalesalenia",
    "note": ""
   },
   {
-   "i": "03",
+   "i": "8",
    "g": "redwire",
    "note": ""
   },
   {
-   "i": "03",
+   "i": "8",
    "g": "beyondgravity",
    "note": ""
   },
   {
-   "i": "04",
+   "i": "9",
    "g": "beyondgravity",
    "note": ""
   },
   {
-   "i": "04",
+   "i": "9",
    "g": "thalesalenia",
    "note": ""
   },
   {
-   "i": "05",
+   "i": "12",
    "g": "teledyne",
    "note": ""
   },
   {
-   "i": "05",
+   "i": "12",
    "g": "mercury",
    "note": ""
   },
   {
-   "i": "05",
+   "i": "12",
    "g": "septentrio",
    "note": ""
   },
   {
-   "i": "06",
+   "i": "16",
    "g": "viasat",
    "note": ""
   },
   {
-   "i": "06",
+   "i": "16",
    "g": "spacex",
    "note": ""
   },
   {
-   "i": "06",
+   "i": "16",
    "g": "kymeta",
    "note": ""
   },
   {
-   "i": "07",
+   "i": "20",
    "g": "ksat",
    "note": ""
   },
   {
-   "i": "07",
+   "i": "20",
    "g": "viasat",
    "note": ""
   },
   {
-   "i": "07",
+   "i": "20",
    "g": "thalesalenia",
    "note": ""
   },
   {
-   "i": "08",
+   "i": "21",
    "g": "beyondgravity",
    "note": ""
   },
   {
-   "i": "08",
+   "i": "21",
    "g": "redwire",
    "note": ""
   },
   {
-   "i": "08",
+   "i": "21",
    "g": "sener",
    "note": ""
   },
   {
-   "i": "09",
+   "i": "22",
    "g": "satrec",
    "note": ""
   },
   {
-   "i": "09",
+   "i": "22",
    "g": "terranorbital",
    "note": ""
   },
   {
-   "i": "09",
+   "i": "22",
    "g": "satellogic",
    "note": ""
   },
   {
-   "i": "10",
+   "i": "24",
    "g": "exotrail",
-   "note": ""
-  },
-  {
-   "i": "10",
-   "g": "thrustme",
-   "note": ""
-  },
-  {
-   "i": "10",
-   "g": "phasefour",
-   "note": ""
-  },
-  {
-   "i": "10",
-   "g": "morpheus",
-   "note": ""
-  },
-  {
-   "i": "10",
-   "g": "albedo",
-   "note": ""
-  },
-  {
-   "i": "11",
-   "g": "teledyne",
-   "note": ""
-  },
-  {
-   "i": "11",
-   "g": "mercury",
-   "note": ""
-  },
-  {
-   "i": "11",
-   "g": "honeywell",
-   "note": ""
-  },
-  {
-   "i": "12",
-   "g": "teledyne",
-   "note": ""
-  },
-  {
-   "i": "12",
-   "g": "mercury",
-   "note": ""
-  },
-  {
-   "i": "13",
-   "g": "nanoavionics",
-   "note": ""
-  },
-  {
-   "i": "13",
-   "g": "terranorbital",
-   "note": ""
-  },
-  {
-   "i": "13",
-   "g": "exolaunch",
-   "note": ""
-  },
-  {
-   "i": "13",
-   "g": "ksat",
-   "note": ""
-  },
-  {
-   "i": "13",
-   "g": "opencosmos",
-   "note": ""
-  },
-  {
-   "i": "14",
-   "g": "leolabs",
-   "note": "LeoLabs watches LEO from the ground with phased-array radar; Digantara is building the same picture from orbit."
-  },
-  {
-   "i": "14",
-   "g": "slingshot",
-   "note": ""
-  },
-  {
-   "i": "14",
-   "g": "exoanalytic",
-   "note": ""
-  },
-  {
-   "i": "14",
-   "g": "northstar",
-   "note": ""
-  },
-  {
-   "i": "14",
-   "g": "vyoma",
-   "note": ""
-  },
-  {
-   "i": "15",
-   "g": "iceye",
-   "note": "GalaxEye goes further than ICEYE’s single sensor by fusing SAR with optical on one satellite."
-  },
-  {
-   "i": "15",
-   "g": "umbra",
-   "note": ""
-  },
-  {
-   "i": "15",
-   "g": "planet",
-   "note": ""
-  },
-  {
-   "i": "16",
-   "g": "thalesalenia",
-   "note": ""
-  },
-  {
-   "i": "16",
-   "g": "mercury",
-   "note": ""
-  },
-  {
-   "i": "17",
-   "g": "astroscale",
-   "note": ""
-  },
-  {
-   "i": "17",
-   "g": "orbitfab",
-   "note": ""
-  },
-  {
-   "i": "17",
-   "g": "starfish",
-   "note": ""
-  },
-  {
-   "i": "17",
-   "g": "spacelogistics",
-   "note": ""
-  },
-  {
-   "i": "18",
-   "g": "descartes",
-   "note": ""
-  },
-  {
-   "i": "18",
-   "g": "sentinelhub",
-   "note": ""
-  },
-  {
-   "i": "18",
-   "g": "planet",
-   "note": ""
-  },
-  {
-   "i": "19",
-   "g": "hawkeye360",
-   "note": ""
-  },
-  {
-   "i": "19",
-   "g": "aurora",
-   "note": ""
-  },
-  {
-   "i": "19",
-   "g": "keplercomms",
-   "note": "Same name, different businesses - Canada’s Kepler Communications builds an optical relay network, India’s Kepler Aerospace does RF intelligence."
-  },
-  {
-   "i": "20",
-   "g": "sener",
-   "note": ""
-  },
-  {
-   "i": "20",
-   "g": "aerojet",
-   "note": ""
-  },
-  {
-   "i": "20",
-   "g": "beyondgravity",
-   "note": ""
-  },
-  {
-   "i": "21",
-   "g": "benchmark",
-   "note": ""
-  },
-  {
-   "i": "21",
-   "g": "dawn",
-   "note": ""
-  },
-  {
-   "i": "21",
-   "g": "ecaps",
-   "note": "The green-propellant comparison: ECAPS’ LMP-103S has flown since 2010, Manastu’s hydrogen-peroxide blend is the Indian attempt at the same substitution for hydrazine."
-  },
-  {
-   "i": "21",
-   "g": "kayhan",
-   "note": ""
-  },
-  {
-   "i": "22",
-   "g": "capgemini",
-   "note": ""
-  },
-  {
-   "i": "22",
-   "g": "element",
-   "note": ""
-  },
-  {
-   "i": "23",
-   "g": "sener",
-   "note": ""
-  },
-  {
-   "i": "23",
-   "g": "aerojet",
    "note": ""
   },
   {
    "i": "24",
-   "g": "what3words",
-   "note": "Both replace street addresses with a short, speakable code so that deliveries and emergency services can find a doorstep."
-  },
-  {
-   "i": "25",
-   "g": "orbitalsidekick",
-   "note": ""
-  },
-  {
-   "i": "25",
-   "g": "wyvern",
-   "note": ""
-  },
-  {
-   "i": "25",
-   "g": "kuva",
-   "note": ""
-  },
-  {
-   "i": "25",
-   "g": "planet",
-   "note": ""
-  },
-  {
-   "i": "26",
-   "g": "planet",
-   "note": ""
-  },
-  {
-   "i": "26",
-   "g": "blacksky",
-   "note": ""
-  },
-  {
-   "i": "26",
-   "g": "maxar",
-   "note": ""
-  },
-  {
-   "i": "26",
-   "g": "earthdaily",
-   "note": ""
-  },
-  {
-   "i": "27",
-   "g": "esri",
-   "note": ""
-  },
-  {
-   "i": "27",
-   "g": "sentinelhub",
-   "note": ""
-  },
-  {
-   "i": "28",
-   "g": "rocketlab",
-   "note": ""
-  },
-  {
-   "i": "28",
-   "g": "firefly",
-   "note": ""
-  },
-  {
-   "i": "28",
-   "g": "isar",
-   "note": ""
-  },
-  {
-   "i": "28",
-   "g": "gilmour",
-   "note": ""
-  },
-  {
-   "i": "29",
-   "g": "amsat",
-   "note": "Both put non-professionals in orbit - AMSAT through amateur radio clubs, Space Kidz through school and college teams."
-  },
-  {
-   "i": "29",
-   "g": "librespace",
-   "note": ""
-  },
-  {
-   "i": "30",
-   "g": "gmv",
-   "note": ""
-  },
-  {
-   "i": "30",
-   "g": "opencosmos",
-   "note": ""
-  },
-  {
-   "i": "31",
-   "g": "thalesalenia",
-   "note": ""
-  },
-  {
-   "i": "31",
-   "g": "redwire",
-   "note": ""
-  },
-  {
-   "i": "31",
-   "g": "beyondgravity",
-   "note": ""
-  },
-  {
-   "i": "32",
-   "g": "orbitalinsight",
-   "note": ""
-  },
-  {
-   "i": "32",
-   "g": "spaceknow",
-   "note": ""
-  },
-  {
-   "i": "32",
-   "g": "descartes",
-   "note": ""
-  },
-  {
-   "i": "33",
-   "g": "opencosmos",
-   "note": ""
-  },
-  {
-   "i": "33",
-   "g": "leafspace",
-   "note": ""
-  },
-  {
-   "i": "34",
-   "g": "sener",
-   "note": ""
-  },
-  {
-   "i": "34",
-   "g": "aerojet",
-   "note": ""
-  },
-  {
-   "i": "35",
-   "g": "hawkeye360",
-   "note": ""
-  },
-  {
-   "i": "35",
-   "g": "unseenlabs",
-   "note": ""
-  },
-  {
-   "i": "35",
-   "g": "kleos",
-   "note": "Kleos chased the same RF-geolocation market and wound down in 2024; a reminder that the business model, not the physics, is the hard part."
-  },
-  {
-   "i": "36",
-   "g": "ansys",
-   "note": ""
-  },
-  {
-   "i": "36",
-   "g": "dassault",
-   "note": ""
-  },
-  {
-   "i": "37",
-   "g": "regrow",
-   "note": ""
-  },
-  {
-   "i": "37",
-   "g": "gro",
-   "note": ""
-  },
-  {
-   "i": "38",
-   "g": "teledyne",
-   "note": ""
-  },
-  {
-   "i": "38",
-   "g": "mercury",
-   "note": ""
-  },
-  {
-   "i": "39",
-   "g": "oxfordspace",
-   "note": ""
-  },
-  {
-   "i": "39",
-   "g": "redwire",
-   "note": ""
-  },
-  {
-   "i": "39",
-   "g": "sierra",
-   "note": ""
-  },
-  {
-   "i": "40",
-   "g": "sierra",
-   "note": ""
-  },
-  {
-   "i": "40",
-   "g": "explorationco",
-   "note": ""
-  },
-  {
-   "i": "40",
-   "g": "atmos",
-   "note": ""
-  },
-  {
-   "i": "40",
-   "g": "inversion",
-   "note": ""
-  },
-  {
-   "i": "40",
-   "g": "radian",
-   "note": ""
-  },
-  {
-   "i": "41",
-   "g": "planetarycomputer",
-   "note": ""
-  },
-  {
-   "i": "41",
-   "g": "descartes",
-   "note": ""
-  },
-  {
-   "i": "41",
-   "g": "ansys",
-   "note": ""
-  },
-  {
-   "i": "42",
-   "g": "cubespace",
-   "note": ""
-  },
-  {
-   "i": "42",
-   "g": "bluecanyon",
-   "note": ""
-  },
-  {
-   "i": "43",
-   "g": "rfa",
-   "note": ""
-  },
-  {
-   "i": "43",
-   "g": "isar",
-   "note": ""
-  },
-  {
-   "i": "43",
-   "g": "orbex",
-   "note": ""
-  },
-  {
-   "i": "44",
-   "g": "librespace",
-   "note": ""
-  },
-  {
-   "i": "44",
-   "g": "amsat",
-   "note": ""
-  },
-  {
-   "i": "45",
-   "g": "orbitalinsight",
-   "note": ""
-  },
-  {
-   "i": "45",
-   "g": "descartes",
-   "note": ""
-  },
-  {
-   "i": "46",
-   "g": "anello",
-   "note": "The closest match on this page: a photonic gyroscope reduced to a chip, replacing spinning or fibre-optic inertial units."
-  },
-  {
-   "i": "46",
-   "g": "kvh",
-   "note": ""
-  },
-  {
-   "i": "46",
-   "g": "safran",
-   "note": ""
-  },
-  {
-   "i": "46",
-   "g": "honeywell",
-   "note": ""
-  },
-  {
-   "i": "47",
-   "g": "opencosmos",
-   "note": ""
-  },
-  {
-   "i": "47",
-   "g": "gmv",
-   "note": ""
-  },
-  {
-   "i": "48",
-   "g": "thalesalenia",
-   "note": ""
-  },
-  {
-   "i": "48",
-   "g": "kymeta",
-   "note": ""
-  },
-  {
-   "i": "49",
-   "g": "ursamajor",
-   "note": ""
-  },
-  {
-   "i": "49",
-   "g": "dawn",
-   "note": ""
-  },
-  {
-   "i": "49",
-   "g": "agile",
-   "note": ""
-  },
-  {
-   "i": "50",
-   "g": "astroscale",
-   "note": "Active debris removal as a commercial service - Astroscale has flown demonstrations, Cosmoserve is at design stage."
-  },
-  {
-   "i": "50",
-   "g": "clearspace",
-   "note": ""
-  },
-  {
-   "i": "50",
-   "g": "kallmorris",
-   "note": ""
-  },
-  {
-   "i": "50",
-   "g": "sharemyspace",
-   "note": ""
-  },
-  {
-   "i": "51",
-   "g": "gomspace",
-   "note": ""
-  },
-  {
-   "i": "51",
-   "g": "endurosat",
-   "note": ""
-  },
-  {
-   "i": "52",
-   "g": "descartes",
-   "note": ""
-  },
-  {
-   "i": "52",
-   "g": "planetarycomputer",
-   "note": ""
-  },
-  {
-   "i": "53",
-   "g": "kayhan",
-   "note": ""
-  },
-  {
-   "i": "53",
-   "g": "slingshot",
-   "note": ""
-  },
-  {
-   "i": "53",
-   "g": "ansys",
-   "note": ""
-  },
-  {
-   "i": "54",
-   "g": "oxfordspace",
-   "note": ""
-  },
-  {
-   "i": "54",
-   "g": "exolaunch",
-   "note": ""
-  },
-  {
-   "i": "54",
-   "g": "redwire",
-   "note": ""
-  },
-  {
-   "i": "55",
-   "g": "ecaps",
-   "note": ""
-  },
-  {
-   "i": "55",
-   "g": "dawn",
-   "note": ""
-  },
-  {
-   "i": "55",
-   "g": "benchmark",
-   "note": ""
-  },
-  {
-   "i": "56",
-   "g": "esri",
-   "note": ""
-  },
-  {
-   "i": "56",
-   "g": "sentinelhub",
-   "note": ""
-  },
-  {
-   "i": "57",
-   "g": "septentrio",
-   "note": ""
-  },
-  {
-   "i": "57",
-   "g": "ublox",
-   "note": ""
-  },
-  {
-   "i": "57",
-   "g": "xona",
-   "note": ""
-  },
-  {
-   "i": "58",
-   "g": "stoke",
-   "note": "Both are aiming straight at full reusability, including the upper stage, rather than reusing the booster alone."
-  },
-  {
-   "i": "58",
-   "g": "spacex",
-   "note": ""
-  },
-  {
-   "i": "58",
-   "g": "relativity",
-   "note": ""
-  },
-  {
-   "i": "59",
-   "g": "esri",
-   "note": ""
-  },
-  {
-   "i": "59",
-   "g": "sentinelhub",
-   "note": ""
-  },
-  {
-   "i": "60",
-   "g": "endurosat",
-   "note": ""
-  },
-  {
-   "i": "60",
-   "g": "bluecanyon",
-   "note": ""
-  },
-  {
-   "i": "60",
-   "g": "beyondgravity",
-   "note": ""
-  },
-  {
-   "i": "61",
-   "g": "sentinelhub",
-   "note": ""
-  },
-  {
-   "i": "61",
-   "g": "planetarycomputer",
-   "note": ""
-  },
-  {
-   "i": "61",
-   "g": "esri",
-   "note": ""
-  },
-  {
-   "i": "62",
-   "g": "apex",
-   "note": ""
-  },
-  {
-   "i": "62",
-   "g": "nanoavionics",
-   "note": ""
-  },
-  {
-   "i": "63",
-   "g": "aacclyde",
-   "note": ""
-  },
-  {
-   "i": "63",
-   "g": "endurosat",
-   "note": ""
-  },
-  {
-   "i": "63",
-   "g": "nanoavionics",
-   "note": ""
-  },
-  {
-   "i": "64",
-   "g": "aethero",
-   "note": ""
-  },
-  {
-   "i": "64",
-   "g": "hawkeye360",
-   "note": ""
-  },
-  {
-   "i": "65",
-   "g": "varda",
-   "note": "Manufacturing in orbit and bringing the product home - Varda returns pharmaceutical crystals, Inbound is building the lifting-body vehicle to do the same."
-  },
-  {
-   "i": "65",
-   "g": "spaceforge",
-   "note": ""
-  },
-  {
-   "i": "65",
-   "g": "explorationco",
-   "note": ""
-  },
-  {
-   "i": "66",
-   "g": "esri",
-   "note": ""
-  },
-  {
-   "i": "66",
-   "g": "maxar",
-   "note": ""
-  },
-  {
-   "i": "67",
-   "g": "capgemini",
-   "note": ""
-  },
-  {
-   "i": "67",
-   "g": "ansys",
-   "note": ""
-  },
-  {
-   "i": "68",
-   "g": "gallagher",
-   "note": "Space risk as a financial product rather than a technical one: broking and placing launch and in-orbit cover."
-  },
-  {
-   "i": "68",
-   "g": "marsh",
-   "note": ""
-  },
-  {
-   "i": "68",
-   "g": "axaxl",
-   "note": ""
-  },
-  {
-   "i": "69",
-   "g": "tomorrowio",
-   "note": ""
-  },
-  {
-   "i": "69",
-   "g": "climavision",
-   "note": ""
-  },
-  {
-   "i": "69",
-   "g": "climateai",
-   "note": ""
-  },
-  {
-   "i": "70",
-   "g": "ublox",
-   "note": ""
-  },
-  {
-   "i": "70",
-   "g": "trimble",
-   "note": ""
-  },
-  {
-   "i": "70",
-   "g": "satelles",
+   "g": "thrustme",
    "note": ""
   },
   {
-   "i": "71",
-   "g": "exotrail",
+   "i": "24",
+   "g": "phasefour",
    "note": ""
   },
   {
-   "i": "71",
-   "g": "dorbit",
+   "i": "24",
+   "g": "morpheus",
    "note": ""
   },
   {
-   "i": "71",
+   "i": "24",
    "g": "albedo",
    "note": ""
   },
   {
-   "i": "72",
-   "g": "iceye",
-   "note": ""
-  },
-  {
-   "i": "72",
-   "g": "capella",
-   "note": ""
-  },
-  {
-   "i": "72",
-   "g": "umbra",
-   "note": ""
-  },
-  {
-   "i": "73",
-   "g": "gmv",
-   "note": ""
-  },
-  {
-   "i": "73",
-   "g": "ansys",
-   "note": ""
-  },
-  {
-   "i": "73",
-   "g": "littleplace",
-   "note": ""
-  },
-  {
-   "i": "74",
-   "g": "aethero",
-   "note": ""
-  },
-  {
-   "i": "74",
-   "g": "mercury",
-   "note": ""
-  },
-  {
-   "i": "74",
+   "i": "29",
    "g": "teledyne",
    "note": ""
   },
   {
-   "i": "75",
-   "g": "regrow",
+   "i": "29",
+   "g": "mercury",
    "note": ""
   },
   {
-   "i": "75",
-   "g": "gro",
-   "note": ""
-  },
-  {
-   "i": "76",
-   "g": "element",
-   "note": ""
-  },
-  {
-   "i": "76",
-   "g": "beyondgravity",
-   "note": ""
-  },
-  {
-   "i": "77",
+   "i": "29",
    "g": "honeywell",
    "note": ""
   },
   {
-   "i": "77",
-   "g": "thalesalenia",
+   "i": "38",
+   "g": "teledyne",
    "note": ""
   },
   {
-   "i": "78",
-   "g": "astspacemobile",
+   "i": "38",
+   "g": "mercury",
    "note": ""
   },
   {
-   "i": "78",
-   "g": "lynk",
+   "i": "41",
+   "g": "nanoavionics",
    "note": ""
   },
   {
-   "i": "78",
-   "g": "xona",
-   "note": ""
-  },
-  {
-   "i": "79",
-   "g": "satvu",
-   "note": ""
-  },
-  {
-   "i": "79",
-   "g": "hydrosat",
-   "note": ""
-  },
-  {
-   "i": "79",
-   "g": "ororatech",
-   "note": ""
-  },
-  {
-   "i": "80",
-   "g": "maxar",
-   "note": ""
-  },
-  {
-   "i": "80",
-   "g": "earthdaily",
-   "note": ""
-  },
-  {
-   "i": "81",
-   "g": "regrow",
-   "note": ""
-  },
-  {
-   "i": "81",
-   "g": "gro",
-   "note": ""
-  },
-  {
-   "i": "81",
-   "g": "climateai",
-   "note": ""
-  },
-  {
-   "i": "82",
-   "g": "varda",
-   "note": ""
-  },
-  {
-   "i": "82",
-   "g": "spaceforge",
-   "note": ""
-  },
-  {
-   "i": "83",
-   "g": "sener",
-   "note": ""
-  },
-  {
-   "i": "83",
-   "g": "element",
-   "note": ""
-  },
-  {
-   "i": "84",
-   "g": "iceye",
-   "note": ""
-  },
-  {
-   "i": "84",
-   "g": "synspective",
-   "note": ""
-  },
-  {
-   "i": "84",
-   "g": "iqps",
-   "note": ""
-  },
-  {
-   "i": "85",
-   "g": "ubotica",
-   "note": ""
-  },
-  {
-   "i": "85",
-   "g": "littleplace",
-   "note": ""
-  },
-  {
-   "i": "85",
-   "g": "awsgs",
-   "note": ""
-  },
-  {
-   "i": "86",
-   "g": "stoke",
-   "note": ""
-  },
-  {
-   "i": "86",
-   "g": "radian",
-   "note": ""
-  },
-  {
-   "i": "86",
-   "g": "interstellar",
-   "note": ""
-  },
-  {
-   "i": "87",
-   "g": "spaceperspective",
-   "note": "Both sell the view rather than the altitude: a slow pressurised capsule ride instead of a rocket."
-  },
-  {
-   "i": "87",
-   "g": "worldview",
-   "note": ""
-  },
-  {
-   "i": "87",
-   "g": "blueorigin",
-   "note": ""
-  },
-  {
-   "i": "88",
-   "g": "slingshot",
-   "note": ""
-  },
-  {
-   "i": "88",
-   "g": "keplercomms",
-   "note": ""
-  },
-  {
-   "i": "88",
-   "g": "kayhan",
-   "note": ""
-  },
-  {
-   "i": "89",
-   "g": "skyrora",
-   "note": ""
-  },
-  {
-   "i": "89",
-   "g": "interstellar",
-   "note": ""
-  },
-  {
-   "i": "89",
-   "g": "blueorigin",
-   "note": ""
-  },
-  {
-   "i": "90",
-   "g": "ursa",
-   "note": ""
-  },
-  {
-   "i": "90",
-   "g": "blacksky",
-   "note": ""
-  },
-  {
-   "i": "90",
-   "g": "earthdaily",
-   "note": ""
-  },
-  {
-   "i": "91",
-   "g": "kymeta",
-   "note": ""
-  },
-  {
-   "i": "91",
-   "g": "isotropic",
-   "note": ""
-  },
-  {
-   "i": "92",
-   "g": "starcloud",
-   "note": "Both are betting that compute in orbit beats downlinking the data - Starcloud on sunlight-powered data centres, TM2 on orbital data centres from India."
-  },
-  {
-   "i": "93",
-   "g": "ursa",
-   "note": ""
-  },
-  {
-   "i": "93",
-   "g": "orbitalinsight",
-   "note": ""
-  },
-  {
-   "i": "94",
-   "g": "ursamajor",
-   "note": ""
-  },
-  {
-   "i": "94",
-   "g": "ecaps",
-   "note": ""
-  },
-  {
-   "i": "94",
-   "g": "agile",
-   "note": ""
-  },
-  {
-   "i": "95",
-   "g": "ursamajor",
-   "note": ""
-  },
-  {
-   "i": "95",
-   "g": "agile",
-   "note": ""
-  },
-  {
-   "i": "96",
-   "g": "skylo",
-   "note": ""
-  },
-  {
-   "i": "96",
-   "g": "omnispace",
-   "note": ""
-  },
-  {
-   "i": "96",
-   "g": "astspacemobile",
-   "note": ""
-  },
-  {
-   "i": "97",
-   "g": "hawkeye360",
-   "note": ""
-  },
-  {
-   "i": "97",
-   "g": "unseenlabs",
-   "note": ""
-  },
-  {
-   "i": "98",
-   "g": "climateai",
-   "note": ""
-  },
-  {
-   "i": "98",
-   "g": "jupiter",
-   "note": ""
-  },
-  {
-   "i": "98",
-   "g": "tomorrowio",
-   "note": ""
-  },
-  {
-   "i": "99",
-   "g": "earthdaily",
-   "note": ""
-  },
-  {
-   "i": "99",
-   "g": "ursa",
-   "note": ""
-  },
-  {
-   "i": "100",
-   "g": "ubotica",
-   "note": ""
-  },
-  {
-   "i": "100",
-   "g": "aethero",
-   "note": ""
-  },
-  {
-   "i": "100",
-   "g": "unibap",
-   "note": ""
-  },
-  {
-   "i": "101",
-   "g": "explorationco",
-   "note": ""
-  },
-  {
-   "i": "101",
-   "g": "spacex",
-   "note": ""
-  },
-  {
-   "i": "101",
-   "g": "sierra",
-   "note": ""
-  },
-  {
-   "i": "102",
-   "g": "xona",
-   "note": ""
-  },
-  {
-   "i": "102",
-   "g": "trustpoint",
-   "note": ""
-  },
-  {
-   "i": "102",
-   "g": "satelles",
-   "note": ""
-  },
-  {
-   "i": "103",
-   "g": "regrow",
-   "note": ""
-  },
-  {
-   "i": "103",
-   "g": "climateai",
-   "note": ""
-  },
-  {
-   "i": "104",
-   "g": "apex",
-   "note": ""
-  },
-  {
-   "i": "104",
-   "g": "bluecanyon",
-   "note": ""
-  },
-  {
-   "i": "104",
+   "i": "41",
    "g": "terranorbital",
    "note": ""
   },
   {
-   "i": "105",
+   "i": "41",
+   "g": "exolaunch",
+   "note": ""
+  },
+  {
+   "i": "41",
+   "g": "ksat",
+   "note": ""
+  },
+  {
+   "i": "41",
+   "g": "opencosmos",
+   "note": ""
+  },
+  {
+   "i": "42",
+   "g": "leolabs",
+   "note": "LeoLabs watches LEO from the ground with phased-array radar; Digantara is building the same picture from orbit."
+  },
+  {
+   "i": "42",
+   "g": "slingshot",
+   "note": ""
+  },
+  {
+   "i": "42",
+   "g": "exoanalytic",
+   "note": ""
+  },
+  {
+   "i": "42",
+   "g": "northstar",
+   "note": ""
+  },
+  {
+   "i": "42",
+   "g": "vyoma",
+   "note": ""
+  },
+  {
+   "i": "48",
+   "g": "iceye",
+   "note": "GalaxEye goes further than ICEYE’s single sensor by fusing SAR with optical on one satellite."
+  },
+  {
+   "i": "48",
+   "g": "umbra",
+   "note": ""
+  },
+  {
+   "i": "48",
+   "g": "planet",
+   "note": ""
+  },
+  {
+   "i": "53",
+   "g": "thalesalenia",
+   "note": ""
+  },
+  {
+   "i": "53",
+   "g": "mercury",
+   "note": ""
+  },
+  {
+   "i": "59",
+   "g": "astroscale",
+   "note": ""
+  },
+  {
+   "i": "59",
+   "g": "orbitfab",
+   "note": ""
+  },
+  {
+   "i": "59",
+   "g": "starfish",
+   "note": ""
+  },
+  {
+   "i": "59",
+   "g": "spacelogistics",
+   "note": ""
+  },
+  {
+   "i": "62",
+   "g": "descartes",
+   "note": ""
+  },
+  {
+   "i": "62",
+   "g": "sentinelhub",
+   "note": ""
+  },
+  {
+   "i": "62",
+   "g": "planet",
+   "note": ""
+  },
+  {
+   "i": "63",
+   "g": "hawkeye360",
+   "note": ""
+  },
+  {
+   "i": "63",
+   "g": "aurora",
+   "note": ""
+  },
+  {
+   "i": "63",
+   "g": "keplercomms",
+   "note": "Same name, different businesses - Canada’s Kepler Communications builds an optical relay network, India’s Kepler Aerospace does RF intelligence."
+  },
+  {
+   "i": "65",
+   "g": "sener",
+   "note": ""
+  },
+  {
+   "i": "65",
+   "g": "aerojet",
+   "note": ""
+  },
+  {
+   "i": "65",
+   "g": "beyondgravity",
+   "note": ""
+  },
+  {
+   "i": "69",
+   "g": "benchmark",
+   "note": ""
+  },
+  {
+   "i": "69",
+   "g": "dawn",
+   "note": ""
+  },
+  {
+   "i": "69",
+   "g": "ecaps",
+   "note": "The green-propellant comparison: ECAPS’ LMP-103S has flown since 2010, Manastu’s hydrogen-peroxide blend is the Indian attempt at the same substitution for hydrazine."
+  },
+  {
+   "i": "69",
+   "g": "kayhan",
+   "note": ""
+  },
+  {
+   "i": "70",
+   "g": "capgemini",
+   "note": ""
+  },
+  {
+   "i": "70",
+   "g": "element",
+   "note": ""
+  },
+  {
+   "i": "72",
+   "g": "sener",
+   "note": ""
+  },
+  {
+   "i": "72",
+   "g": "aerojet",
+   "note": ""
+  },
+  {
+   "i": "85",
+   "g": "what3words",
+   "note": "Both replace street addresses with a short, speakable code so that deliveries and emergency services can find a doorstep."
+  },
+  {
+   "i": "87",
+   "g": "orbitalsidekick",
+   "note": ""
+  },
+  {
+   "i": "87",
+   "g": "wyvern",
+   "note": ""
+  },
+  {
+   "i": "87",
+   "g": "kuva",
+   "note": ""
+  },
+  {
+   "i": "87",
+   "g": "planet",
+   "note": ""
+  },
+  {
+   "i": "100",
+   "g": "planet",
+   "note": ""
+  },
+  {
+   "i": "100",
+   "g": "blacksky",
+   "note": ""
+  },
+  {
+   "i": "100",
+   "g": "maxar",
+   "note": ""
+  },
+  {
+   "i": "100",
+   "g": "earthdaily",
+   "note": ""
+  },
+  {
+   "i": "102",
+   "g": "esri",
+   "note": ""
+  },
+  {
+   "i": "102",
+   "g": "sentinelhub",
+   "note": ""
+  },
+  {
+   "i": "107",
+   "g": "rocketlab",
+   "note": ""
+  },
+  {
+   "i": "107",
+   "g": "firefly",
+   "note": ""
+  },
+  {
+   "i": "107",
+   "g": "isar",
+   "note": ""
+  },
+  {
+   "i": "107",
+   "g": "gilmour",
+   "note": ""
+  },
+  {
+   "i": "109",
+   "g": "amsat",
+   "note": "Both put non-professionals in orbit - AMSAT through amateur radio clubs, Space Kidz through school and college teams."
+  },
+  {
+   "i": "109",
+   "g": "librespace",
+   "note": ""
+  },
+  {
+   "i": "113",
+   "g": "gmv",
+   "note": ""
+  },
+  {
+   "i": "113",
+   "g": "opencosmos",
+   "note": ""
+  },
+  {
+   "i": "119",
+   "g": "thalesalenia",
+   "note": ""
+  },
+  {
+   "i": "119",
+   "g": "redwire",
+   "note": ""
+  },
+  {
+   "i": "119",
+   "g": "beyondgravity",
+   "note": ""
+  },
+  {
+   "i": "120",
+   "g": "orbitalinsight",
+   "note": ""
+  },
+  {
+   "i": "120",
+   "g": "spaceknow",
+   "note": ""
+  },
+  {
+   "i": "120",
+   "g": "descartes",
+   "note": ""
+  },
+  {
+   "i": "124",
+   "g": "opencosmos",
+   "note": ""
+  },
+  {
+   "i": "124",
+   "g": "leafspace",
+   "note": ""
+  },
+  {
+   "i": "135",
+   "g": "sener",
+   "note": ""
+  },
+  {
+   "i": "135",
+   "g": "aerojet",
+   "note": ""
+  },
+  {
+   "i": "138",
+   "g": "hawkeye360",
+   "note": ""
+  },
+  {
+   "i": "138",
+   "g": "unseenlabs",
+   "note": ""
+  },
+  {
+   "i": "138",
+   "g": "kleos",
+   "note": "Kleos chased the same RF-geolocation market and wound down in 2024; a reminder that the business model, not the physics, is the hard part."
+  },
+  {
+   "i": "139",
+   "g": "ansys",
+   "note": ""
+  },
+  {
+   "i": "139",
+   "g": "dassault",
+   "note": ""
+  },
+  {
+   "i": "4",
+   "g": "regrow",
+   "note": ""
+  },
+  {
+   "i": "4",
+   "g": "gro",
+   "note": ""
+  },
+  {
+   "i": "6",
+   "g": "teledyne",
+   "note": ""
+  },
+  {
+   "i": "6",
+   "g": "mercury",
+   "note": ""
+  },
+  {
+   "i": "7",
+   "g": "oxfordspace",
+   "note": ""
+  },
+  {
+   "i": "7",
+   "g": "redwire",
+   "note": ""
+  },
+  {
+   "i": "7",
+   "g": "sierra",
+   "note": ""
+  },
+  {
+   "i": "10",
+   "g": "sierra",
+   "note": ""
+  },
+  {
+   "i": "10",
+   "g": "explorationco",
+   "note": ""
+  },
+  {
+   "i": "10",
+   "g": "atmos",
+   "note": ""
+  },
+  {
+   "i": "10",
+   "g": "inversion",
+   "note": ""
+  },
+  {
+   "i": "10",
+   "g": "radian",
+   "note": ""
+  },
+  {
+   "i": "11",
+   "g": "planetarycomputer",
+   "note": ""
+  },
+  {
+   "i": "11",
+   "g": "descartes",
+   "note": ""
+  },
+  {
+   "i": "11",
+   "g": "ansys",
+   "note": ""
+  },
+  {
+   "i": "19",
+   "g": "cubespace",
+   "note": ""
+  },
+  {
+   "i": "19",
+   "g": "bluecanyon",
+   "note": ""
+  },
+  {
+   "i": "23",
+   "g": "rfa",
+   "note": ""
+  },
+  {
+   "i": "23",
+   "g": "isar",
+   "note": ""
+  },
+  {
+   "i": "23",
+   "g": "orbex",
+   "note": ""
+  },
+  {
+   "i": "25",
+   "g": "librespace",
+   "note": ""
+  },
+  {
+   "i": "25",
+   "g": "amsat",
+   "note": ""
+  },
+  {
+   "i": "27",
+   "g": "orbitalinsight",
+   "note": ""
+  },
+  {
+   "i": "27",
+   "g": "descartes",
+   "note": ""
+  },
+  {
+   "i": "30",
+   "g": "anello",
+   "note": "The closest match on this page: a photonic gyroscope reduced to a chip, replacing spinning or fibre-optic inertial units."
+  },
+  {
+   "i": "30",
+   "g": "kvh",
+   "note": ""
+  },
+  {
+   "i": "30",
+   "g": "safran",
+   "note": ""
+  },
+  {
+   "i": "30",
+   "g": "honeywell",
+   "note": ""
+  },
+  {
+   "i": "31",
+   "g": "opencosmos",
+   "note": ""
+  },
+  {
+   "i": "31",
+   "g": "gmv",
+   "note": ""
+  },
+  {
+   "i": "32",
+   "g": "thalesalenia",
+   "note": ""
+  },
+  {
+   "i": "32",
+   "g": "kymeta",
+   "note": ""
+  },
+  {
+   "i": "34",
+   "g": "ursamajor",
+   "note": ""
+  },
+  {
+   "i": "34",
+   "g": "dawn",
+   "note": ""
+  },
+  {
+   "i": "34",
+   "g": "agile",
+   "note": ""
+  },
+  {
+   "i": "35",
+   "g": "astroscale",
+   "note": "Active debris removal as a commercial service - Astroscale has flown demonstrations, Cosmoserve is at design stage."
+  },
+  {
+   "i": "35",
+   "g": "clearspace",
+   "note": ""
+  },
+  {
+   "i": "35",
+   "g": "kallmorris",
+   "note": ""
+  },
+  {
+   "i": "35",
+   "g": "sharemyspace",
+   "note": ""
+  },
+  {
+   "i": "36",
+   "g": "gomspace",
+   "note": ""
+  },
+  {
+   "i": "36",
+   "g": "endurosat",
+   "note": ""
+  },
+  {
+   "i": "37",
+   "g": "descartes",
+   "note": ""
+  },
+  {
+   "i": "37",
+   "g": "planetarycomputer",
+   "note": ""
+  },
+  {
+   "i": "39",
+   "g": "kayhan",
+   "note": ""
+  },
+  {
+   "i": "39",
+   "g": "slingshot",
+   "note": ""
+  },
+  {
+   "i": "39",
+   "g": "ansys",
+   "note": ""
+  },
+  {
+   "i": "40",
+   "g": "oxfordspace",
+   "note": ""
+  },
+  {
+   "i": "40",
+   "g": "exolaunch",
+   "note": ""
+  },
+  {
+   "i": "40",
+   "g": "redwire",
+   "note": ""
+  },
+  {
+   "i": "43",
+   "g": "ecaps",
+   "note": ""
+  },
+  {
+   "i": "43",
+   "g": "dawn",
+   "note": ""
+  },
+  {
+   "i": "43",
+   "g": "benchmark",
+   "note": ""
+  },
+  {
+   "i": "47",
+   "g": "esri",
+   "note": ""
+  },
+  {
+   "i": "47",
+   "g": "sentinelhub",
+   "note": ""
+  },
+  {
+   "i": "44",
+   "g": "septentrio",
+   "note": ""
+  },
+  {
+   "i": "44",
+   "g": "ublox",
+   "note": ""
+  },
+  {
+   "i": "44",
+   "g": "xona",
+   "note": ""
+  },
+  {
+   "i": "46",
+   "g": "stoke",
+   "note": "Both are aiming straight at full reusability, including the upper stage, rather than reusing the booster alone."
+  },
+  {
+   "i": "46",
+   "g": "spacex",
+   "note": ""
+  },
+  {
+   "i": "46",
+   "g": "relativity",
+   "note": ""
+  },
+  {
+   "i": "49",
+   "g": "esri",
+   "note": ""
+  },
+  {
+   "i": "49",
+   "g": "sentinelhub",
+   "note": ""
+  },
+  {
+   "i": "50",
+   "g": "endurosat",
+   "note": ""
+  },
+  {
+   "i": "50",
+   "g": "bluecanyon",
+   "note": ""
+  },
+  {
+   "i": "50",
+   "g": "beyondgravity",
+   "note": ""
+  },
+  {
+   "i": "51",
+   "g": "sentinelhub",
+   "note": ""
+  },
+  {
+   "i": "51",
+   "g": "planetarycomputer",
+   "note": ""
+  },
+  {
+   "i": "51",
+   "g": "esri",
+   "note": ""
+  },
+  {
+   "i": "54",
+   "g": "apex",
+   "note": ""
+  },
+  {
+   "i": "54",
+   "g": "nanoavionics",
+   "note": ""
+  },
+  {
+   "i": "55",
+   "g": "aacclyde",
+   "note": ""
+  },
+  {
+   "i": "55",
+   "g": "endurosat",
+   "note": ""
+  },
+  {
+   "i": "55",
+   "g": "nanoavionics",
+   "note": ""
+  },
+  {
+   "i": "56",
+   "g": "aethero",
+   "note": ""
+  },
+  {
+   "i": "56",
+   "g": "hawkeye360",
+   "note": ""
+  },
+  {
+   "i": "57",
+   "g": "varda",
+   "note": "Manufacturing in orbit and bringing the product home - Varda returns pharmaceutical crystals, Inbound is building the lifting-body vehicle to do the same."
+  },
+  {
+   "i": "57",
+   "g": "spaceforge",
+   "note": ""
+  },
+  {
+   "i": "57",
+   "g": "explorationco",
+   "note": ""
+  },
+  {
+   "i": "60",
+   "g": "esri",
+   "note": ""
+  },
+  {
+   "i": "60",
+   "g": "maxar",
+   "note": ""
+  },
+  {
+   "i": "64",
+   "g": "capgemini",
+   "note": ""
+  },
+  {
+   "i": "64",
+   "g": "ansys",
+   "note": ""
+  },
+  {
+   "i": "66",
+   "g": "gallagher",
+   "note": "Space risk as a financial product rather than a technical one: broking and placing launch and in-orbit cover."
+  },
+  {
+   "i": "66",
+   "g": "marsh",
+   "note": ""
+  },
+  {
+   "i": "66",
+   "g": "axaxl",
+   "note": ""
+  },
+  {
+   "i": "71",
+   "g": "tomorrowio",
+   "note": ""
+  },
+  {
+   "i": "71",
+   "g": "climavision",
+   "note": ""
+  },
+  {
+   "i": "71",
+   "g": "climateai",
+   "note": ""
+  },
+  {
+   "i": "74",
+   "g": "ublox",
+   "note": ""
+  },
+  {
+   "i": "74",
+   "g": "trimble",
+   "note": ""
+  },
+  {
+   "i": "74",
+   "g": "satelles",
+   "note": ""
+  },
+  {
+   "i": "80",
+   "g": "exotrail",
+   "note": ""
+  },
+  {
+   "i": "80",
+   "g": "dorbit",
+   "note": ""
+  },
+  {
+   "i": "80",
+   "g": "albedo",
+   "note": ""
+  },
+  {
+   "i": "86",
+   "g": "iceye",
+   "note": ""
+  },
+  {
+   "i": "86",
+   "g": "capella",
+   "note": ""
+  },
+  {
+   "i": "86",
+   "g": "umbra",
+   "note": ""
+  },
+  {
+   "i": "88",
+   "g": "gmv",
+   "note": ""
+  },
+  {
+   "i": "88",
+   "g": "ansys",
+   "note": ""
+  },
+  {
+   "i": "88",
+   "g": "littleplace",
+   "note": ""
+  },
+  {
+   "i": "89",
+   "g": "aethero",
+   "note": ""
+  },
+  {
+   "i": "89",
+   "g": "mercury",
+   "note": ""
+  },
+  {
+   "i": "89",
+   "g": "teledyne",
+   "note": ""
+  },
+  {
+   "i": "93",
+   "g": "regrow",
+   "note": ""
+  },
+  {
+   "i": "93",
+   "g": "gro",
+   "note": ""
+  },
+  {
+   "i": "95",
+   "g": "element",
+   "note": ""
+  },
+  {
+   "i": "95",
+   "g": "beyondgravity",
+   "note": ""
+  },
+  {
+   "i": "96",
+   "g": "honeywell",
+   "note": ""
+  },
+  {
+   "i": "96",
+   "g": "thalesalenia",
+   "note": ""
+  },
+  {
+   "i": "97",
+   "g": "astspacemobile",
+   "note": ""
+  },
+  {
+   "i": "97",
+   "g": "lynk",
+   "note": ""
+  },
+  {
+   "i": "97",
+   "g": "xona",
+   "note": ""
+  },
+  {
+   "i": "98",
+   "g": "satvu",
+   "note": ""
+  },
+  {
+   "i": "98",
+   "g": "hydrosat",
+   "note": ""
+  },
+  {
+   "i": "98",
+   "g": "ororatech",
+   "note": ""
+  },
+  {
+   "i": "99",
+   "g": "maxar",
+   "note": ""
+  },
+  {
+   "i": "99",
+   "g": "earthdaily",
+   "note": ""
+  },
+  {
+   "i": "101",
+   "g": "regrow",
+   "note": ""
+  },
+  {
+   "i": "101",
+   "g": "gro",
+   "note": ""
+  },
+  {
+   "i": "101",
+   "g": "climateai",
+   "note": ""
+  },
+  {
+   "i": "103",
+   "g": "varda",
+   "note": ""
+  },
+  {
+   "i": "103",
+   "g": "spaceforge",
+   "note": ""
+  },
+  {
+   "i": "104",
+   "g": "sener",
+   "note": ""
+  },
+  {
+   "i": "104",
+   "g": "element",
+   "note": ""
+  },
+  {
+   "i": "106",
+   "g": "iceye",
+   "note": ""
+  },
+  {
+   "i": "106",
+   "g": "synspective",
+   "note": ""
+  },
+  {
+   "i": "106",
+   "g": "iqps",
+   "note": ""
+  },
+  {
+   "i": "108",
+   "g": "ubotica",
+   "note": ""
+  },
+  {
+   "i": "108",
+   "g": "littleplace",
+   "note": ""
+  },
+  {
+   "i": "108",
+   "g": "awsgs",
+   "note": ""
+  },
+  {
+   "i": "110",
+   "g": "stoke",
+   "note": ""
+  },
+  {
+   "i": "110",
+   "g": "radian",
+   "note": ""
+  },
+  {
+   "i": "110",
+   "g": "interstellar",
+   "note": ""
+  },
+  {
+   "i": "114",
+   "g": "spaceperspective",
+   "note": "Both sell the view rather than the altitude: a slow pressurised capsule ride instead of a rocket."
+  },
+  {
+   "i": "114",
+   "g": "worldview",
+   "note": ""
+  },
+  {
+   "i": "114",
+   "g": "blueorigin",
+   "note": ""
+  },
+  {
+   "i": "111",
+   "g": "slingshot",
+   "note": ""
+  },
+  {
+   "i": "111",
+   "g": "keplercomms",
+   "note": ""
+  },
+  {
+   "i": "111",
+   "g": "kayhan",
+   "note": ""
+  },
+  {
+   "i": "116",
+   "g": "skyrora",
+   "note": ""
+  },
+  {
+   "i": "116",
+   "g": "interstellar",
+   "note": ""
+  },
+  {
+   "i": "116",
+   "g": "blueorigin",
+   "note": ""
+  },
+  {
+   "i": "117",
+   "g": "ursa",
+   "note": ""
+  },
+  {
+   "i": "117",
+   "g": "blacksky",
+   "note": ""
+  },
+  {
+   "i": "117",
+   "g": "earthdaily",
+   "note": ""
+  },
+  {
+   "i": "118",
+   "g": "kymeta",
+   "note": ""
+  },
+  {
+   "i": "118",
+   "g": "isotropic",
+   "note": ""
+  },
+  {
+   "i": "123",
+   "g": "starcloud",
+   "note": "Both are betting that compute in orbit beats downlinking the data - Starcloud on sunlight-powered data centres, TM2 on orbital data centres from India."
+  },
+  {
+   "i": "121",
+   "g": "ursa",
+   "note": ""
+  },
+  {
+   "i": "121",
+   "g": "orbitalinsight",
+   "note": ""
+  },
+  {
+   "i": "122",
+   "g": "ursamajor",
+   "note": ""
+  },
+  {
+   "i": "122",
+   "g": "ecaps",
+   "note": ""
+  },
+  {
+   "i": "122",
+   "g": "agile",
+   "note": ""
+  },
+  {
+   "i": "125",
+   "g": "ursamajor",
+   "note": ""
+  },
+  {
+   "i": "125",
+   "g": "agile",
+   "note": ""
+  },
+  {
+   "i": "126",
+   "g": "skylo",
+   "note": ""
+  },
+  {
+   "i": "126",
+   "g": "omnispace",
+   "note": ""
+  },
+  {
+   "i": "126",
+   "g": "astspacemobile",
+   "note": ""
+  },
+  {
+   "i": "127",
+   "g": "hawkeye360",
+   "note": ""
+  },
+  {
+   "i": "127",
+   "g": "unseenlabs",
+   "note": ""
+  },
+  {
+   "i": "128",
+   "g": "climateai",
+   "note": ""
+  },
+  {
+   "i": "128",
+   "g": "jupiter",
+   "note": ""
+  },
+  {
+   "i": "128",
+   "g": "tomorrowio",
+   "note": ""
+  },
+  {
+   "i": "129",
+   "g": "earthdaily",
+   "note": ""
+  },
+  {
+   "i": "129",
+   "g": "ursa",
+   "note": ""
+  },
+  {
+   "i": "132",
+   "g": "ubotica",
+   "note": ""
+  },
+  {
+   "i": "132",
+   "g": "aethero",
+   "note": ""
+  },
+  {
+   "i": "132",
+   "g": "unibap",
+   "note": ""
+  },
+  {
+   "i": "133",
+   "g": "explorationco",
+   "note": ""
+  },
+  {
+   "i": "133",
+   "g": "spacex",
+   "note": ""
+  },
+  {
+   "i": "133",
+   "g": "sierra",
+   "note": ""
+  },
+  {
+   "i": "134",
+   "g": "xona",
+   "note": ""
+  },
+  {
+   "i": "134",
+   "g": "trustpoint",
+   "note": ""
+  },
+  {
+   "i": "134",
+   "g": "satelles",
+   "note": ""
+  },
+  {
+   "i": "136",
+   "g": "regrow",
+   "note": ""
+  },
+  {
+   "i": "136",
+   "g": "climateai",
+   "note": ""
+  },
+  {
+   "i": "137",
+   "g": "apex",
+   "note": ""
+  },
+  {
+   "i": "137",
+   "g": "bluecanyon",
+   "note": ""
+  },
+  {
+   "i": "137",
+   "g": "terranorbital",
+   "note": ""
+  },
+  {
+   "i": "140",
    "g": "myriota",
    "note": ""
   },
   {
-   "i": "105",
+   "i": "140",
    "g": "astrocast",
    "note": ""
   },
   {
-   "i": "105",
+   "i": "140",
    "g": "skylo",
    "note": ""
   }

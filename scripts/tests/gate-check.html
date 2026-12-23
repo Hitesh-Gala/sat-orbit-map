@@ -26,7 +26,7 @@ async function run(){
                 'mirror-globe','sat-steroids','cone-waffles','dogfights','rocket-gallery'],
     launchsites:['launch-map','launch-map-2d','launch-gallery','rocket-models'],
   };
-  const INDISPACE=['indi-space','analogues','comparatives'];
+  const INDISPACE=['indi-space','analogues','phoren'];
   for(const [sec,pages] of Object.entries(SECTIONS)){
     const got=await Promise.all(pages.map(p=>fetch('../../'+p+'.html').then(r=>r.text())
       .then(t=>new RegExp('nazar-gate\\.js[^>]*data-section="'+sec+'"').test(t))));
