@@ -39,13 +39,33 @@
   var EARTH_EQ  = 6378.137;            // equatorial, for apogee/perigee
   var MU        = 398600.4418;         // km^3/s^2
 
-  // Camera range.  maxDistance 1200 frames GEO with room to spare; at
-  // minDistance the eye is ~1.07 km up, which is as close as the imagery
-  // has anything left to show.
-  var D_MIN = 100.0168;
+  // Camera range.  maxDistance 1200 frames GEO with room to spare.
+  //
+  // The floor used to sit at 1.07 km on the belief that the imagery had
+  // nothing left below it.  That was wrong twice over.  Esri's World Imagery
+  // publishes 24 levels of detail and this page was asking for at most z17
+  // (1.19 m/px), because level 16 was the deepest the camera could go and
+  // the altitude-to-zoom formula never got past z17 from there.  Underneath
+  // sat two more levels that were already paid for and already downloadable:
+  //
+  //    z18  0.597 m/px   real over 18 of 20 sampled sites worldwide
+  //    z19  0.299 m/px   real over the large cities, from 0.31-0.5 m source
+  //
+  // Esri's own metadata says so - the Bengaluru block is WorldView-2 imagery
+  // at RESOLUTION 0.5 m with MaxMapLevel 19, captured 08-Jan-2026 - and the
+  // bytes agree: four z19 children of a z18 tile carry 3.4-4.1x the parent's
+  // bytes for 4x the pixels, which an upsample could not do.  At z18 the page
+  // was UNDER-sampling half-metre imagery.
+  //
+  // So the floor drops to 0.267 km, which is the altitude that renders a z19
+  // tile at 1:1.  Below roughly that the service genuinely has nothing, and
+  // going deeper would only be magnification - which is the one thing this
+  // change is not for.  Where z19 is absent the zoom stops early instead;
+  // see deepestLevelHere().
+  var D_MIN = 100.0042;
   var D_MAX = 1200;
   var ALT_MAX_KM = (D_MAX - GLOBE_R) * (EARTH_KM / GLOBE_R);   // ~70,080
-  var LEVELS = 17;                     // 0..16, each one halving the height
+  var LEVELS = 19;                     // 0..18, each one halving the height
 
   // Marker size at depth.  A blob is 1.5 units across \u2014 95 km \u2014 which reads
   // well against a whole globe and swallows a city at zoom 8.  Worse, the
@@ -72,7 +92,17 @@
   var TILE_MAX   = 180;                // draw budget; z drops rather than exceed it
   var TILE_CACHE_MAX = 320;            // ~80 MB of video memory held at most
   var TILE_URL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-  var TILE_Z_MIN = 2, TILE_Z_MAX = 18;
+  var TILE_Z_MIN = 2, TILE_Z_MAX = 19;
+
+  // Esri answers a request for a tile it has no imagery for with HTTP 200 and
+  // a placeholder JPEG rather than a 404.  That placeholder is byte-identical
+  // everywhere - 2,521 bytes, the same SHA-256 at the poles, mid-Pacific and
+  // over Delhi - which makes "is there anything here?" an exact test rather
+  // than a guess about blurriness.  The service also sends
+  // Access-Control-Allow-Origin: *, so the probe can read the byte length
+  // from the browser, and the GET warms the HTTP cache for the texture loader
+  // that is about to want the same URL.
+  var EMPTY_TILE_BYTES = 2521;
 
   // Drag rate.  ROT_GAIN is how many canvas-heights of ground a full-height
   // drag covers; ROT_MAX caps it so the far view is untouched.  The two meet
@@ -377,11 +407,76 @@
   // z = 0; the camera's ~50 degree field of view puts roughly 0.93 x altKm
   // of ground across the viewport, so matching a 256 px tile to 256 screen
   // pixels gives z = log2(168326 / altKm).
+  //
+  // The guard used to floor altKm at 0.5 km, which never mattered while the
+  // camera stopped at 1.07 km.  With the floor at 0.267 km it silently cost
+  // the deepest level: 0.267 km clamped to 0.5 gives z18 where the geometry
+  // asks for z19, so the last level would have drawn a magnified z18 - the
+  // exact failure this work set out to avoid.  It is now 0.2, matching the
+  // floor levelForAlt already used, and sits below the camera's own minimum
+  // so it bounds nothing in normal use.
   function zoomForAlt(altKm) {
-    return clamp(Math.round(Math.log2(168326 / Math.max(altKm, 0.5))), TILE_Z_MIN, TILE_Z_MAX);
+    return clamp(Math.round(Math.log2(168326 / Math.max(altKm, 0.2))), TILE_Z_MIN, TILE_Z_MAX);
   }
 
   var lastTileKey = '';
+
+  // ── is there actually imagery down there? ──────────────────────────────
+  //
+  // Coverage is uneven and the unevenness is not academic: of twenty sampled
+  // sites, eleven carry z19, seven stop at z18 and two - Kourou and Baikonur
+  // - stop at z17.  Several of those are places this site cares about, so
+  // Sriharikota and Byalalu hold at z18 while Bengaluru and Hyderabad go to
+  // z19.  Letting the camera descend anyway would hand back a magnified z18,
+  // which is precisely the blur this change exists to avoid.
+  //
+  // So: probe ONE tile - the one under the crosshair - per level, and cache
+  // the verdict by tile key.  Neighbouring views reuse it because they land
+  // on the same tile, and a verdict is never discarded, so panning around a
+  // city costs a handful of 2.5-20 KB GETs in total.  Tri-state on purpose:
+  // undefined means "not asked yet" and must not be read as "no".
+  var tileHas = Object.create(null);     // 'z/x/y' -> true | false
+  var probing = Object.create(null);
+
+  function probeTile(z, x, y, then) {
+    var k = z + '/' + x + '/' + y;
+    if (k in tileHas) return tileHas[k];
+    if (probing[k]) return undefined;
+    probing[k] = 1;
+    fetch(TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y))
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .then(function (buf) {
+        // A failed request is NOT evidence of absence - a dropped connection
+        // would otherwise permanently brand a tile as empty - so only a
+        // clean read decides, and anything that is not the placeholder counts
+        // as real imagery.
+        if (buf) tileHas[k] = buf.byteLength !== EMPTY_TILE_BYTES;
+        else delete probing[k];
+        if (buf && then) then();
+      })
+      .catch(function () { delete probing[k]; });
+    return undefined;
+  }
+
+  // The deepest zoom level the imagery under the crosshair can actually
+  // support, used to stop the camera rather than to blur the ground.  Levels
+  // not yet probed are treated as available, so the view is never held back
+  // by a probe that has not come home; if it comes home empty the cap
+  // tightens and onView pulls the camera up to it.
+  var levelCap = LEVELS - 1;
+
+  function refreshLevelCap(pov) {
+    var cap = LEVELS - 1;
+    for (var L = LEVELS - 1; L > 0; L--) {
+      var z = zoomForAlt(altForLevel(L));
+      if (z <= TILE_Z_MIN) break;
+      var x = lon2x(pov.lng, z), y = lat2y(clamp(pov.lat, -85, 85), z);
+      var v = probeTile(z, x, y, function () { onView(); });
+      if (v === false) cap = L - 1; else break;   // first level with data wins
+    }
+    levelCap = cap;
+    return cap;
+  }
 
   function updateTiles(pov, altKm) {
     if (altKm > TILE_ON_KM) {
@@ -413,6 +508,23 @@
       z--;
     }
 
+    // Having settled z on the draw budget, drop it again past any level the
+    // service has no imagery for. Only a verdict of exactly false moves it:
+    // an unprobed level is drawn and corrected when its answer arrives.
+    var guard = 0;
+    while (z > TILE_Z_MIN && guard++ < 8 &&
+           probeTile(z, lon2x(pov.lng, z), lat2y(clamp(pov.lat, -85, 85), z),
+                     function () { lastTileKey = ''; onView(); }) === false) {
+      z--;
+      var nn = Math.pow(2, z);
+      var dLat2 = clamp((1.6 * altKm / 2) / 111.32, 0.0001, 85);
+      var dLon2 = clamp(dLat2 / Math.max(Math.cos(pov.lat * Math.PI / 180), 0.02), 0.0001, 180);
+      box = { x0: lon2x(pov.lng - dLon2, z), x1: lon2x(pov.lng + dLon2, z),
+              y0: lat2y(clamp(pov.lat + dLat2, -85, 85), z),
+              y1: lat2y(clamp(pov.lat - dLat2, -85, 85), z), n: nn };
+      if (box.x1 - box.x0 + 1 > nn) { box.x0 = 0; box.x1 = nn - 1; }
+    }
+
     var key = z + ':' + box.x0 + ',' + box.x1 + ',' + box.y0 + ',' + box.y1;
     if (key === lastTileKey) return;        // same patch — don't rebuild the layer
     lastTileKey = key;
@@ -437,7 +549,11 @@
     globe.tilesData(out);
     sweepTileGeometries();
     evictTiles(live);
-    setImgLabel('tiles z' + z + ' \u00b7 ' + out.length);
+    // Naming the resolution rather than only the level, because 0.30 m/px is
+    // the fact a reader wants and 'z19' is not.
+    var mpp = 156543.03 * Math.cos(pov.lat * Math.PI / 180) / Math.pow(2, z);
+    setImgLabel('tiles z' + z + ' \u00b7 ' + out.length + ' \u00b7 ' +
+                (mpp < 1 ? (mpp * 100).toFixed(0) + ' cm/px' : mpp.toFixed(1) + ' m/px'));
   }
 
   function setImgLabel(s) { $('sb-img').textContent = s; }
@@ -452,9 +568,15 @@
 
   var sliderBusy = false;      // set while onView writes the slider, so the
                                // echo of that write is not read back as input
+  var capRecovering = false;   // set while easing back up to a tightened cap
 
   function goToLevel(L, ms) {
     var pov = globe.pointOfView();
+    // Held to whatever the ground under the crosshair can actually show. The
+    // cap only ever comes from a tile the service answered as empty, so this
+    // stops the camera at the last level with real detail instead of letting
+    // it carry on magnifying one.
+    L = Math.min(L, refreshLevelCap(pov));
     globe.pointOfView({ lat: pov.lat, lng: pov.lng,
                         altitude: altForLevel(L) / EARTH_KM }, ms || 0);
     // A transition drives the camera over several frames and OrbitControls
@@ -475,7 +597,12 @@
     var d = GLOBE_R * (1 + pov.altitude);        // camera distance, in units
     var level = clamp(Math.round(Math.log2(ALT_MAX_KM / Math.max(altKm, 0.2))), 0, LEVELS - 1);
 
-    $('sb-zl').textContent = level + ' / ' + (LEVELS - 1);
+    // The denominator is what this VIEW can reach, not the abstract maximum:
+    // reading "16 / 18" over Kourou while the zoom refuses to move would be
+    // the page lying about why.  When the cap bites it says so.
+    var cap = refreshLevelCap(pov);
+    $('sb-zl').textContent = level + ' / ' + cap +
+      (cap < LEVELS - 1 ? ' \u00b7 no deeper imagery here' : '');
     $('sb-alt').textContent = altKm < 10  ? altKm.toFixed(2) + ' km'
                             : altKm < 999 ? Math.round(altKm) + ' km'
                                           : Math.round(altKm).toLocaleString() + ' km';
@@ -501,7 +628,7 @@
     sl.value = exact;
     sl.style.setProperty('--fill', (exact / (LEVELS - 1) * 100).toFixed(1) + '%');
     sliderBusy = false;
-    $('sb-zin').disabled = exact >= LEVELS - 1 - 0.02;
+    $('sb-zin').disabled = exact >= cap - 0.02;
     $('sb-zout').disabled = exact <= 0.02;
 
     var cam = globe.camera();
@@ -540,6 +667,17 @@
     // camera, held at the stock 0.1 for ordinary altitudes.
     var near = clamp((d - GLOBE_R) * 0.08, 0.00002, 0.1);
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
+
+    // A verdict can arrive after the camera has already descended past it -
+    // the probe is asynchronous and the wheel is not.  Rather than leave the
+    // user parked on a magnified tile, ease back up to the last level that
+    // has real detail.  Guarded so this cannot fight the tween it starts.
+    if (exact > cap + 0.02 && !capRecovering) {
+      capRecovering = true;
+      globe.pointOfView({ lat: pov.lat, lng: pov.lng,
+                          altitude: altForLevel(cap) / EARTH_KM }, 300);
+      setTimeout(function () { capRecovering = false; onView(); }, 340);
+    }
 
     updateTiles(pov, altKm);
   }
