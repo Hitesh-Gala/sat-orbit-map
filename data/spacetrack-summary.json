@@ -1,10 +1,10 @@
 {
  "source": "Space-Track.org",
- "retrieved": "2026-12-24T14:09:15Z",
+ "retrieved": "2026-12-25T14:06:41Z",
  "tle": {
   "label": "On-orbit objects (GP catalogue)",
-  "count": 35784,
-  "latestEpoch": "2026-12-29T20:12:00.042624",
+  "count": 35783,
+  "latestEpoch": "2026-12-30T21:34:34.072608",
   "note": "Space-Track GP/SATCAT: all catalogued objects still on orbit."
  },
  "satcat": {
@@ -14,134 +14,14 @@
  },
  "conjunctions": {
   "label": "Public CDMs (conjunction messages)",
-  "count": 29,
-  "messages": 103,
+  "count": 38,
+  "messages": 161,
   "capped": false,
   "window": {
-   "from": "2026-12-24T15:13:19.791000",
-   "to": "2026-12-27T02:58:53.444000"
+   "from": "2026-12-25T17:13:06.097000",
+   "to": "2026-12-28T04:36:17.496000"
   },
   "sample": [
-   {
-    "sat1": "THORAD AGENA D DEB",
-    "id1": "4180",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "31181",
-    "tca": "2026-12-24T15:13:19.791000",
-    "missM": 208,
-    "prob": 0.0001208185,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "FENGYUN 1C DEB",
-    "id1": "36173",
-    "sat2": "DMSP 5D-2 F13 DEB",
-    "id2": "40414",
-    "tca": "2026-12-24T15:56:29.317000",
-    "missM": 109,
-    "prob": 0.0002086932,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 2251 DEB",
-    "id1": "35789",
-    "sat2": "DELTA 1 DEB",
-    "id2": "37651",
-    "tca": "2026-12-24T16:48:25.480000",
-    "missM": 10,
-    "prob": 0.0005104847,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "SIMSAT 2",
-    "id1": "26366",
-    "sat2": "OBJECT M",
-    "id2": "44890",
-    "tca": "2026-12-24T16:52:16.529000",
-    "missM": 747,
-    "prob": 0.003321712,
-    "type1": "PAYLOAD",
-    "type2": "UNKNOWN",
-    "emergency": true
-   },
-   {
-    "sat1": "COSMOS 1375 DEB",
-    "id1": "17794",
-    "sat2": "FENGYUN 1C DEB",
-    "id2": "31054",
-    "tca": "2026-12-24T17:29:36.127000",
-    "missM": 141,
-    "prob": 0.0001574171,
-    "type1": "DEBRIS",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "SL-8 R/B",
-    "id1": "18403",
-    "sat2": "METEOR 2-17",
-    "id2": "18820",
-    "tca": "2026-12-24T17:44:10.746000",
-    "missM": 175,
-    "prob": 0.0001373633,
-    "type1": "ROCKET BODY",
-    "type2": "PAYLOAD",
-    "emergency": true
-   },
-   {
-    "sat1": "XM-1",
-    "id1": "26761",
-    "sat2": "INTELSAT 805 DEB",
-    "id2": "100398",
-    "tca": "2026-12-24T22:34:28.733000",
-    "missM": 4473,
-    "prob": 0.0,
-    "type1": "PAYLOAD",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "IRIDIUM 44",
-    "id1": "25078",
-    "sat2": "CZ-4 DEB",
-    "id2": "37613",
-    "tca": "2026-12-25T04:24:56.002000",
-    "missM": 171,
-    "prob": 0.0007630443,
-    "type1": "PAYLOAD",
-    "type2": "DEBRIS",
-    "emergency": true
-   },
-   {
-    "sat1": "SL-12 R/B(2)",
-    "id1": "12447",
-    "sat2": "SL-12 R/B(2)",
-    "id2": "23451",
-    "tca": "2026-12-25T04:56:04.805000",
-    "missM": 4076,
-    "prob": 0.0,
-    "type1": "ROCKET BODY",
-    "type2": "ROCKET BODY",
-    "emergency": true
-   },
-   {
-    "sat1": "SL-12 R/B(2)",
-    "id1": "12447",
-    "sat2": "SL-12 R/B(2)",
-    "id2": "23451",
-    "tca": "2026-12-25T04:56:05.003000",
-    "missM": 4061,
-    "prob": 0.0,
-    "type1": "ROCKET BODY",
-    "type2": "ROCKET BODY",
-    "emergency": true
-   },
    {
     "sat1": "SEASAT 1",
     "id1": "10967",
@@ -165,14 +45,134 @@
     "type1": "PAYLOAD",
     "type2": "DEBRIS",
     "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "56626",
+    "sat2": "CZ-12 R/B",
+    "id2": "100365",
+    "tca": "2026-12-25T22:33:34.352000",
+    "missM": 253,
+    "prob": 0.0001968328,
+    "type1": "DEBRIS",
+    "type2": "ROCKET BODY",
+    "emergency": true
+   },
+   {
+    "sat1": "NOAA 17 DEB",
+    "id1": "48616",
+    "sat2": "CZ-6A DEB",
+    "id2": "61141",
+    "tca": "2026-12-26T01:13:47.082000",
+    "missM": 250,
+    "prob": 0.0001384196,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "FENGYUN 1C DEB",
+    "id1": "30996",
+    "sat2": "CZ-6A DEB",
+    "id2": "54953",
+    "tca": "2026-12-26T02:52:19.087000",
+    "missM": 78,
+    "prob": 0.0001750749,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "COSMOS 1066",
+    "id1": "11165",
+    "sat2": "COSMOS 1375 DEB",
+    "id2": "17804",
+    "tca": "2026-12-26T03:40:29.565000",
+    "missM": 229,
+    "prob": 0.0003725258,
+    "type1": "PAYLOAD",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "NOAA 16 DEB",
+    "id1": "41285",
+    "sat2": "UNKNOWN",
+    "id2": "270412",
+    "tca": "2026-12-26T04:50:23.290000",
+    "missM": 90,
+    "prob": 0.001277345,
+    "type1": "DEBRIS",
+    "type2": "UNKNOWN",
+    "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "56678",
+    "sat2": "METEOR 1-20",
+    "id2": "7574",
+    "tca": "2026-12-26T07:45:57.202000",
+    "missM": 256,
+    "prob": 0.0003003323,
+    "type1": "DEBRIS",
+    "type2": "PAYLOAD",
+    "emergency": true
+   },
+   {
+    "sat1": "CZ-6A DEB",
+    "id1": "60801",
+    "sat2": "CZ-6A DEB",
+    "id2": "60974",
+    "tca": "2026-12-26T11:38:58.755000",
+    "missM": 542,
+    "prob": 0.0001640822,
+    "type1": "DEBRIS",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "FENGYUN 1C DEB",
+    "id1": "30906",
+    "sat2": "COSMOS 1331",
+    "id2": "13027",
+    "tca": "2026-12-26T11:40:52.721000",
+    "missM": 47,
+    "prob": 0.0009414864,
+    "type1": "DEBRIS",
+    "type2": "PAYLOAD",
+    "emergency": true
+   },
+   {
+    "sat1": "SL-8 R/B",
+    "id1": "20775",
+    "sat2": "NOAA 16 DEB",
+    "id2": "41417",
+    "tca": "2026-12-26T12:47:01.955000",
+    "missM": 299,
+    "prob": 0.0001921837,
+    "type1": "ROCKET BODY",
+    "type2": "DEBRIS",
+    "emergency": true
+   },
+   {
+    "sat1": "SL-3 R/B",
+    "id1": "13068",
+    "sat2": "OBJECT D",
+    "id2": "61872",
+    "tca": "2026-12-26T12:49:50.171000",
+    "missM": 777,
+    "prob": 0.002928829,
+    "type1": "ROCKET BODY",
+    "type2": "UNKNOWN",
+    "emergency": true
    }
   ],
   "note": "cdm_public: operator-grade conjunction data messages, upcoming encounters."
  },
  "gpBundle": {
-  "count": 19956
+  "count": 19983
  },
  "otherBundle": {
-  "count": 15759
+  "count": 15760
  }
 }
