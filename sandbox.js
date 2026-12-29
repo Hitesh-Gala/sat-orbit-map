@@ -1171,6 +1171,11 @@
     var box = $('sb-cone-stare');
     if (document.activeElement !== box) box.checked = !!c.stare;
 
+    // Ahead of the throttle: this one is a line of text and a button's
+    // enabled state, and a disabled "remove" that lags a tenth of a second
+    // behind the click that filled it is a button that looks broken.
+    swatheRead(c);
+
     var now = Date.now();
     if (now - coneLast < 100) {
       if (!coneWait) coneWait = setTimeout(function () { coneWait = null; coneValues(); }, 110);
@@ -1178,6 +1183,19 @@
     }
     coneLast = now;
     $('sb-cone-read').innerHTML = coneRead(c);
+  }
+
+  // What is painted, and whether the top band is still following the sliders.
+  // Only the newest band is live; the ones under it keep the numbers they
+  // were painted with, which is the whole point of being able to paint twice.
+  function swatheRead(c) {
+    var el = $('sb-swathe-read');
+    if (!el) return;
+    var n = window.SandboxCone.swatheCount(c);
+    $('sb-cone-unpaint').disabled = !n;
+    if (!n) { el.innerHTML = 'Nothing painted yet.'; return; }
+    el.innerHTML = '<b>' + n + '</b> band' + (n === 1 ? '' : 's') + ' painted \u00b7 ' +
+      '<span class="live">the newest follows the sliders</span>';
   }
 
   function conePanel() { coneStructure(); coneValues(); }
@@ -1569,6 +1587,33 @@
       $('sb-cone-tlat').value = pov.lat.toFixed(4);
       $('sb-cone-tlon').value = wrapLon(pov.lng).toFixed(4);
       coneMsg('Took the point under the crosshair. Press \u201caim there\u201d to use it.', true);
+    });
+
+    // Paint lays the band down at the clock the page is showing, which is the
+    // frozen instant when FREEZE is on - so a swathe painted while frozen is
+    // the one belonging to the moment being studied, not to wall-clock now.
+    $('sb-cone-paint').addEventListener('click', function () {
+      var c = sel();
+      if (!c) return;
+      var r = window.SandboxCone.paintSwathe(c, nowDate().getTime());
+      conePanel();
+      if (!r.ok) {
+        coneMsg(r.why === 'nothing'
+          ? 'Nothing to paint \u2014 the sensor reaches no ground along this orbit.'
+          : 'That satellite is no longer on the globe.', false);
+        return;
+      }
+      coneMsg('Painted the swathe for one revolution \u2014 ' +
+              Math.round(r.spanMin) + ' minutes of track. Move the sliders and it redraws.', true);
+    });
+
+    $('sb-cone-unpaint').addEventListener('click', function () {
+      var c = sel();
+      if (!c) return;
+      var n = window.SandboxCone.clearSwathes(c);
+      conePanel();
+      coneMsg(n ? 'Took off ' + n + ' painted band' + (n === 1 ? '' : 's') + '.'
+                : 'There was nothing painted on this one.', !!n);
     });
 
     $('sb-cone-nadir').addEventListener('click', function () {

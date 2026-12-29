@@ -213,6 +213,15 @@
     .sb-cone-f input[type=range]:focus { outline: none; }
     .sb-cone-btns { display: flex; gap: 7px; margin-top: 11px; }
     .sb-cone-btns .sb-btn { width: auto; flex: 1; font-size: 11px; padding: 8px 6px; }
+    .sb-swathe { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(103,200,255,.14); }
+    .sb-swathe h3 { margin: 0 0 6px; font-family: 'Orbitron', sans-serif; font-size: 13px;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    .sb-swathe-note { margin: 0 0 9px; font-size: 12.5px; line-height: 1.55; color: var(--dim); }
+    .sb-swathe-read { margin: 8px 0 0; font-family: var(--mono); font-size: 12.5px;
+      line-height: 1.6; color: var(--dim); min-height: 1em; }
+    .sb-swathe-read b { color: var(--text); font-weight: 600; }
+    .sb-swathe-read .live { color: #58d68d; }
+
     .sb-cone-read {
       margin: 10px 0 0; padding: 8px 10px; border-radius: 6px;
       background: rgba(103,200,255,.06); border: 1px solid rgba(110,200,255,.14);
@@ -573,6 +582,21 @@
             </label>
           </div>
 
+          <div class="sb-swathe">
+            <h3>The ground it sweeps</h3>
+            <p class="sb-swathe-note">The patch above is what the sensor sees <i>now</i>.
+               Paint the swathe to lay down the strip it drags along one full
+               revolution, at the width and aim set above &mdash; change any of
+               them and the painted band is rewritten where it lies.</p>
+            <div class="sb-cone-btns">
+              <button id="sb-cone-paint" class="sb-btn ghost" type="button"
+                      title="Lay down the strip this sensor sweeps over one revolution">Paint swathe</button>
+              <button id="sb-cone-unpaint" class="sb-btn ghost" type="button"
+                      title="Take every painted band off this satellite">Remove swathe</button>
+            </div>
+            <p id="sb-swathe-read" class="sb-swathe-read"></p>
+          </div>
+
           <div class="sb-cone-btns">
             <button id="sb-cone-nadir" class="sb-btn ghost" type="button"
                     title="Point it straight down again">Straight down</button>
@@ -802,8 +826,8 @@
   <script src="https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js"></script>
   <script src="tle-loader.js?v=12"></script>
   <script src="cone-geometry.js?v=1"></script>
-  <script src="sandbox-cone.js?v=4"></script>
-  <script src="sandbox.js?v=14"></script>
+  <script src="sandbox-cone.js?v=7"></script>
+  <script src="sandbox.js?v=15"></script>
   <script src="nazar-bgm.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>

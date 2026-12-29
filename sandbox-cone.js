@@ -54,6 +54,20 @@
   var FOOT_ALT = 0.00005; // footprint height in Earth radii (~318 m) — clear of the
                           // imagery tiles at 0.00002, far under the camera's 1.07 km floor
   var HANDLE_AT = 0.97;   // where along the centreline the grab ball sits
+
+  // The painted swathe: the ground the sensor sweeps as the satellite flies,
+  // as against the footprint, which is the ground it covers right now.
+  //
+  // It sits BELOW the footprint and ABOVE the imagery - tiles are at 0.00002
+  // (127 m) and the footprint at 0.00005 (318 m), so 0.000035 (223 m) puts
+  // the band under the live patch without putting it under the map.
+  var SWATHE_ALT   = 0.000035;
+  var SWATHE_N     = 260;   // samples along one revolution
+  // How a band is dressed, live against already laid down.  One place, because
+  // the freeze step has to repaint a band the builder dressed, and two copies
+  // of these numbers would drift apart the first time one was tuned.
+  var SW_LIVE = { fill: 0.22, edge: 0.75 };
+  var SW_OLD  = { fill: 0.13, edge: 0.40 };
   var MAX_TILT = 85;      // degrees off nadir; past this the cone is not pointing at Earth
   var MIN_HALF = 0.5, MAX_HALF = 80;
   var SPAN_STEP = 4;      // subsampling for the "across" figure — 24 points, 276 pairs
@@ -194,7 +208,7 @@
       uid: p.uid, name: p.name, colour: p.colour,
       half: 20, tilt: 0, az: 0,
       grp: grp, cone: cone, line: line, ball: ball,
-      foot: foot, rim: rim, fpos: fpos, units: units,
+      foot: foot, rim: rim, fpos: fpos, units: units, swathes: [],
       S: null, frame: null, nadir: null, axis: null, len: 1, hit: null,
       stats: null
     };
@@ -202,6 +216,7 @@
   }
 
   function destroy(c) {
+    clearSwathes(c);          // painted bands are the cone's, and go with it
     [c.grp, c.foot, c.rim].forEach(function (o) {
       scene.remove(o);
       o.traverse(function (k) {
@@ -210,6 +225,263 @@
       });
     });
   }
+
+  // ── the painted swathe ─────────────────────────────────────────────────
+  //
+  // A swathe is the strip the sensor drags across the ground over a span of
+  // the orbit.  It is built as a ribbon between the footprint's two
+  // CROSS-TRACK edges at each sample, rather than by unioning a few hundred
+  // 96-gon footprints, because the union of overlapping polygons on a sphere
+  // is a hard problem with an easy wrong answer and the ribbon is exact for
+  // the thing anyone actually wants to see: how wide a path the sensor
+  // sweeps and where it falls.
+  //
+  // Finding those two edges costs TWO rays per sample, not RING of them.
+  // The rim direction is axis + b1*spread*cos(phi) + b2*spread*sin(phi), so
+  // the phi whose direction leans furthest along the cross-track unit vector
+  // x is just atan2(b2 . x, b1 . x) - and the opposite edge is half a turn
+  // away.  260 samples therefore cost 520 ray casts, which is cheap enough
+  // to redo on every slider tick; casting the whole rim would have cost
+  // 25,000 and made live redrawing a decision rather than a given.
+  var _sw1 = new THREE.Vector3(), _sw2 = new THREE.Vector3();
+  var _swd = new THREE.Vector3(), _swt = new THREE.Vector3();
+
+  // One edge of the band: cast towards the rim, and if that ray misses the
+  // Earth walk it back towards nadir until it grazes - the same clamp the
+  // footprint uses, for the same reason.  Returns false when even nadir is
+  // no use, which breaks the ribbon rather than drawing a lie across it.
+  function edgePoint(S, nadir, dir, out) {
+    var t = raySphere(S, dir, GLOBE_R);
+    if (t === null) {
+      var lo = 0, hi = 1;
+      for (var j = 0; j < BISECT; j++) {
+        var mid = (lo + hi) / 2;
+        _swt.copy(nadir).multiplyScalar(1 - mid).addScaledVector(dir, mid).normalize();
+        if (raySphere(S, _swt, GLOBE_R) !== null) lo = mid; else hi = mid;
+      }
+      _swt.copy(nadir).multiplyScalar(1 - lo).addScaledVector(dir, lo).normalize();
+      dir.copy(_swt);
+      t = raySphere(S, dir, GLOBE_R);
+      if (t === null) return false;
+    }
+    out.copy(S).addScaledVector(dir, t).setLength(GLOBE_R * (1 + SWATHE_ALT));
+    return true;
+  }
+
+  // Sample the orbit and write the two edges per sample into pos.  `par`
+  // carries the cone angles to use - passed in rather than read off the cone,
+  // so a frozen swathe keeps the numbers it was painted with while a live one
+  // is handed the current ones.
+  function swatheBand(satrec, epoch, par) {
+    if (!global.Argos || !global.Argos.propagate) return null;
+    var mm = satrec.no * 1440 / (2 * Math.PI);          // rev/day
+    if (!(mm > 0)) return null;
+    var spanMs = 86400000 / mm;                        // one revolution
+    var N = SWATHE_N;
+    var pos = new Float32Array((N + 1) * 6);            // L,R interleaved
+    var ok = new Uint8Array(N + 1);
+    var prev = null, any = 0;
+
+    for (var i = 0; i <= N; i++) {
+      var when = new Date(epoch + spanMs * i / N);
+      var q = global.Argos.propagate(satrec, when);
+      if (!q || !isFinite(q.lat) || !isFinite(q.lon)) { prev = null; continue; }
+
+      var f = sceneFrame(q.lat, q.lon);
+      var k = G.getCoords(q.lat, q.lon, q.alt / EARTH_KM);
+      var S = new THREE.Vector3(k.x, k.y, k.z);
+      var nadir = f.u.clone().negate();
+      var b = CG.axisFrom({ e: f.e, n: f.n, u: nadir }, par.tilt, par.az);
+      var axis = new THREE.Vector3(b.x, b.y, b.z).normalize();
+
+      // Along-track from the step just taken, so the cross-track direction is
+      // the satellite's own, not a guess from the inclination. The first
+      // sample borrows the second's, which is why prev is seeded before use.
+      var along;
+      if (prev) along = S.clone().sub(prev);
+      else {
+        var q2 = global.Argos.propagate(satrec, new Date(epoch + spanMs * (i + 0.5) / N));
+        if (!q2 || !isFinite(q2.lat)) { prev = S; continue; }
+        var k2 = G.getCoords(q2.lat, q2.lon, q2.alt / EARTH_KM);
+        along = new THREE.Vector3(k2.x, k2.y, k2.z).sub(S);
+      }
+      prev = S;
+      // Flatten onto the local horizontal, then take the normal to it.
+      along.addScaledVector(f.u, -along.dot(f.u));
+      if (!(along.lengthSq() > 1e-12)) continue;
+      along.normalize();
+      var cross = new THREE.Vector3().crossVectors(f.u, along).normalize();
+
+      // The rim basis, exactly as footprint() builds it.
+      var ref = Math.abs(axis.dot(f.n)) < 0.9 ? f.n : f.e;
+      var b1 = ref.clone().addScaledVector(axis, -ref.dot(axis)).normalize();
+      var b2 = new THREE.Vector3().crossVectors(axis, b1);
+      var spread = Math.tan(clamp(par.half, MIN_HALF, 89) * DEG);
+      var phi = Math.atan2(b2.dot(cross), b1.dot(cross));
+
+      var o = i * 6, good = true;
+      for (var side = 0; side < 2; side++) {
+        var a = phi + side * Math.PI;
+        _swd.copy(axis).addScaledVector(b1, spread * Math.cos(a))
+                       .addScaledVector(b2, spread * Math.sin(a)).normalize();
+        var dst = side === 0 ? _sw1 : _sw2;
+        if (!edgePoint(S, nadir, _swd, dst)) { good = false; break; }
+      }
+      if (!good) continue;
+      pos[o] = _sw1.x; pos[o + 1] = _sw1.y; pos[o + 2] = _sw1.z;
+      pos[o + 3] = _sw2.x; pos[o + 4] = _sw2.y; pos[o + 5] = _sw2.z;
+      ok[i] = 1; any++;
+    }
+    return any > 1 ? { pos: pos, ok: ok, n: N, spanMs: spanMs } : null;
+  }
+
+  // Indices for the ribbon.  A sample whose rays found no ground breaks the
+  // strip instead of being bridged across, so a pass that clips at the limb
+  // shows a gap rather than a chord cutting over the pole.
+  function swatheIndex(band) {
+    var ix = [];
+    for (var i = 0; i < band.n; i++) {
+      if (!band.ok[i] || !band.ok[i + 1]) continue;
+      var a = i * 2, b = a + 1, cq = a + 2, d = a + 3;
+      ix.push(a, b, cq, b, d, cq);
+    }
+    return ix;
+  }
+
+  // Live or laid down, in one place, so freezing a band and building one
+  // cannot disagree about what each looks like.
+  function dress(mesh, liveOne) {
+    var how = liveOne ? SW_LIVE : SW_OLD;
+    mesh.fill.material.opacity = how.fill;
+    mesh.edges.forEach(function (l) { l.material.opacity = how.edge; });
+  }
+
+  function makeSwatheMesh(c, band) {
+    var col = new THREE.Color(c.colour);
+    var g = new THREE.BufferGeometry();
+    // Two views over ONE array of vertices, read at different strides, so the
+    // fill and the edges can never disagree about where the band is.
+    //
+    // The fill reads it flat: the array is already L,R,L,R..., which IS the
+    // ribbon's vertex list, so vertex 2i is sample i's left edge and 2i+1 its
+    // right.  The edge lines read the SAME array at stride 6, where vertex i
+    // is sample i - one line from offset 0 and one from offset 3.  Getting
+    // this wrong is silent: an interleaved view at stride 6 still renders,
+    // it just draws every other vertex and no fill appears between the
+    // lines, which is exactly how this was caught.
+    var buf = new THREE.InterleavedBuffer(band.pos, 6);
+    g.setAttribute('position', new THREE.BufferAttribute(band.pos, 3));
+    g.setIndex(swatheIndex(band));
+    // The band is a DECAL, and is drawn as one: depth test off, so it cannot
+    // fight the globe, and front faces only, so the half of the band on the
+    // far side of the Earth is culled rather than showing through.
+    //
+    // This is not the footprint's trick and it is worth saying why.  The
+    // footprint lifts itself 318 m and biases its polygons; that survives
+    // because it is a small patch near the middle of the view.  A swathe runs
+    // a whole revolution, out to the limb, where it lies nearly edge-on to the
+    // eye and the depth buffer cannot separate it from the ground beneath -
+    // it broke into slivers at 548 km altitude, and neither a bigger polygon
+    // offset (-40 changed nothing) nor lifting it helped: lifting enough to
+    // win, about 1.3 km, is above the camera itself at this page's deepest
+    // zoom, where the eye sits 1.07 km up.  Taking depth out of it holds at
+    // every zoom and keeps the band's vertices honestly at ground level.
+    //
+    // The winding is uniform along the band, so one cull setting is right for
+    // all of it: L is always the +(up x along) side, R always the other.
+    var fill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+      color: col, transparent: true, opacity: SW_LIVE.fill,
+      side: THREE.FrontSide, depthWrite: false, depthTest: false
+    }));
+    fill.renderOrder = 1;                  // beneath the footprint and the cone
+    fill.frustumCulled = false;
+
+    var grp = new THREE.Group();
+    grp.add(fill);
+    var edges = [];
+    for (var side = 0; side < 2; side++) {
+      var eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.InterleavedBufferAttribute(buf, 3, side * 3));
+      // The edges KEEP their depth test.  A line has no facing, so it cannot
+      // be back-face culled, and without the test the far side's edges would
+      // be drawn straight through the Earth.  They thin out at the limb where
+      // the fill does not, which is the right way round: the fill is what
+      // carries the band's shape.
+      var ln = new THREE.Line(eg, new THREE.LineBasicMaterial({
+        color: col, transparent: true, opacity: SW_LIVE.edge
+      }));
+      ln.renderOrder = 2;
+      ln.frustumCulled = false;
+      edges.push(ln);
+      grp.add(ln);
+    }
+    scene.add(grp);
+    return { grp: grp, fill: fill, edges: edges, buf: buf, geo: g };
+  }
+
+  function disposeSwathe(sw) {
+    scene.remove(sw.grp);
+    sw.grp.traverse(function (k) {
+      if (k.geometry) k.geometry.dispose();
+      if (k.material) k.material.dispose();
+    });
+  }
+
+  function paramSig(c) { return c.half + '|' + c.tilt + '|' + c.az; }
+
+  // Paint one.  Any swathe already live is left on the globe and frozen with
+  // the numbers it was painted with, so painting again at a different aim or
+  // a different time leaves a record of both rather than replacing the first
+  // - which is what "remove all previous swathes" implies there can be.
+  function paintSwathe(c, epochMs) {
+    var p = c && lookup(c.uid);
+    if (!p || !p.satrec) return { ok: false, why: 'gone' };
+    var par = { half: c.half, tilt: c.tilt, az: c.az };
+    var band = swatheBand(p.satrec, epochMs, par);
+    if (!band) return { ok: false, why: 'nothing' };
+
+    c.swathes = c.swathes || [];
+    var prevLive = c.swathes[c.swathes.length - 1];
+    if (prevLive && prevLive.live) {
+      prevLive.live = false;
+      dress(prevLive.mesh, false);
+    }
+    c.swathes.push({ live: true, epoch: epochMs, par: par, sig: paramSig(c),
+                     mesh: makeSwatheMesh(c, band), spanMs: band.spanMs });
+    return { ok: true, count: c.swathes.length, spanMin: band.spanMs / 60000 };
+  }
+
+  // Redraw the live one under the current angles, holding its ORIGINAL epoch
+  // so that changing a slider rewrites the band in place instead of sliding
+  // it forward in time.  Called from aim(), which runs once a second, so it
+  // compares the angles first and does nothing at all when they have not
+  // moved - otherwise a stationary cone would rebuild 260 samples a second
+  // for no visible change.
+  function refreshSwathe(c) {
+    if (!c || !c.swathes || !c.swathes.length) return;
+    var sw = c.swathes[c.swathes.length - 1];
+    if (!sw.live) return;
+    var sig = paramSig(c);
+    if (sig === sw.sig) return;
+    var p = lookup(c.uid);
+    if (!p || !p.satrec) return;
+    var par = { half: c.half, tilt: c.tilt, az: c.az };
+    var band = swatheBand(p.satrec, sw.epoch, par);
+    if (!band) return;
+    disposeSwathe(sw.mesh);
+    sw.mesh = makeSwatheMesh(c, band);
+    sw.par = par; sw.sig = sig; sw.spanMs = band.spanMs;
+  }
+
+  function clearSwathes(c) {
+    if (!c || !c.swathes) return 0;
+    var n = c.swathes.length;
+    c.swathes.forEach(function (sw) { disposeSwathe(sw.mesh); });
+    c.swathes = [];
+    return n;
+  }
+
+  function swatheCount(c) { return c && c.swathes ? c.swathes.length : 0; }
 
   // ── aiming, and the footprint that follows from it ──────────────────────
 
@@ -252,6 +524,11 @@
     c.ball.position.y = -c.len * HANDLE_AT;
 
     footprint(c, graze);
+
+    // A stare lock rewrites tilt and az above, and a slider rewrites them
+    // before refresh() lands here, so this is the one place that sees every
+    // change to the aim. It is a no-op unless the angles actually moved.
+    refreshSwathe(c);
   }
 
   // Point the boresight at a place on the ground: the exact inverse of the
@@ -627,6 +904,7 @@
   global.SandboxCone = {
     init: init, sync: sync, add: add, drop: drop, set: set, refresh: refresh,
     find: find, aimAt: aimAt, setStare: setStare, clearStare: clearStare, fitSpan: fitSpan,
+    paintSwathe: paintSwathe, clearSwathes: clearSwathes, swatheCount: swatheCount,
     list:     function () { return cones.slice(); },
     selected: function () { return selected; },
     select:   function (uid) { var c = find(uid); if (c) selected = c; return c; },
