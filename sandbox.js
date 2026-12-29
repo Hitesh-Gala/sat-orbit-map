@@ -800,19 +800,16 @@
   }
 
   async function loadCatalogue() {
-    var ctLabel = '—';
-
     // CelesTrak first (live, cached or bundled — the loader decides), then
     // the Space-Track bundles on top.  Both are wanted even though they
     // overlap: CelesTrak's "active" set is usually fresher, Space-Track's
     // two bundles carry ~20,000 objects CelesTrak leaves out of it.
     var jobs = [
       window.Argos.fetchTLEs().then(function (r) {
-        ctLabel = r.source;
         for (var i = 0; i < r.tles.length; i++) {
           offer(r.tles[i].name, r.tles[i].l1, r.tles[i].l2, 'CelesTrak');
         }
-      }).catch(function () { ctLabel = 'unavailable'; }),
+      }).catch(function () {}),
 
       fetch('data/spacetrack-gp.json', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
@@ -829,8 +826,10 @@
     cat.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
 
     $('sb-q').disabled = false;
-    $('sb-count').innerHTML = '<b>' + cat.length.toLocaleString() + '</b> objects indexed · ' +
-                              'CelesTrak (' + esc(ctLabel) + ') + Space-Track';
+    // #sb-count keeps no resting text of its own: the catalogue tally that used
+    // to sit here is gone, but the element stays because flash() borrows it for
+    // warnings and has to have somewhere to put them back to.
+    $('sb-count').innerHTML = '';
     $('sb-loading').hidden = true;
     if (!cat.length) {
       $('sb-count').innerHTML = '<span class="sb-warn">No element sets could be loaded. ' +
@@ -1298,10 +1297,7 @@
     var el = $('sb-count');
     el.innerHTML = '<span class="sb-warn">' + esc(msg) + '</span>';
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(function () {
-      el.innerHTML = '<b>' + cat.length.toLocaleString() + '</b> objects indexed · ' +
-                     'CelesTrak + Space-Track';
-    }, 4200);
+    flashTimer = setTimeout(function () { el.innerHTML = ''; }, 4200);
   }
 
   // ╔══════════════════════════════════════════════════════════════════════╗

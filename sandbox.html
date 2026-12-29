@@ -101,6 +101,16 @@
     }
     .sb-btn:hover:not(:disabled) { background: rgba(103,200,255,.3); }
     .sb-btn:disabled { opacity: .4; cursor: not-allowed; border-color: var(--line); }
+    /* Two buttons abreast.  .sb-btn is width:100%, so they need a flex row to
+       share one; equal basis keeps them even however the FREEZE label changes. */
+    .sb-btn-row { display: flex; gap: 8px; align-items: stretch; }
+    .sb-btn-row > .sb-btn { flex: 1 1 0; min-width: 0; }
+    .sb-btn.amber {
+      background: rgba(232,177,74,.14); border-color: rgba(232,177,74,.55); color: #f3d9a6;
+    }
+    .sb-btn.amber:hover:not(:disabled) {
+      background: rgba(232,177,74,.26); border-color: #e8b14a;
+    }
     .sb-btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
     .sb-btn.ghost:hover { border-color: var(--accent); background: rgba(103,200,255,.1); }
 
@@ -151,7 +161,7 @@
        clock: everything else here is a view, this one changes what the
        numbers mean. */
     .sb-btn.freeze {
-      margin-top: 8px; color: #ffd7cc;
+      color: #ffd7cc;
       background: rgba(255,107,107,.13); border-color: rgba(255,107,107,.55);
       letter-spacing: .07em;
     }
@@ -474,7 +484,30 @@
     </div>
 
     <div class="sb-scroll">
-      <!-- ── 1. search ── -->
+      <!-- ── 1. go to a place ── -->
+      <section class="sb-sec">
+        <h2>Go to a location</h2>
+        <div class="sb-ll">
+          <div>
+            <label for="sb-lat">Latitude <span class="unit">−90 to 90</span></label>
+            <input id="sb-lat" class="sb-input" type="number" step="0.0001"
+                   min="-90" max="90" value="28.6139" inputmode="decimal">
+          </div>
+          <div>
+            <label for="sb-lon">Longitude <span class="unit">−180 to 180</span></label>
+            <input id="sb-lon" class="sb-input" type="number" step="0.0001"
+                   min="-180" max="180" value="77.2090" inputmode="decimal">
+          </div>
+        </div>
+        <div class="sb-ll-foot">
+          <button id="sb-goto" class="sb-btn go" type="button">Go to</button>
+          <button id="sb-here" class="sb-btn ghost here" type="button"
+                  title="Copy the point under the crosshair into the fields">Read centre</button>
+        </div>
+        <p id="sb-ll-msg" class="sb-note"></p>
+      </section>
+
+      <!-- ── 2. search ── -->
       <section class="sb-sec">
         <h2>Search the catalogue</h2>
         <input id="sb-q" class="sb-input" type="search" autocomplete="off" spellcheck="false"
@@ -482,8 +515,10 @@
         <ul id="sb-results" class="sb-results"></ul>
         <p id="sb-count" class="sb-note">Loading catalogue…</p>
         <div style="margin-top:10px">
-          <button id="sb-place" class="sb-btn" type="button" disabled>Place it on the globe</button>
-          <button id="sb-freeze" class="sb-btn freeze" type="button" disabled>&#9208; FREEZE</button>
+          <div class="sb-btn-row">
+            <button id="sb-place" class="sb-btn" type="button" disabled>Place it on the globe</button>
+            <button id="sb-freeze" class="sb-btn freeze" type="button" disabled>&#9208; FREEZE</button>
+          </div>
           <p id="sb-held" class="sb-held idle">Running live.</p>
         </div>
       </section>
@@ -605,35 +640,13 @@
         </div>
       </section>
 
-      <!-- ── 3. go to a place ── -->
-      <section class="sb-sec">
-        <h2>Go to a location</h2>
-        <div class="sb-ll">
-          <div>
-            <label for="sb-lat">Latitude <span class="unit">−90 to 90</span></label>
-            <input id="sb-lat" class="sb-input" type="number" step="0.0001"
-                   min="-90" max="90" value="28.6139" inputmode="decimal">
-          </div>
-          <div>
-            <label for="sb-lon">Longitude <span class="unit">−180 to 180</span></label>
-            <input id="sb-lon" class="sb-input" type="number" step="0.0001"
-                   min="-180" max="180" value="77.2090" inputmode="decimal">
-          </div>
-        </div>
-        <div class="sb-ll-foot">
-          <button id="sb-goto" class="sb-btn go" type="button">Go to</button>
-          <button id="sb-here" class="sb-btn ghost here" type="button"
-                  title="Copy the point under the crosshair into the fields">Read centre</button>
-        </div>
-        <p id="sb-ll-msg" class="sb-note"></p>
-      </section>
 
       <!-- ── 4. TLE-Maker ── -->
       <section class="sb-sec">
         <h2>TLE-Maker</h2>
         <p class="sb-hint">Build a hypothetical object element by element, then
            fly it on the same globe as the real ones.</p>
-        <button id="sb-open-maker" class="sb-btn ghost" type="button">Open TLE-Maker ▸</button>
+        <button id="sb-open-maker" class="sb-btn amber" type="button">Open TLE-Maker ▸</button>
       </section>
 
       <!-- ── 5. what is on the globe ── -->
@@ -644,16 +657,6 @@
         <div style="margin-top:9px">
           <button id="sb-clear" class="sb-btn ghost" type="button" disabled>Remove all</button>
         </div>
-      </section>
-
-      <!-- ── 6. about the zoom ── -->
-      <section class="sb-sec">
-        <h2>Zoom</h2>
-        <p class="sb-hint">This NAZAR globe is experimental and goes upto 17
-           and at times, upto 18 zoom levels. Each zoom roughly halves the
-           observation height. After zoom level&nbsp;6, it will do some helpful
-           borrowing of the tiles, instead of a single globular texture! Go
-           bonkers!</p>
       </section>
     </div>
   </aside>
@@ -820,7 +823,7 @@
   <script src="tle-loader.js?v=12"></script>
   <script src="cone-geometry.js?v=1"></script>
   <script src="sandbox-cone.js?v=7"></script>
-  <script src="sandbox.js?v=15"></script>
+  <script src="sandbox.js?v=16"></script>
   <script src="nazar-bgm.js?v=4"></script>
   <script src="site-analytics.js?v=7"></script>
   <script src="mobile-menu.js?v=28"></script>
